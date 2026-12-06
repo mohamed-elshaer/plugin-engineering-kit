@@ -1,0 +1,90 @@
+---
+name: engineering-workflows
+description: Runs the kit delivery workflows for understanding, planning, implementation, debugging, review, refactoring, performance, production investigation, and release. Use when the user names one of these workflows or asks for the delivery sequence.
+---
+
+<!-- kit:mohamed-senior-engineering-kit -->
+
+# Engineering workflows
+
+Use the existing skill for the work. Do not invent a second procedure. If `docs/project-context/` exists, read the files that match the task before editing.
+
+## Understand Project
+
+- Objective: learn the open repository without changing it.
+- Context: repository root, manifests, and any existing `docs/project-context/`.
+- Steps: run `project-intelligence`. Then use `codebase-intelligence` for one flow the user cares about.
+- Validation: discovery report exists and source files are unchanged.
+- Deliverable: project-context documents and a short list of UNKNOWN items.
+
+## Analyze Requirements
+
+- Objective: restate the request against the current behavior.
+- Context: the user request and the code that owns the behavior.
+- Steps: trace the entry point with `codebase-intelligence`. Write the rule the code implements. List gaps as questions.
+- Validation: every claim has a path, or it is marked not found.
+- Deliverable: current behavior, requested behavior, and open questions.
+
+## Plan Implementation
+
+- Objective: choose the smallest change before editing.
+- Context: the analyzed requirement.
+- Steps: follow `senior-engineer-workflow` through the plan. For work that crosses UI, API, and database, hand the plan to `principal-tech-lead`.
+- Validation: the plan names files, risks, and the check that proves it. Stop before a new dependency, a public contract break, or a schema change.
+- Deliverable: a plan with no edits.
+
+## Implement Feature
+
+- Objective: apply an approved plan.
+- Context: the plan and the files it names.
+- Steps: use `dotnet-backend-expert`, `vue-erp-frontend`, `nestjs-backend-architect`, `react-nextjs-engineering`, `flutter-clean-architecture`, or `sql-server-expert` for the stack you actually found. Database changes go to `database-engineer`.
+- Validation: run `automated-testing` on the narrowest existing test.
+- Deliverable: the code change and the command output.
+
+## Debug Issue
+
+- Objective: explain a failure from evidence.
+- Context: the error text, the endpoint or screen, and the stack frames.
+- Steps: follow `production-debugging`. Do not raise a timeout or retry a mutation to see what happens.
+- Validation: the failing frame is tied to a file that exists.
+- Deliverable: cause, smallest fix, and the check.
+
+## Review Code
+
+- Objective: find defects in the current diff.
+- Context: the diff and the requirement.
+- Steps: run `git-diff-guardian`, then `independent-code-review`. Use `security-reviewer` when the diff touches auth, queries, files, or tenant data.
+- Validation: findings cite the changed lines. Tests you did not run are marked NOT RUN.
+- Deliverable: findings by severity.
+
+## Refactor Safely
+
+- Objective: change structure only when the user asked, without changing results.
+- Context: the function or component the user named.
+- Steps: follow `safe-refactoring`.
+- Validation: the public contract and the git diff show no extra files.
+- Deliverable: the refactor and the diff.
+
+## Investigate Performance
+
+- Objective: explain a measured cost.
+- Context: a plan, a trace, or a payload the user already has.
+- Steps: follow `performance-engineer` and, for a screen, `frontend-performance`.
+- Validation: a cache, index, or new library is not proposed without evidence and approval.
+- Deliverable: the measured cost and the smallest fix.
+
+## Investigate Production Issues
+
+- Objective: find the owner of a production failure.
+- Context: logs, the exception, and the release that contains the frame.
+- Steps: follow `production-debugging`. Do not print secrets from configuration.
+- Validation: the report separates what the log shows from what is still unknown.
+- Deliverable: cause, blast radius, and the safest fix.
+
+## Prepare Release
+
+- Objective: say whether the change is ready to ship.
+- Context: the diff, the tests that ran, and project-context notes for the area.
+- Steps: `git-diff-guardian`, `automated-testing`, and `database-migration-reviewer` when SQL changed. Update `docs/project-context/` only where behavior changed. Use `engineering-report` for the final note.
+- Validation: migrations are ordered, secrets are not in the diff, and unrun checks are named.
+- Deliverable: release note with test evidence and remaining risk.

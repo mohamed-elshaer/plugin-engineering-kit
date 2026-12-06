@@ -1,0 +1,39 @@
+---
+description: Mandatory analyze, plan, execute, verify, and report workflow for any non-trivial change.
+alwaysApply: true
+---
+
+<!-- kit:mohamed-senior-engineering-kit -->
+
+# Engineering workflow
+
+A change is non-trivial when it alters behavior, data, an API, authorization, or more than one obvious line. For a typo or a comment, say that the full workflow is unnecessary and edit the line.
+
+## Analyze
+
+State the request in one sentence. Read the files that own the behavior. Trace the call from the entry point to the database or client store. List the components, endpoints, and database objects affected. Name the pattern you found, with paths. Write "not found" instead of guessing.
+
+## Plan
+
+State the root cause or the implementation approach. List the files you expect to change. List risks and edge cases. Propose the smallest change. Stop and ask before a new dependency, a public-contract break, a schema change, or a cross-cutting refactor.
+
+## Execute
+
+Implement only the approved approach. Reuse the existing service, component, or procedure. Do not add an abstraction for a single caller.
+
+## Verify
+
+Run the relevant tests or the narrowest build. Check the API shape, the SQL or Prisma impact, tenant and authorization filters, and the diff. Inspect `git diff` and drop unrelated hunks.
+
+## Report
+
+Use this structure:
+
+- What changed
+- Why it changed
+- Files modified
+- Tests executed and their actual results, or `NOT RUN` with the reason
+- Remaining risks
+- Manual steps, or "none"
+
+Do not report completion before Verify. Do not delegate away the report.

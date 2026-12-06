@@ -1,0 +1,446 @@
+# Installation
+
+This guide installs the Senior Engineering Kit on one computer. After it finishes, Cursor can use the kit in every repository you open.
+
+You need a copy of this repository and permission to write files in your own user account. You do not need an administrator password for a normal install.
+
+Related guides: [QUICKSTART.md](QUICKSTART.md), [UPDATING.md](UPDATING.md), [UNINSTALL.md](UNINSTALL.md), [TROUBLESHOOTING.md](TROUBLESHOOTING.md).
+
+## Prerequisites
+
+### Supported operating systems
+
+- macOS, using Terminal
+- Windows, using PowerShell 5.1 or later
+- Linux can use the same `installer/install.sh` commands as macOS. That script was not executed on Linux in this repository's test run.
+
+The Windows script calls the same Python installer as macOS. It was not executed on a Windows machine in this repository's test run. The messages it prints come from `scripts/kit.py`.
+
+### Install Cursor
+
+1. Download Cursor from the official site: [https://cursor.com/download](https://cursor.com/download).
+2. Install it and open it once. The first launch creates the Cursor user directory the installer looks for.
+3. On macOS that directory is `~/.cursor`. On Windows it is `%USERPROFILE%\.cursor`.
+
+### Install Git
+
+1. Download Git from [https://git-scm.com/downloads](https://git-scm.com/downloads).
+2. On Windows, accept the default option that adds Git to your PATH.
+3. Close and reopen Terminal or PowerShell after the Git install.
+
+### Install Python 3
+
+The installer refuses to run without Python 3.
+
+- Download it from [https://www.python.org/downloads/](https://www.python.org/downloads/).
+- On Windows, enable **Add python.exe to PATH** in the installer. The Windows script looks for `python`, then `python3`, then the `py` launcher.
+- On macOS, `python3` is enough. The shell script uses `python3` when it exists, and `python` otherwise.
+
+### Permissions
+
+- You must be able to create folders under your user account (`~` on macOS, `%USERPROFILE%` on Windows).
+- Run the installer as yourself. Do not prefix it with `sudo`.
+- The installer writes only under the Cursor user directory above. It does not write `~/.cursor/rules`.
+- A private GitHub repository also requires access from the repository owner.
+
+### Optional tools
+
+These are not required by `installer/install.sh` or `installer/install.ps1`.
+
+- [GitHub CLI](https://cli.github.com/) if your team clones private repositories with `gh`.
+- An SSH key if your team uses SSH clone URLs. GitHub's instructions are at [Connecting to GitHub with SSH](https://docs.github.com/en/authentication/connecting-to-github-with-ssh).
+
+### Verify the prerequisites
+
+macOS or Linux, in Terminal:
+
+```bash
+git --version
+python3 --version
+```
+
+Expected: one line starting with `git version` and one line starting with `Python 3.`.
+
+Windows PowerShell:
+
+```powershell
+git --version
+python --version
+```
+
+If `python` is not found, try `py --version`. Expected: the same two kinds of lines. If either command is not recognized, install that tool and open a new PowerShell window.
+
+Confirm Cursor has been opened at least once:
+
+```bash
+test -d "$HOME/.cursor" && echo "Cursor user directory exists"
+```
+
+Windows:
+
+```powershell
+Test-Path "$env:USERPROFILE\.cursor"
+```
+
+Expected on Windows: `True`. If this is false, open Cursor once and run the check again.
+
+## Step 1 — Clone the repository
+
+Replace `YOUR_GITHUB_REPOSITORY_URL` with the URL from the repository page on GitHub. Use **Code** on that page and copy either the HTTPS or SSH address. Do not type the placeholder itself.
+
+```bash
+git clone YOUR_GITHUB_REPOSITORY_URL
+cd senior-engineering-kit
+```
+
+`git clone` downloads the repository. `cd` enters the new folder. The folder name matches the GitHub repository name. `senior-engineering-kit` is correct when the repository is named `senior-engineering-kit`. If Git created a different folder, `cd` into that folder instead.
+
+You are in the right folder when this prints `kit repository`:
+
+```bash
+test -f installer/install.sh && test -f VERSION && echo "kit repository"
+```
+
+Windows PowerShell, from the folder Git created:
+
+```powershell
+Test-Path .\installer\install.ps1
+Get-Content .\VERSION
+```
+
+Expected: `True`, then a version such as `1.1.0`.
+
+### Private repository access
+
+GitHub will reject the clone until your account has access.
+
+- HTTPS URL (`https://github.com/...`): Git Credential Manager opens a browser so you can sign in to GitHub, or asks for a personal access token. A GitHub account password is not accepted. Token setup is documented in [Managing your personal access tokens](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens).
+- SSH URL (`git@github.com:...`): add an SSH key to your GitHub account first, using the SSH guide linked above, then clone the SSH URL.
+- GitHub CLI, when your team uses it: `gh auth login`, then clone the repository the team named.
+
+If the error says the repository was not found, you either lack access or the URL is wrong. Ask the repository admin to grant access. Do not switch to a public copy.
+
+## Step 2 — Install on macOS or Linux
+
+From the kit repository:
+
+```bash
+chmod +x installer/install.sh
+./installer/install.sh
+```
+
+`chmod +x` marks the installer as executable so the shell is allowed to run it. `./installer/install.sh` checks Python, validates the kit, and copies it into your Cursor user directory.
+
+Expected output ends with these lines. The path will contain your user name instead of `YOUR_NAME`. The version must match the `VERSION` file.
+
+```text
+Validated 23 skills, 25 rules, 9 agents.
+Plugin installed to /Users/YOUR_NAME/.cursor/plugins/local/mohamed-senior-engineering-kit
+Skills installed to /Users/YOUR_NAME/.cursor/skills/mohamed-senior-engineering-kit
+Skills were not copied into the plugin, so Cursor will not list them twice.
+Project Intelligence is the project-intelligence skill. Reload Cursor, then open any repository.
+Verified mohamed-senior-engineering-kit 1.1.0 at /Users/YOUR_NAME/.cursor
+```
+
+What was installed:
+
+| Piece | Location |
+| --- | --- |
+| Rules and agents | `~/.cursor/plugins/local/mohamed-senior-engineering-kit` |
+| Skills, workflows, and Project Intelligence | `~/.cursor/skills/mohamed-senior-engineering-kit` |
+| Install manifest | `installed-manifest.json` inside the plugin folder |
+
+Skills are not copied into the plugin. Cursor would otherwise list every skill twice.
+
+## Step 3 — Install on Windows
+
+Open PowerShell. `cd` into the cloned repository. Do not use Command Prompt for these steps.
+
+If PowerShell prints that running scripts is disabled, set the policy for this window only and then run the installer. This does not change the policy for other users or for future windows:
+
+```powershell
+Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+.\installer\install.ps1
+```
+
+You can also allow the script for a single process without changing the current window's policy:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\installer\install.ps1
+```
+
+Do not set `ExecutionPolicy` to `Unrestricted` for `LocalMachine` or `CurrentUser`. The kit does not need that.
+
+When the policy already allows local scripts, this is enough:
+
+```powershell
+.\installer\install.ps1
+```
+
+`install.ps1` finds Python, then runs `scripts\kit.py install`. Expected output uses the same sentences as macOS. Paths are under `%USERPROFILE%\.cursor\plugins\local\mohamed-senior-engineering-kit` and `%USERPROFILE%\.cursor\skills\mohamed-senior-engineering-kit`. The last line starts with `Verified mohamed-senior-engineering-kit` and includes the version from `VERSION`.
+
+## Step 4 — Verify the installation
+
+Run this from the kit repository.
+
+macOS or Linux:
+
+```bash
+python3 scripts/kit.py verify --cursor-home "$HOME/.cursor"
+```
+
+Windows PowerShell:
+
+```powershell
+python scripts\kit.py verify --cursor-home "$env:USERPROFILE\.cursor"
+```
+
+Expected on macOS: `Verified mohamed-senior-engineering-kit 1.1.0 at /Users/YOUR_NAME/.cursor`
+
+Expected on Windows: `Verified mohamed-senior-engineering-kit 1.1.0 at C:\Users\YOUR_NAME\.cursor`
+
+The version must equal the contents of `VERSION`. The folder after `at` is your Cursor user directory.
+
+The command checks that this kit owns the plugin and skills directories, that `installed-manifest.json` matches `VERSION`, and that Project Intelligence is on disk. Confirm the separate pieces with these file checks.
+
+macOS or Linux:
+
+```bash
+test -f "$HOME/.cursor/plugins/local/mohamed-senior-engineering-kit/rules/engineering-workflow.mdc" && echo "rules installed"
+test -f "$HOME/.cursor/skills/mohamed-senior-engineering-kit/global/project-intelligence/SKILL.md" && echo "project intelligence installed"
+test -f "$HOME/.cursor/skills/mohamed-senior-engineering-kit/global/engineering-workflows/SKILL.md" && echo "workflows installed"
+test -f "$HOME/.cursor/plugins/local/mohamed-senior-engineering-kit/agents/principal-tech-lead.md" && echo "agents installed"
+python3 -c "import json,pathlib; p=pathlib.Path.home()/'.cursor/plugins/local/mohamed-senior-engineering-kit/installed-manifest.json'; print(json.loads(p.read_text())['version'])"
+```
+
+Expected:
+
+```text
+rules installed
+project intelligence installed
+workflows installed
+agents installed
+1.1.0
+```
+
+Windows PowerShell:
+
+```powershell
+Test-Path "$env:USERPROFILE\.cursor\plugins\local\mohamed-senior-engineering-kit\rules\engineering-workflow.mdc"
+Test-Path "$env:USERPROFILE\.cursor\skills\mohamed-senior-engineering-kit\global\project-intelligence\SKILL.md"
+Test-Path "$env:USERPROFILE\.cursor\skills\mohamed-senior-engineering-kit\global\engineering-workflows\SKILL.md"
+Test-Path "$env:USERPROFILE\.cursor\plugins\local\mohamed-senior-engineering-kit\agents\principal-tech-lead.md"
+Get-Content "$env:USERPROFILE\.cursor\plugins\local\mohamed-senior-engineering-kit\installed-manifest.json" | Select-String '"version"'
+```
+
+Expected: `True` four times, then a line containing `"version": "1.1.0"`.
+
+After you reload Cursor, open **Customize**. You should see this kit's rules, skills, and agents. Thirteen rules always apply. In Agent chat, type `/` and search for:
+
+- `project-intelligence`
+- `engineering-workflows`
+- `principal-tech-lead`
+
+Those names are the command names. The files above are what make them available.
+
+## Step 5 — Reload Cursor
+
+The installer tells you to reload Cursor. A window reload is enough:
+
+1. Open the Command Palette.
+2. Run **Developer: Reload Window**.
+
+Quit Cursor completely and open it again only when Customize still does not list the kit after that reload. The installer has no separate restart command.
+
+Do this after every install and every update.
+
+## Step 6 — Run Project Intelligence
+
+Project Intelligence reads the repository you have open and writes documentation. It does not modify application source, package files, environment files, or the database.
+
+1. In Cursor, choose **File → Open Folder** and open the application repository. Do not open the kit repository unless you intend to document the kit.
+2. Open the Agent chat. This is the agent panel, not Cursor Tab autocomplete.
+3. Type `/` and choose `project-intelligence`, or paste the prompt below.
+4. Send the message and let the agent finish. It runs `discover.py`, then reads the code to fill sections the scanner marks `UNKNOWN`.
+5. Open `docs/project-context/discovery-report.md` in that same repository.
+6. The other generated files are in `docs/project-context/`. A hidden file, `.discovery.json`, stores the toolkit version and the time of the run.
+
+Copy this prompt:
+
+```text
+Run Project Intelligence on this repository.
+```
+
+You can also run the scanner yourself from the application repository.
+
+macOS or Linux, after the machine install:
+
+```bash
+python3 "$HOME/.cursor/skills/mohamed-senior-engineering-kit/global/project-intelligence/discover.py" .
+```
+
+Windows PowerShell:
+
+```powershell
+python "$env:USERPROFILE\.cursor\skills\mohamed-senior-engineering-kit\global\project-intelligence\discover.py" .
+```
+
+A first run ends with `Project context written to` and `Wrote:` followed by file names, then `Preserved: none`. A second run with no source change prints:
+
+```text
+No structural change. Documentation left as-is.
+Preserved edits: none
+```
+
+These files are written whenever the repository can be read:
+
+```text
+docs/project-context/
+  README.md
+  project-overview.md
+  technology-stack.md
+  architecture.md
+  module-map.md
+  business-domains.md
+  business-workflows.md
+  discovery-report.md
+  .discovery.json
+```
+
+Backend, frontend, database, API, testing, deployment, and security files are added only when the scanner finds evidence for them. Business files say `[UNKNOWN]` until the agent or a person confirms a rule from the source. That label means the fact was not invented.
+
+## Step 7 — Use the engineering kit
+
+Open the application repository. Paste one prompt into Agent chat.
+
+Understand an unfamiliar project:
+
+```text
+/project-intelligence
+Run Project Intelligence on this repository.
+Then summarize the discovery report and list every section still marked UNKNOWN.
+```
+
+Implement a feature:
+
+```text
+/engineering-workflows
+Use Plan Implementation for this change: describe the current behavior, name the files to edit, and do not edit files yet.
+```
+
+After you accept the plan:
+
+```text
+/engineering-workflows
+Use Implement Feature. Apply the approved plan only.
+```
+
+Debug an issue:
+
+```text
+/engineering-workflows
+Use Debug Issue. Here is the error:
+paste the exception here
+```
+
+Review code:
+
+```text
+/engineering-workflows
+Use Review Code on the current diff.
+```
+
+Investigate performance:
+
+```text
+/engineering-workflows
+Use Investigate Performance. Here is the measurement:
+paste the timing, plan, or payload size here
+```
+
+Refactor safely:
+
+```text
+/engineering-workflows
+Use Refactor Safely on the function I name. Do not change its result or its public signature.
+```
+
+Review architecture:
+
+```text
+/principal-tech-lead
+Plan this change across the layers it actually crosses. Do not edit files.
+```
+
+More prompts are in [docs/GUIDE.md](docs/GUIDE.md).
+
+## Step 8 — Update
+
+From the kit repository, download the latest commit your team published and run the installer again. The full explanation is in [UPDATING.md](UPDATING.md).
+
+macOS or Linux:
+
+```bash
+git pull
+./installer/install.sh
+```
+
+Windows PowerShell:
+
+```powershell
+git pull
+powershell -NoProfile -ExecutionPolicy Bypass -File .\installer\install.ps1
+```
+
+Then use **Developer: Reload Window**. Run the verify command from Step 4. The version in the `Verified` line should match `VERSION`.
+
+The installer replaces only the two directories it owns. Personal skills, other plugins, Cursor user rules, and a project's own `.cursor` files stay in place.
+
+## Step 9 — Uninstall
+
+The full explanation is in [UNINSTALL.md](UNINSTALL.md).
+
+macOS or Linux:
+
+```bash
+./installer/uninstall.sh
+```
+
+Windows PowerShell:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\installer\uninstall.ps1
+```
+
+Expected: a `Removed` line for the plugin directory and a `Removed` line for the skills directory. Reload Cursor afterward.
+
+This deletes kit-owned copies only. It does not delete unrelated Cursor settings, and it does not delete a `.cursor` directory inside an application repository.
+
+## When a local plugin is hidden
+
+Some Enterprise accounts hide local plugins until an administrator enables **Allow Local Plugin Imports**. Skills still load from the user skills directory.
+
+Until plugins are allowed:
+
+1. Paste [docs/user-rules-fallback.txt](docs/user-rules-fallback.txt) into Customize → Rules → User Rules.
+2. Install the agents into the user agents folder:
+
+```bash
+./installer/install.sh --also-user-agents
+```
+
+Windows:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\installer\install.ps1 --also-user-agents
+```
+
+Leave `--also-user-agents` off once the plugin loads, or each agent appears twice. Prefer the plugin copy.
+
+A team that commits the kit with an application can install it into that repository instead:
+
+```bash
+./scripts/install-into-project.sh --profile core /path/to/repo
+```
+
+Replace `core` with `erp`, `modern`, or `all` when that repository needs those stacks. Review the diff before committing it. Details of each profile are in [README.md](README.md).

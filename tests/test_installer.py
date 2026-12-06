@@ -1,0 +1,148 @@
+#!/usr/bin/env python3
+"""Installer tests. They use a temporary Cursor home and do not touch the real one."""
+
+from __future__ import annotations
+
+import json
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+KIT = ROOT / "scripts" / "kit.py"
+PYTHON = sys.executable
+KIT_ID = "mohamed-senior-engineering-kit"
+
+
+def run_kit(*args: str) -> subprocess.CompletedProcess[str]:
+    return subprocess.run(
+        [PYTHON, str(KIT), *args],
+        text=True,
+        capture_output=True,
+        check=False,
+    )
+
+
+class InstallerTests(unittest.TestCase):
+    def test_validate(self) -> None:
+        result = run_kit("validate")
+        self.assertEqual(result.returncode, 0, result.stderr or result.stdout)
+        self.assertIn("Validated", result.stdout)
+
+    def test_missing_cursor_installation(self) -> None:
+        missing = Path(tempfile.mkdtemp()) / "absent-cursor"
+        self.addCleanup(lambda: shutil.rmtree(missing.parent, ignore_errors=True))
+        result = run_kit("install", "--cursor-home", str(missing), "--no-cursor-search")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("Cursor installation not found", result.stderr)
+        self.assertFalse(missing.exists())
+
+    def test_fresh_reinstall_upgrade_and_uninstall(self) -> None:
+        with tempfile.TemporaryDirectory() as temp:
+            home = Path(temp) / "cursor"
+            home.mkdir()
+            other = home / "plugins" / "local" / "someone-else"
+            other.mkdir(parents=True)
+            (other / "keep.txt").write_text("keep")
+            user_skill = home / "skills" / "personal-skill"
+            user_skill.mkdir(parents=True)
+            (user_skill / "SKILL.md").write_text("---\nname: personal-skill\n---\n")
+
+            fresh = run_kit("install", "--cursor-home", str(home), "--no-cursor-search")
+            self.assertEqual(fresh.returncode, 0, fresh.stderr or fresh.stdout)
+            self.assertIn("Verified", fresh.stdout)
+            plugin = home / "plugins" / "local" / KIT_ID
+            skills = home / "skills" / KIT_ID
+            self.assertEqual((plugin / ".kit-id").read_text().strip(), KIT_ID)
+            manifest = json.loads((plugin / "installed-manifest.json").read_text())
+            self.assertEqual(manifest["version"], "1.1.0")
+            self.assertTrue((skills / "global" / "project-intelligence" / "discover.py").is_file())
+            self.assertEqual((other / "keep.txt").read_text(), "keep")
+            self.assertTrue((user_skill / "SKILL.md").is_file())
+
+            again = run_kit("install", "--cursor-home", str(home), "--no-cursor-search")
+            self.assertEqual(again.returncode, 0, again.stderr or again.stdout)
+
+            (plugin / "stale.txt").write_text("stale")
+            upgraded = run_kit("install", "--cursor-home", str(home), "--no-cursor-search")
+            self.assertEqual(upgraded.returncode, 0, upgraded.stderr or upgraded.stdout)
+            self.assertFalse((plugin / "stale.txt").exists())
+            self.assertEqual(
+                json.loads((plugin / "installed-manifest.json").read_text())["version"],
+                "1.1.0",
+            )
+
+            agents = home / "agents"
+            agents.mkdir(parents=True)
+            (agents / "custom.md").write_text("not a kit file\n")
+            copied = run_kit(
+                "install",
+                "--cursor-home",
+                str(home),
+                "--no-cursor-search",
+                "--also-user-agents",
+            )
+            self.assertEqual(copied.returncode, 0, copied.stderr or copied.stdout)
+            self.assertTrue((agents / "principal-tech-lead.md").is_file())
+            self.assertTrue((agents / "custom.md").is_file())
+
+            removed = run_kit("uninstall", "--cursor-home", str(home))
+            self.assertEqual(removed.returncode, 0, removed.stderr or removed.stdout)
+            self.assertFalse(plugin.exists())
+            self.assertFalse(skills.exists())
+            self.assertFalse((agents / "principal-tech-lead.md").exists())
+            self.assertTrue((agents / "custom.md").is_file())
+            self.assertEqual((other / "keep.txt").read_text(), "keep")
+            self.assertTrue((user_skill / "SKILL.md").is_file())
+
+    def test_refuses_unowned_destination(self) -> None:
+        with tempfile.TemporaryDirectory() as temp:
+            home = Path(temp) / "cursor"
+            plugin = home / "plugins" / "local" / KIT_ID
+            plugin.mkdir(parents=True)
+            (plugin / "README.md").write_text("user owned")
+            result = run_kit("install", "--cursor-home", str(home), "--no-cursor-search")
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("not owned", result.stderr)
+            self.assertEqual((plugin / "README.md").read_text(), "user owned")
+
+    def test_project_install_keeps_foreign_files(self) -> None:
+        with tempfile.TemporaryDirectory() as temp:
+            repo = Path(temp) / "app"
+            foreign = repo / ".cursor" / "skills" / "local-skill"
+            foreign.mkdir(parents=True)
+            (foreign / "SKILL.md").write_text("local skill without the kit marker\n")
+            result = run_kit("install-project", "--profile", "core", str(repo))
+            self.assertEqual(result.returncode, 0, result.stderr or result.stdout)
+            installed = repo / ".cursor" / "skills" / "project-intelligence" / "discover.py"
+            self.assertTrue(installed.is_file())
+            self.assertEqual((foreign / "SKILL.md").read_text(), "local skill without the kit marker\n")
+            rule = (repo / ".cursor" / "rules" / "engineering-workflow.mdc").read_text()
+            self.assertIn("kit:mohamed-senior-engineering-kit", rule)
+
+    def test_windows_scripts_parse_when_powershell_exists(self) -> None:
+        pwsh = shutil.which("pwsh")
+        if not pwsh:
+            self.skipTest("pwsh is not installed; Windows installer was not executed")
+        for name in ("install.ps1", "uninstall.ps1"):
+            path = ROOT / "installer" / name
+            result = subprocess.run(
+                [
+                    pwsh,
+                    "-NoProfile",
+                    "-Command",
+                    "$errors = $null; [void][System.Management.Automation.Language.Parser]::ParseFile($args[0], [ref]$null, [ref]$errors); if ($errors) { $errors | Out-String; exit 1 }",
+                    str(path),
+                ],
+                text=True,
+                capture_output=True,
+                check=False,
+            )
+            self.assertEqual(result.returncode, 0, result.stdout or result.stderr)
+
+
+if __name__ == "__main__":
+    unittest.main()

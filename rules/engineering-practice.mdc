@@ -1,0 +1,20 @@
+---
+description: Checks a change against the repository's existing design. Use when implementing, reviewing, or refactoring. Do not introduce a pattern the project does not already use.
+alwaysApply: false
+---
+
+<!-- kit:mohamed-senior-engineering-kit -->
+
+# Engineering practice
+
+Apply these checks to the code that is open. They do not authorize a new architecture.
+
+- Match the local structure. A Clean Code or SOLID preference does not add a base class, an interface, or a layer for one caller.
+- Keep the change in the module that already owns the rule.
+- Handle errors the way the neighboring function handles them. Do not add a new exception hierarchy.
+- Shape API fields and status codes the way the existing endpoint does. An optional field is the default addition.
+- Touch the database through the access method already used on that path. Do not assume a table, procedure, or index exists.
+- Cover the change with the test project that already exists. Do not add a second test stack.
+- Review the diff for behavior, contracts, and unrelated edits. Do not restyle the file.
+- Refactor only the function the user named, and do not change its result.
+- Leave Git, logging, and secrets to `git-conventions`, `observability`, and `security-baseline`.

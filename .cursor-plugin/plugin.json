@@ -1,0 +1,19 @@
+{
+  "name": "mohamed-senior-engineering-kit",
+  "description": "Senior engineering rules, review agents, and the completion-report command for existing .NET and Vue ERP systems and for Flutter, NestJS, and Next.js work. Skills install beside this plugin so Cloud Agent skill sync can see them.",
+  "version": "1.1.0",
+  "author": {
+    "name": "Mohamed"
+  },
+  "keywords": [
+    "dotnet",
+    "aspnet",
+    "vue",
+    "erp",
+    "sql-server",
+    "multi-tenant",
+    "flutter",
+    "nestjs",
+    "nextjs"
+  ]
+}

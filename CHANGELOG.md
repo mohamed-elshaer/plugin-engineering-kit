@@ -1,0 +1,13 @@
+# Changelog
+
+## 1.1.0 - 2026-12-06
+
+- Add Project Intelligence: a read-only scanner and skill that write `docs/project-context/` and leave application source unchanged.
+- Add a machine installer for macOS and Windows, with a manifest, upgrade, verification, and uninstall of kit-owned files only.
+- Add `engineering-workflows`, `documentation-engineer`, and `performance-reviewer`.
+- Add requestable rules for engineering practice, Git, documentation, observability, and the security baseline.
+- Keep the existing skills, stack rules, and specialist agents.
+
+## 1.0.0
+
+- Initial engineering kit: global and stack rules, skills, and subagents for existing .NET, Vue, SQL Server, Flutter, NestJS, and Next.js codebases.
