@@ -175,7 +175,7 @@ When the policy already allows local scripts, this is enough:
 .\installer\install.ps1
 ```
 
-`install.ps1` finds Python, then runs `scripts\kit.py install`. Expected output uses the same sentences as macOS. Paths are under `%USERPROFILE%\.cursor\plugins\local\mohamed-senior-engineering-kit` and `%USERPROFILE%\.cursor\skills\mohamed-senior-engineering-kit`. The last line starts with `Verified mohamed-senior-engineering-kit` and includes the version from `VERSION`.
+`install.ps1` finds Python, then runs `scripts\kit.py install`. If Python 3 is missing, that same command installs Python 3.12 for the current user with winget and then installs the kit. Expected output uses the same sentences as macOS. Paths are under `%USERPROFILE%\.cursor\plugins\local\mohamed-senior-engineering-kit` and `%USERPROFILE%\.cursor\skills\mohamed-senior-engineering-kit`. The last line starts with `Verified mohamed-senior-engineering-kit` and includes the version from `VERSION`.
 
 ## Step 4 — Verify the installation
 
