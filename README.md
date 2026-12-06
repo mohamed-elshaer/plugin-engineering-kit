@@ -145,8 +145,9 @@ Follow each call into the file it names, including a file outside that folder, a
 Record what those files do. Cite each file.
 Mark each statement VERIFIED or UNKNOWN.
 Before marking a name UNKNOWN, search this repository and then the sibling project folders one parent level up, and open the file.
-When two projects contain the same area, cite which one calls which, from the files. If the files do not say which copy is running, say that and cite both paths.
-From .env, record key names only. Do not copy values.
+When two projects contain the same area, search config, startup, and deployment files, then cite which one calls which. If those files still do not say which copy is running, cite the search terms and both paths.
+Copy a public service address from config or .env. Do not copy passwords, tokens, or connection secrets.
+Do not finish while a listed route, job, or method body is still unopened. Do not stop after one sample file in a folder.
 ```
 
 Bug. Replace the bug text only.

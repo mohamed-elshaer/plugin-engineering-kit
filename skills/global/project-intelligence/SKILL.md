@@ -40,8 +40,8 @@ For each file:
 1. Read the entry points and routes listed in that file. Open the screen, command, or handler each one loads, then open the file that code calls, including a file outside the project folder. The project may be any language. Do not assume a framework or a business domain.
 2. Replace the Behavior section from the files you opened. Record what those files do. Each statement cites a file and is `[VERIFIED]`.
 3. Before a procedure, route, or effect is marked `[UNKNOWN]`, search the repository for its name and open every match, including `.sql` outside the project folder. If that search finds no file, search the other project folders beside this repository: the children of the parent directory that contain a manifest or a `.git` directory. Open the match and cite its path. Do not search above that parent. `[UNKNOWN]` is allowed only after both searches find no file. Say the search term. A procedure that exists only in a live database, with no script in those folders, stays `[UNKNOWN]` because this command does not connect to a database.
-4. When two projects contain the same area, open the host startup, the client config, and the database project the host references. Record which client calls which host, and which database project that host uses, only from those files. If the files do not say which copy is running, write that and cite both paths. For an API address, cite a non-secret config when it contains the address. From `.env`, record the key name only and do not copy the value.
-5. Open the body of every called function before writing its behavior. A name that was not opened is not done. When one file reads data, search the repository for the file that writes it. Open the startup or composition root and record how the program loads its parts. If no explicit registration exists, say the search terms.
+4. When two projects contain the same area, open the host startup, the client config, the deployment files, and the database project the host references. Record which client calls which host, and which database project that host uses, only from those files. Search those files before writing that the choice is unknown, and cite the search terms. Copy a public service address from config or from `.env`. Do not copy passwords, tokens, keys, or connection secrets. For those, record the key name only.
+5. Open the body of every called function before writing its behavior. A listed route, job, or method whose body was not opened means this pass is not finished. Do not stop after one sample file when a folder contains many of the same kind. If the implementation is only in an external package and the repository has no source for it, name the package and say the source is not here. When one file reads data, search the repository for the file that writes it. Open the startup or composition root and record how the program loads its parts. If no explicit registration exists, say the search terms. For a duplicate or backup tree, search for a reference to it. If nothing references it, say that and cite the search.
 
 Do not copy behavior from a project this code does not call.
 
@@ -66,11 +66,11 @@ You may update a generated file. The next scanner run keeps your edits because t
 
 Do not modify application source, tests, package manifests, lockfiles, migrations, SQL objects, environment files, or CI config. Do not run migrations. Do not connect to a database. Do not print secret values. If a file looks secret, name it and skip its contents.
 
-The scanner already skips `.env` and key material. Do not undo that.
+The scanner already skips `.env` and key material. Do not copy passwords, tokens, keys, or connection secrets from those files. A public service address may be copied so the client-to-host link is recorded.
 
 ## Incremental runs
 
-When the script prints `No structural change`, do not rewrite documents that already have a filled Behavior section. A file whose Behavior section still says `Behavior was not read` is unfinished. Open it and write that section. Also edit a section the user says is stale.
+When the script prints `No structural change`, do not rewrite documents that already have a filled Behavior section. A file whose Behavior section still says `Behavior was not read`, or that names a route, job, or method as not opened, is unfinished. Open it and write that section. Also edit a section the user says is stale.
 
 When the script lists added or removed paths, update the documents those paths affect. Leave preserved files in place.
 
@@ -88,6 +88,6 @@ When the script lists added or removed paths, update the documents those paths a
 - `docs/project-context/discovery-report.md` exists.
 - `.discovery.json` records `toolkitVersion` and `discoveredAt`.
 - Every business statement is labeled.
-- Each file under `docs/project-context/projects/` has a Behavior section written from the files it cites. Every route and entry point listed in that file was opened, or the note says the search term that found no file. The scanner placeholder remains only when those files could not be opened.
+- Each file under `docs/project-context/projects/` has a Behavior section written from the files it cites. Every route and entry point listed in that file was opened, and the body it calls was opened, or the note says the search term or the external package that has no source here. A note that only lists unopened methods is not done. The scanner placeholder remains only when those files could not be opened.
 - A source-file hash outside `docs/project-context/` is unchanged by this command.
 - The final note lists documents written, documents preserved, and questions still marked UNKNOWN.
