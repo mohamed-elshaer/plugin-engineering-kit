@@ -108,4 +108,5 @@ They do not replace a code review, a test run, or a database backup. They do not
 
 git clone https://github.com/mohamed-elshaer/plugin-engineering-kit.git
 cd plugin-engineering-kit
-./installer/install.sh
+- powershell -NoProfile -ExecutionPolicy Bypass -File .\installer\install.ps1
+
