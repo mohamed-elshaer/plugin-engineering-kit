@@ -2,23 +2,12 @@
 $ErrorActionPreference = "Stop"
 $RepoRoot = Split-Path -Parent $PSScriptRoot
 Set-Location $RepoRoot
+. (Join-Path $PSScriptRoot "resolve-python.ps1")
 
-$python = $null
-foreach ($candidate in @("python", "python3")) {
-    $cmd = Get-Command $candidate -ErrorAction SilentlyContinue
-    if ($cmd) {
-        $python = $cmd.Source
-        break
-    }
-}
-if (-not $python) {
-    $py = Get-Command py -ErrorAction SilentlyContinue
-    if ($py) { $python = $py.Source }
-}
-if (-not $python) {
-    Write-Error "Python 3 was not found on PATH. Install Python 3 and run this script again."
+if (-not $KitPython) {
+    [Console]::Error.WriteLine("Python 3 was not found. Install it from https://www.python.org/downloads/ and turn on Add python.exe to PATH. If the message mentions the Microsoft Store, turn off the python.exe and python3.exe app execution aliases, then open a new PowerShell window.")
     exit 1
 }
 
-& $python (Join-Path $RepoRoot "scripts\kit.py") uninstall @args
+& $KitPython @KitPythonArgs (Join-Path $RepoRoot "scripts\kit.py") uninstall @args
 exit $LASTEXITCODE

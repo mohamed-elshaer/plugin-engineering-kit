@@ -45,13 +45,25 @@ Verification: `git --version` prints `git version`.
 
 ## Python not installed
 
-Symptoms: `Python 3 was not found on PATH. Install Python 3 and run this script again.`
+Symptoms: `Python 3 was not found on PATH`, or Windows prints `Python was not found; run without arguments to install from the Microsoft Store`.
 
-Possible cause: Python 3 is missing, or the Windows install did not add `python.exe` to PATH.
+Possible cause: Python 3 is missing. On Windows the `python` command is often a Store shortcut, not a real install.
 
-Safe solution: install Python 3 from [https://www.python.org/downloads/](https://www.python.org/downloads/). On Windows, enable **Add python.exe to PATH**, then open a new PowerShell window. The Windows installer also accepts `py`.
+Safe solution:
 
-Verification: `python3 --version` or `python --version` prints `Python 3.`.
+1. Install Python 3 from [https://www.python.org/downloads/](https://www.python.org/downloads/). Turn on **Add python.exe to PATH**.
+2. Open Settings, then Apps, then Advanced app settings, then App execution aliases. Turn off `python.exe` and `python3.exe`.
+3. Close PowerShell and open it again.
+
+Until that is done, this uses the Python launcher when it exists:
+
+```powershell
+py -3 .\scripts\kit.py install
+```
+
+Run that from the kit folder, for example `D:\plugin-engineering-kit`.
+
+Verification: `py -3 --version` or `python --version` prints `Python 3.`.
 
 ## Permission denied
 
