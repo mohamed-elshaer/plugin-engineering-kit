@@ -26,6 +26,7 @@
 - Read frontend routes, the screen each route opens, and the API call that screen makes.
 - Put the Arabic operating guide HTML at the repository root as `kit-guide-ar.html`.
 - Learn any project from its files. Do not assume a business domain or a framework.
+- Describe the kit in general language. The operating guide does not name a framework or a design slogan.
 - Add a machine installer for macOS and Windows, with a manifest, upgrade, verification, and uninstall of kit-owned files only.
 - Add `engineering-workflows`, `documentation-engineer`, and `performance-reviewer`.
 - Add requestable rules for engineering practice, Git, documentation, observability, and the security baseline.
