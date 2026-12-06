@@ -130,10 +130,13 @@ Then run **Developer: Reload Window** in Cursor.
 Open the parent folder in Cursor with **File → Open Folder**.
 
 ```text
-D:\work\
-  shop-web\
-  billing-api\
-  crm-api\
+D:\PluginSoft\
+  pluginPlatform\
+  frontend\
+  crm-frontend\
+  plugin-old-backend\
+  edu-pro-frontend\
+  edu-pro-backend\
 ```
 
 Run this once. It writes one card and one behavior file per folder. Later prompts do not name folders. The kit chooses them from those files.
