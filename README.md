@@ -104,9 +104,68 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) and [docs/contribution.md](docs/contribut
 
 They do not replace a code review, a test run, or a database backup. They do not apply to Cursor Tab. They do not authorize a new dependency or a schema change. The tenant rule does not add `TenantId` to an application that has none.
 
-## installing 
+## Install
 
+macOS or Linux:
+
+```bash
 git clone https://github.com/mohamed-elshaer/plugin-engineering-kit.git
 cd plugin-engineering-kit
-- powershell -NoProfile -ExecutionPolicy Bypass -File .\installer\install.ps1
+./installer/install.sh
+```
 
+Windows PowerShell:
+
+```powershell
+git clone https://github.com/mohamed-elshaer/plugin-engineering-kit.git
+cd plugin-engineering-kit
+powershell -NoProfile -ExecutionPolicy Bypass -File .\installer\install.ps1
+```
+
+Then run **Developer: Reload Window** in Cursor.
+
+## Use the kit for a task or a bug
+
+Open the parent folder that contains the frontend, backend, and CRM. Do not open only one of those projects, and do not open this kit repository.
+
+```text
+D:\work\
+  frontend\
+  backend\
+  crm\
+```
+
+In Cursor, choose **File → Open Folder** and select that parent folder. Ask in Agent chat.
+
+Bug:
+
+```text
+/engineering-workflows
+Use Debug Issue. Do not search the web.
+The bug is: describe the bug here
+Find the current behavior in this repository, name the files, and make the smallest fix.
+Do not change unrelated files.
+```
+
+New task. Planning does not edit files:
+
+```text
+/engineering-workflows
+Use Plan Implementation. Do not search the web and do not edit files yet.
+The task is: describe the task here
+Tell me which of the frontend, backend, and CRM files must change, and what must stay compatible.
+```
+
+After you accept the plan:
+
+```text
+/engineering-workflows
+Use Implement Feature. Apply the approved plan only.
+```
+
+After the change:
+
+```text
+/engineering-workflows
+Use Review Code on the current diff.
+```
