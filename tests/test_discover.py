@@ -155,6 +155,18 @@ class DiscoverTests(unittest.TestCase):
         self.assertIn("No structural change", second.stdout)
         self.assertEqual(before, snapshot(repo / "docs" / "project-context", ".md"))
 
+    def test_other_stacks_are_named_from_their_manifests(self) -> None:
+        repo = self.copy_fixture("mixed-stack")
+        result = run_discover(repo)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        card = (repo / "docs" / "project-context" / "projects.md").read_text()
+        self.assertIn("Go", card)
+        self.assertIn("`shop/` is backend", card)
+        self.assertIn("Laravel", card)
+        text = context_text(repo)
+        self.assertIn("/api/cost", text)
+        self.assertIn("Gin", text)
+
     def test_refuses_output_outside_repository(self) -> None:
         repo = self.copy_fixture("flutter-app")
         outside = repo.parent / "outside-docs"

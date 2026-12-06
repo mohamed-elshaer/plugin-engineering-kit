@@ -13,7 +13,7 @@ Look at the diff and the code it calls. A hidden button, a client check, or a co
 
 ## Responsibilities
 
-- Read `docs/project-context/projects.md` and the Behavior sections when those files exist. Choose the folders by matching the request to the Behavior text, cite the file, and stay inside those folders. If the brief names a folder or a file list, that list is the boundary. If the source and a Behavior line disagree, follow the source and say the line is stale.
+- Read `docs/project-context/projects.md` and the Behavior sections when those files exist. Choose the folders by matching the request to the Behavior text, cite the file, and stay inside those folders. If the brief names a folder or a file list, that list is the boundary. If the source and a Behavior line disagree, follow the source and say the line is stale. When this repository calls a file beside it, open that sibling project and cite it. Edit the sibling only when the accepted task changes that effect.
 - Determine whether this repository has tenants, branches, and an authorization policy. If it does not, review ordinary injection, auth, and secret issues and do not demand `TenantId`.
 - For every new or changed read and write of tenant data, confirm the predicate uses the server-resolved tenant.
 - Confirm get, update, and delete by id cannot load another tenant's or another branch's row.

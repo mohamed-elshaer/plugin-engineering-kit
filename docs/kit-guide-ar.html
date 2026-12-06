@@ -140,7 +140,8 @@
 
   <section>
     <h2><span class="num">1</span> الكيت بيعمل إيه</h2>
-    <p>قواعد ومهارات ووكلاء داخل Cursor. بتشتغل على مشروع موجود، وتقرأ القواعد من الكود نفسه.</p>
+    <p>قواعد ومهارات ووكلاء داخل Cursor. بتشتغل على مشروع موجود، وتقرأ القواعد من الكود نفسه. لو المشروع مش .NET أو Vue، الشغل يفضل على اللغة والمكتبات الموجودة في الملفات.</p>
+    <p>التاسك تمشي على دورة التسليم: فهم السلوك، خطة، تنفيذ، اختبار، مراجعة، ثم النشر بعد الاختبار والمراجعة. Clean Code وSOLID يتطبقوا بنفس مسار النداء ونفس أسلوب الملف. لو المبدأ خالف الكود، الكود هو الصح.</p>
     <p>كل مجلد له سطر في كارت، وملف سلوك. الباج أو التاسك يختار المجلدات من الملفات دي. أنت بتكتب المشكلة بس.</p>
     <table>
       <tr><th>الملف</th><th>معناه</th></tr>
@@ -183,7 +184,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\installer\install.ps1</pre
   plugin-old-backend\
   edu-pro-frontend\
   edu-pro-backend\</pre>
-    <p class="note">مجلد الكيت <code>D:\plugin-engineering-kit</code> للتثبيت فقط. الشغل يكون و<code>D:\PluginSoft</code> مفتوح. فتح فرونت لوحده يخفي الباك من المسح.</p>
+    <p class="note">مجلد الكيت <code>D:\plugin-engineering-kit</code> للتثبيت فقط. فتح <code>D:\PluginSoft</code> يمسح الكل مرة واحدة. لو فتحت ريبو واحدة والنداء مش جوها، البحث يكمل في مشاريع المجلد الأب فقط، والتعديل في الريبو التانية يحصل لما التاسك يغيّر التأثير ده.</p>
   </section>
 
   <section>
@@ -195,7 +196,7 @@ For each project file, read the code it lists and write the Behavior section fro
 Follow each controller into the service and the stored procedure it calls, including SQL outside that folder.
 Record stock, tax, and ledger effects only from the files you opened.
 Mark each statement VERIFIED or UNKNOWN.
-Before marking a procedure or route UNKNOWN, search the repository and open the file.
+Before marking a procedure or route UNKNOWN, search this repository and then the sibling project folders one parent level up, and open the file.
 Include document numbering, cost-update procedures, posting procedures, and return, purchase, and stock-count routes.</pre>
     <ol class="steps">
       <li>افتح <code>projects.md</code> وشوف قائمة المجلدات.</li>

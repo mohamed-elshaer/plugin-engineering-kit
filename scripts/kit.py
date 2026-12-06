@@ -33,10 +33,10 @@ GLOBAL_RULES = [
     "never-claim-unrun-tests.mdc",
     "validate-tenant-branch-authorization.mdc",
     "engineering-workflow.mdc",
+    "engineering-practice.mdc",
 ]
 
 SUPPLEMENTAL_RULES = [
-    "engineering-practice.mdc",
     "git-conventions.mdc",
     "documentation-standards.mdc",
     "observability.mdc",

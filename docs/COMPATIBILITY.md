@@ -68,6 +68,6 @@ That copies only kit-marked agent files and skips any agent file you already cre
 
 ## Rule weight
 
-Thirteen rules are `alwaysApply: true`: the twelve engineering rules, including tenant validation, and the workflow rule. The tenant rule tells the agent not to invent `TenantId` when the repository has none. Stack rules attach by glob or by description, so a Flutter file does not receive the Vue rule.
+Fourteen rules are `alwaysApply: true`: the engineering rules, including tenant validation, the workflow rule, and engineering practice. The tenant rule tells the agent not to invent `TenantId` when the repository has none. Engineering practice applies the delivery lifecycle, Clean Code, and SOLID through the open file. Stack rules attach by glob or by description, so a Flutter file does not receive the Vue rule.
 
 You can set any plugin rule to Manual in Customize if a rule is too noisy for a repository.

@@ -7,13 +7,13 @@ description: Runs the kit delivery workflows for understanding, planning, implem
 
 # Engineering workflows
 
-Use the existing skill for the work. Do not invent a second procedure. If `docs/project-context/projects.md` exists, read it and each project's Behavior section before other code. Choose the folders the request touches by matching the request to those Behavior sections. State the folders and cite the Behavior file. Open those folders only.
+Use the existing skill for the work. Do not invent a second procedure. If `docs/project-context/projects.md` exists, read it and each project's Behavior section before other code. Choose the folders the request touches by matching the request to those Behavior sections. State the folders and cite the Behavior file. Open those folders only. When this repository calls a file that is not inside it, search the other project folders beside it, one parent level only, and cite the match. Edit that sibling only when the accepted task changes that effect.
 
 ## Understand Project
 
 - Objective: learn the open repository without changing it.
 - Context: repository root, manifests, and any existing `docs/project-context/`.
-- Steps: run `project-intelligence` so each project file's Behavior section is filled from the controller through the service and the stored procedure it calls. Then use `codebase-intelligence` only for a flow that Behavior still marks UNKNOWN.
+- Steps: run `project-intelligence` so each project file's Behavior section is filled from the controller through the service and the stored procedure it calls, including a called file in a sibling project folder. Then use `codebase-intelligence` only for a flow that Behavior still marks UNKNOWN.
 - Validation: discovery report exists and source files are unchanged.
 - Deliverable: project-context documents and a short list of UNKNOWN items.
 
@@ -57,7 +57,7 @@ After the commit exists and Review Code reports no critical or high finding, wri
 
 - Objective: apply an approved plan.
 - Context: the plan and the files it names.
-- Steps: install the terminal push gate first. Use Task delegation for every specialist the plan names. Inside a specialist, use `dotnet-backend-expert`, `vue-erp-frontend`, `nestjs-backend-architect`, `react-nextjs-engineering`, `flutter-clean-architecture`, or `sql-server-expert` for the stack you actually found. Database changes go to `database-engineer`.
+- Steps: install the terminal push gate first. Use Task delegation for every specialist the plan names. Inside a specialist, use `dotnet-backend-expert`, `vue-erp-frontend`, `nestjs-backend-architect`, `react-nextjs-engineering`, `flutter-clean-architecture`, or `sql-server-expert` only when that stack is in the folder. Otherwise follow the language and libraries already there. Database changes go to `database-engineer`.
 - Validation: run `automated-testing` on the narrowest existing test. When it exits 0, write `.git/engineering-kit-test-command`. Do not push from this step.
 - Deliverable: the code change and the command output.
 

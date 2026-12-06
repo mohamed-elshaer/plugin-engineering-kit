@@ -233,7 +233,7 @@ Get-Content "$env:USERPROFILE\.cursor\plugins\local\mohamed-senior-engineering-k
 
 Expected: `True` four times, then a line containing `"version": "1.1.0"`.
 
-After you reload Cursor, open **Customize**. You should see this kit's rules, skills, and agents. Thirteen rules always apply. In Agent chat, type `/` and search for:
+After you reload Cursor, open **Customize**. You should see this kit's rules, skills, and agents. Fourteen rules always apply. In Agent chat, type `/` and search for:
 
 - `project-intelligence`
 - `engineering-workflows`

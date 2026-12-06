@@ -129,7 +129,21 @@ def read_safe(path: Path) -> str | None:
         return None
     if path.stat().st_size > 512_000:
         return None
-    allowed_names = EXAMPLE_ENV | {"dockerfile", "makefile", "pubspec.yaml", "package.json"}
+    allowed_names = EXAMPLE_ENV | {
+        "dockerfile",
+        "makefile",
+        "pubspec.yaml",
+        "package.json",
+        "go.mod",
+        "composer.json",
+        "pom.xml",
+        "build.gradle",
+        "build.gradle.kts",
+        "pyproject.toml",
+        "requirements.txt",
+        "gemfile",
+        "cargo.toml",
+    }
     if path.suffix.lower() not in TEXT_EXTENSIONS and path.name.lower() not in allowed_names:
         return None
     try:
@@ -258,6 +272,36 @@ def scan(repo: Path, files: list[Path]) -> dict:
                     facts["test_tools"].append(f"{package} ({relative})")
         elif path.suffix == ".sln":
             facts["modules"].append(relative)
+        elif path.name == "go.mod":
+            facts["modules"].append(relative)
+            match = re.search(r"^module\s+(\S+)", text, re.M)
+            add_framework(facts, "Go", relative, match.group(1) if match else "")
+        elif path.name == "composer.json":
+            facts["modules"].append(relative)
+            data = load_json(text) or {}
+            require = data.get("require") if isinstance(data.get("require"), dict) else {}
+            if "laravel/framework" in require:
+                add_framework(facts, "Laravel", relative, str(require.get("laravel/framework", "")))
+            else:
+                add_framework(facts, "PHP", relative, "")
+        elif path.name in {"pom.xml", "build.gradle", "build.gradle.kts"}:
+            facts["modules"].append(relative)
+            add_framework(facts, "Spring" if "spring" in text.lower() else "Java", relative, "")
+        elif path.name in {"pyproject.toml", "requirements.txt"}:
+            facts["modules"].append(relative)
+            lower = text.lower()
+            if "django" in lower:
+                add_framework(facts, "Django", relative, "")
+            elif "fastapi" in lower:
+                add_framework(facts, "FastAPI", relative, "")
+            else:
+                add_framework(facts, "Python", relative, "")
+        elif path.name == "Gemfile":
+            facts["modules"].append(relative)
+            add_framework(facts, "Rails" if re.search(r"gem ['\"]rails['\"]", text) else "Ruby", relative, "")
+        elif path.name == "Cargo.toml":
+            facts["modules"].append(relative)
+            add_framework(facts, "Rust", relative, "")
         elif is_entry_point(relative, path.name):
             facts["entry_points"].append(relative)
         elif path.name in EXAMPLE_ENV or path.name.lower() in EXAMPLE_ENV:
@@ -278,8 +322,14 @@ def scan(repo: Path, files: list[Path]) -> dict:
             )
         if path.suffix == ".cs":
             facts["dbsets"].extend(f"{name} ({relative})" for name in re.findall(r"DbSet<(\w+)>", text))
+        if path.suffix == ".go" and "github.com/gin-gonic/gin" in text:
+            add_framework(facts, "Gin", relative, "")
         collect_routes(facts, relative, text)
     return facts
+
+
+def add_framework(facts: dict, name: str, evidence: str, version: str) -> None:
+    facts["frameworks"].append({"name": name, "evidence": evidence, "version": version})
 
 
 def detect_node_frameworks(facts: dict, relative: str, deps: dict) -> None:
@@ -290,6 +340,7 @@ def detect_node_frameworks(facts: dict, relative: str, deps: dict) -> None:
         ("@nestjs/core", "NestJS"),
         ("express", "Express"),
         ("@angular/core", "Angular"),
+        ("svelte", "Svelte"),
     )
     for package, label in checks:
         if package in deps:
@@ -301,16 +352,22 @@ def collect_routes(facts: dict, relative: str, text: str) -> None:
         re.compile(r"\[(?:Http(Get|Post|Put|Delete|Patch)|Route)\s*(?:\(\s*\"([^\"]*)\"\s*\))?\s*\]"),
         re.compile(r"@(Get|Post|Put|Delete|Patch|Controller)\(\s*['\"]([^'\"]+)['\"]"),
         re.compile(r"\b(?:app|router)\.(get|post|put|delete|patch)\(\s*['\"]([^'\"]+)['\"]"),
+        re.compile(r"\.(GET|POST|PUT|DELETE|PATCH)\(\s*\"([^\"]+)\""),
+        re.compile(r"Route::(get|post|put|delete|patch)\(\s*['\"]([^'\"]+)['\"]"),
+        re.compile(r"@(Get|Post|Put|Delete|Patch)Mapping\(\s*\"([^\"]+)\""),
+        re.compile(r"\bpath\(\s*['\"]([^'\"]+)['\"]"),
     )
     for pattern in patterns:
         for match in pattern.finditer(text):
-            verb = match.group(1)
-            route = match.group(2) or ""
+            if match.lastindex == 1:
+                verb, route = "path", match.group(1) or ""
+            else:
+                verb, route = match.group(1), match.group(2) or ""
             facts["routes"].append(f"{verb} {route}".strip() + f" ({relative})")
 
 
-FRONTEND_NAMES = {"Vue", "React", "Next.js", "Angular", "Flutter"}
-BACKEND_NAMES = {"NestJS", "Express", "ASP.NET Core"}
+FRONTEND_NAMES = {"Vue", "React", "Next.js", "Angular", "Flutter", "Svelte"}
+BACKEND_NAMES = {"NestJS", "Express", "ASP.NET Core", "Django", "Laravel", "Spring", "Rails", "FastAPI", "Gin"}
 
 
 def is_entry_point(relative: str, name: str) -> bool:

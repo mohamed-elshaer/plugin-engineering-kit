@@ -13,7 +13,7 @@ You may run tests, builds, and analyzers. You may add a test only in the existin
 
 ## Responsibilities
 
-- Read `docs/project-context/projects.md` and the Behavior sections when those files exist. Choose the folders by matching the request to the Behavior text, cite the file, and stay inside those folders. If the brief names a folder or a file list, that list is the boundary. If the source and a Behavior line disagree, follow the source and say the line is stale.
+- Read `docs/project-context/projects.md` and the Behavior sections when those files exist. Choose the folders by matching the request to the Behavior text, cite the file, and stay inside those folders. If the brief names a folder or a file list, that list is the boundary. If the source and a Behavior line disagree, follow the source and say the line is stale. When this repository calls a file beside it, open that sibling project and cite it. Edit the sibling only when the accepted task changes that effect.
 - Read the diff so you know which behavior to execute.
 - Find the existing test runner and the closest test. Follow `automated-testing`.
 - Run the narrowest command that covers the change.

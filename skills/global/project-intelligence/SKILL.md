@@ -39,9 +39,9 @@ For each file:
 
 1. Read the entry points and routes listed in that file. When a controller, screen, or handler names a service, command, or stored procedure, open that file too. Follow the same chain into the procedure or SQL it calls, including a file outside the project folder.
 2. Replace the Behavior section from the files you opened. For a document such as an invoice, record the effect on stock, tax, and the ledger when those files show it. Each statement cites a file and is `[VERIFIED]`.
-3. Before a procedure, route, or effect is marked `[UNKNOWN]`, search the repository for its name and open every match, including `.sql` outside the project folder. Do this for document numbering, cost-update procedures, posting procedures, and the return, purchase, and stock-count routes when the product has them. `[UNKNOWN]` is allowed only after that search finds no file. Say the search term. A procedure that exists only in a live database, with no script in the repository, stays `[UNKNOWN]` because this command does not connect to a database.
+3. Before a procedure, route, or effect is marked `[UNKNOWN]`, search the repository for its name and open every match, including `.sql` outside the project folder. If that search finds no file, search the other project folders beside this repository: the children of the parent directory that contain a manifest or a `.git` directory. Open the match and cite its path. Do not search above that parent. Do this for document numbering, cost-update procedures, posting procedures, and the return, purchase, and stock-count routes when the product has them. `[UNKNOWN]` is allowed only after both searches find no file. Say the search term. A procedure that exists only in a live database, with no script in those folders, stays `[UNKNOWN]` because this command does not connect to a database.
 
-Do not copy behavior from a different project.
+Do not copy behavior from a project this code does not call.
 
 Open `docs/project-context/discovery-report.md` and every other section marked `UNKNOWN`.
 
@@ -74,7 +74,7 @@ When the script lists added or removed paths, update the documents those paths a
 
 ## Before other work uses this context
 
-1. Read `docs/project-context/projects.md` and each project's Behavior section before other code. Choose the folders the request touches by matching the request to those Behavior sections. State the folders and cite the Behavior file. Open those folders only.
+1. Read `docs/project-context/projects.md` and each project's Behavior section before other code. Choose the folders the request touches by matching the request to those Behavior sections. State the folders and cite the Behavior file. Open those folders only. When the open repository calls a file beside it, that sibling project is in scope for reading. Edit it only when the accepted task changes that effect.
 2. Read the chosen project files again before opening more code.
 3. Inspect the implementation before proposing a change.
 4. Trace shared code before editing it.

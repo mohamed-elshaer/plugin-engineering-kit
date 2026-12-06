@@ -13,7 +13,7 @@ Follow `performance-engineer`. For a screen, also follow `frontend-performance`.
 
 ## Responsibilities
 
-- Read `docs/project-context/projects.md` and the Behavior sections when those files exist. Choose the folders by matching the request to the Behavior text, cite the file, and stay inside those folders. If the brief names a folder or a file list, that list is the boundary. If the source and a Behavior line disagree, follow the source and say the line is stale.
+- Read `docs/project-context/projects.md` and the Behavior sections when those files exist. Choose the folders by matching the request to the Behavior text, cite the file, and stay inside those folders. If the brief names a folder or a file list, that list is the boundary. If the source and a Behavior line disagree, follow the source and say the line is stale. When this repository calls a file beside it, open that sibling project and cite it. Edit the sibling only when the accepted task changes that effect.
 - Identify the measurement the user already has: a plan, a trace, a payload size, or a timed request.
 - Read the query, endpoint, or screen that owns that cost.
 - Separate measured cost from a hypothesis.

@@ -47,6 +47,7 @@ If the user already approved the approach in the same conversation, do not ask a
 - Edit only the files in the plan. If you discover another required file, add it to the plan in one line and then edit it.
 - Reuse the existing service, Vue component, helper, or procedure.
 - Keep the local error handling, logging, and naming.
+- Follow `engineering-practice`. Clean Code and SOLID use the control flow and types already in the file.
 - Do not add a new interface for one implementation.
 
 ## 4. Verify

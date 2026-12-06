@@ -11,9 +11,9 @@ The kit is one product with two independent parts.
 - `installed-manifest.json` lists the files from the last install and the toolkit version from `VERSION`.
 - `.kit-id` marks a directory the uninstaller is allowed to delete.
 
-Global rules that always apply tell the agent to follow the repository, keep the diff small, preserve contracts, and report tests it actually ran. Stack rules attach by file type. Practice rules (`engineering-practice`, `git-conventions`, `documentation-standards`, `observability`, `security-baseline`) attach when the task matches their description.
+Global rules that always apply tell the agent to follow the repository, keep the diff small, preserve contracts, report tests it actually ran, and apply the delivery lifecycle, Clean Code, and SOLID through the file that is open. Stack rules attach by file type. `git-conventions`, `documentation-standards`, `observability`, and `security-baseline` attach when the task matches their description.
 
-Those practice rules cover clean code, SOLID, architecture, security, performance, errors, logging, API and database changes, tests, review, refactoring, Git, and documentation as checks against the current code. They do not add a second, generic style guide that would override the repository.
+Those rules cover clean code, SOLID, architecture, security, performance, errors, logging, API and database changes, tests, review, refactoring, Git, and documentation as checks against the current code. They do not add a second, generic style guide that would override the repository.
 
 Existing skills and the seven original subagents stay. `documentation-engineer` updates project context. `performance-reviewer` reports a performance finding and does not edit. `engineering-workflows` points each delivery step at the skill that already owns it.
 

@@ -2,7 +2,7 @@
 
 A Cursor toolkit for changing an existing system without inventing a new architecture, and for learning a repository before changing it.
 
-The engineering rules follow the code that is open. Stack skills for ASP.NET Core, Vue 2.7, SQL Server, Flutter, NestJS, and Next.js are used only when those files are present.
+The engineering rules follow the code that is open. Stack skills for ASP.NET Core, Vue 2.7, SQL Server, Flutter, NestJS, and Next.js are used only when those files are present. Any other language stays on the libraries already in the repository.
 
 Current version: `1.1.0`, recorded in [VERSION](VERSION).
 
@@ -148,7 +148,7 @@ For each project file, read the code it lists and write the Behavior section fro
 Follow each controller into the service and the stored procedure it calls, including SQL outside that folder.
 Record stock, tax, and ledger effects only from the files you opened.
 Mark each statement VERIFIED or UNKNOWN.
-Before marking a procedure or route UNKNOWN, search the repository and open the file.
+Before marking a procedure or route UNKNOWN, search this repository and then the sibling project folders one parent level up, and open the file.
 Include document numbering, cost-update procedures, posting procedures, and return, purchase, and stock-count routes.
 ```
 
