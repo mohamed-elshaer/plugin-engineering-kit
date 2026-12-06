@@ -11,4 +11,5 @@ else
   echo "Python 3 was not found on PATH. Install Python 3 and run this script again." >&2
   exit 1
 fi
+export KIT_INSTALL_PULL_HOOK=1
 exec "$PY" scripts/kit.py install "$@"

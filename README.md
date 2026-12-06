@@ -144,7 +144,8 @@ Run this once. It writes one card and one behavior file per folder. Later prompt
 ```text
 /project-intelligence
 Map this workspace into docs/project-context/.
-For each project file, read the code it lists and write the Behavior section from those files.
+For each project file, read every entry point and route it lists, then write that file's Behavior section before opening the next project.
+Do not stop after the first business flow. A later run continues files that still say "Behavior was not read."
 Follow each controller into the service and the stored procedure it calls, including SQL outside that folder.
 Record stock, tax, and ledger effects only from the files you opened.
 Mark each statement VERIFIED or UNKNOWN.

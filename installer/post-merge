@@ -1,0 +1,17 @@
+#!/bin/sh
+# kit:mohamed-senior-engineering-kit
+# Git runs this after a successful git pull in the kit repository.
+set -eu
+
+root=$(git rev-parse --show-toplevel)
+printf '%s\n' "engineering kit: git pull updated the repository. Installing the kit."
+
+case "$(uname -s)" in
+  MINGW*|MSYS*|CYGWIN*)
+    win=$(cygpath -w "$root/installer/install.ps1")
+    powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$win"
+    ;;
+  *)
+    "$root/installer/install.sh"
+    ;;
+esac

@@ -12,5 +12,6 @@ if (-not $KitPython) {
     exit 1
 }
 
+$env:KIT_INSTALL_PULL_HOOK = "1"
 & $KitPython @KitPythonArgs (Join-Path $RepoRoot "scripts\kit.py") uninstall @args
 exit $LASTEXITCODE

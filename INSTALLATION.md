@@ -375,7 +375,7 @@ More prompts are in [docs/GUIDE.md](docs/GUIDE.md).
 
 ## Step 8 — Update
 
-From the kit repository, download the latest commit your team published and run the installer again. The full explanation is in [UPDATING.md](UPDATING.md).
+From the kit repository, download the latest commit your team published. After the first install, `git pull` runs the installer again. Reload Cursor after it. The full explanation is in [UPDATING.md](UPDATING.md). The commands below are the first install and the fallback when the pull hook is not present.
 
 macOS or Linux:
 

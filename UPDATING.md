@@ -34,6 +34,8 @@ If `git pull` says the repository was not found or authentication failed, use th
 
 ## 3. Install over the current copy
 
+The first install registers a `post-merge` hook in this clone. After that, `git pull` runs the installer by itself. Reload Cursor after the pull. Run the commands below when the hook is not installed yet, or when a pull did not finish the install.
+
 macOS or Linux:
 
 ```bash

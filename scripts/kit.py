@@ -351,7 +351,37 @@ def install_user(
     print(f"Skills installed to {skills_dest}")
     print("Skills were not copied into the plugin, so Cursor will not list them twice.")
     print("Project Intelligence is the project-intelligence skill. Reload Cursor, then open any repository.")
+    if os.environ.get("KIT_INSTALL_PULL_HOOK") == "1":
+        install_pull_hook()
     verify_install(home)
+
+
+def install_pull_hook(repo: Path | None = None) -> None:
+    repo = repo or ROOT
+    git_dir = repo / ".git"
+    if not git_dir.is_dir():
+        return
+    hooks = git_dir / "hooks"
+    hooks.mkdir(parents=True, exist_ok=True)
+    target = hooks / "post-merge"
+    source = ROOT / "installer" / "post-merge"
+    if target.exists() and MARKER not in target.read_text(errors="replace"):
+        print(f"SKIP {target} (exists and is not a kit hook)")
+        return
+    shutil.copy2(source, target)
+    target.chmod(target.stat().st_mode | 0o111)
+    print("git pull in this kit repository will install the kit again. Reload Cursor after it.")
+
+
+def remove_pull_hook(repo: Path | None = None) -> None:
+    target = (repo or ROOT) / ".git" / "hooks" / "post-merge"
+    if not target.is_file():
+        return
+    if MARKER not in target.read_text(errors="replace"):
+        print(f"SKIP {target} (exists and is not a kit hook)")
+        return
+    target.unlink()
+    print("Removed the git pull hook. Later pulls will not reinstall the kit.")
 
 
 def install_files(files, destination: Path) -> int:
@@ -466,6 +496,8 @@ def uninstall_user(cursor_home: Path | None) -> None:
             if MARKER in path.read_text(errors="replace"):
                 path.unlink()
                 print(f"Removed {path}")
+    if os.environ.get("KIT_INSTALL_PULL_HOOK") == "1":
+        remove_pull_hook()
 
 
 def add_install_arguments(parser: argparse.ArgumentParser) -> None:

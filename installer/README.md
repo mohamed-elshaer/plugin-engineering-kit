@@ -8,7 +8,7 @@ Use the manuals at the repository root:
 - [UNINSTALL.md](../UNINSTALL.md)
 - [TROUBLESHOOTING.md](../TROUBLESHOOTING.md)
 
-`install.sh` and `install.ps1` run `scripts/kit.py install`. `uninstall.sh` and `uninstall.ps1` run `scripts/kit.py uninstall`.
+`install.sh` and `install.ps1` run `scripts/kit.py install` and register a `post-merge` hook so a later `git pull` in this clone installs the kit again. `uninstall.sh` and `uninstall.ps1` run `scripts/kit.py uninstall` and remove that hook when it belongs to the kit.
 
 Flags the Python installer accepts:
 

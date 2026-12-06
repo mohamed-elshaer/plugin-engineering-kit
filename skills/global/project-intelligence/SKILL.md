@@ -33,7 +33,7 @@ If the script exits because the output path is outside the repository, stop. Do 
 
 ## Then write the behavior the scanner could not know
 
-Open every file under `docs/project-context/projects/`.
+Open every file under `docs/project-context/projects/`. Finish all of them. Do not stop after the first business flow, such as invoices, stock, or posting. Write that file's Behavior section before opening the next project, so a later run can continue from the files still unread.
 
 For each file:
 
@@ -68,7 +68,7 @@ The scanner already skips `.env` and key material. Do not undo that.
 
 ## Incremental runs
 
-When the script prints `No structural change`, do not rewrite the documents. Read them, compare any section the user says is stale with the current code, and edit only the stale section.
+When the script prints `No structural change`, do not rewrite documents that already have a filled Behavior section. A file whose Behavior section still says `Behavior was not read` is unfinished. Open it and write that section. Also edit a section the user says is stale.
 
 When the script lists added or removed paths, update the documents those paths affect. Leave preserved files in place.
 
@@ -86,6 +86,6 @@ When the script lists added or removed paths, update the documents those paths a
 - `docs/project-context/discovery-report.md` exists.
 - `.discovery.json` records `toolkitVersion` and `discoveredAt`.
 - Every business statement is labeled.
-- Each file under `docs/project-context/projects/` has a Behavior section written from the files it cites. The scanner placeholder remains only when those files could not be opened.
+- Each file under `docs/project-context/projects/` has a Behavior section written from the files it cites. Every route and entry point listed in that file was opened, or the note says the search term that found no file. The scanner placeholder remains only when those files could not be opened.
 - A source-file hash outside `docs/project-context/` is unchanged by this command.
 - The final note lists documents written, documents preserved, and questions still marked UNKNOWN.

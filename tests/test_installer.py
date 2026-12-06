@@ -3,7 +3,9 @@
 
 from __future__ import annotations
 
+import importlib.util
 import json
+import os
 import shutil
 import subprocess
 import sys
@@ -122,6 +124,31 @@ class InstallerTests(unittest.TestCase):
             self.assertEqual((foreign / "SKILL.md").read_text(), "local skill without the kit marker\n")
             rule = (repo / ".cursor" / "rules" / "engineering-workflow.mdc").read_text()
             self.assertIn("kit:mohamed-senior-engineering-kit", rule)
+
+    def test_pull_hook_installs_and_leaves_a_foreign_hook(self) -> None:
+        spec = importlib.util.spec_from_file_location("kit", KIT)
+        module = importlib.util.module_from_spec(spec)
+        assert spec.loader is not None
+        spec.loader.exec_module(module)
+        with tempfile.TemporaryDirectory() as temp:
+            repo = Path(temp)
+            hooks = repo / ".git" / "hooks"
+            hooks.mkdir(parents=True)
+            foreign = hooks / "post-merge"
+            foreign.write_text("#!/bin/sh\necho mine\n")
+            module.install_pull_hook(repo)
+            self.assertEqual(foreign.read_text(), "#!/bin/sh\necho mine\n")
+            foreign.unlink()
+            module.install_pull_hook(repo)
+            text = foreign.read_text()
+            self.assertIn("kit:mohamed-senior-engineering-kit", text)
+            self.assertTrue(os.access(foreign, os.X_OK))
+            module.remove_pull_hook(repo)
+            self.assertFalse(foreign.exists())
+        hook = (ROOT / "installer" / "post-merge").read_text()
+        self.assertIn("kit:mohamed-senior-engineering-kit", hook)
+        self.assertIn("KIT_INSTALL_PULL_HOOK", (ROOT / "installer" / "install.sh").read_text())
+        self.assertIn("KIT_INSTALL_PULL_HOOK", (ROOT / "installer" / "install.ps1").read_text())
 
     def test_install_scripts_show_banner(self) -> None:
         banner = (ROOT / "installer" / "banner.txt").read_text()

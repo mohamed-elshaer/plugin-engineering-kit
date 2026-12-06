@@ -20,6 +20,8 @@
 - Follow whatever language and database the repository already uses, and detect Go, PHP, Python, Java, Ruby, and Rust manifests.
 - When one repository calls a file that is not inside it, read that file from a sibling project folder one parent level up, and edit the sibling only when the task changes that effect.
 - Apply the delivery lifecycle, Clean Code, and SOLID on every change, through the control flow and naming the open file already uses.
+- After the first install, `git pull` in the kit repository installs the kit again. Reload Cursor after the pull.
+- Project Intelligence finishes every project file. It writes that file's behavior before opening the next project, and a later run continues files that are still unread.
 - Add a machine installer for macOS and Windows, with a manifest, upgrade, verification, and uninstall of kit-owned files only.
 - Add `engineering-workflows`, `documentation-engineer`, and `performance-reviewer`.
 - Add requestable rules for engineering practice, Git, documentation, observability, and the security baseline.

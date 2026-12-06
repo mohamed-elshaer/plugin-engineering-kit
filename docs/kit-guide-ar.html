@@ -168,7 +168,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\installer\install.ps1</pre
       <tr><td>القواعد والوكلاء</td><td><code>%USERPROFILE%\.cursor\plugins\local\mohamed-senior-engineering-kit</code></td></tr>
       <tr><td>المهارات</td><td><code>%USERPROFILE%\.cursor\skills\mohamed-senior-engineering-kit</code></td></tr>
     </table>
-    <p>تحديث الكيت: <code>git pull</code> ثم <code>install.ps1</code> ثم Reload Window.</p>
+    <p>بعد أول تثبيت، <code>git pull</code> يحدّث الكيت لوحده. Reload Window لسه مطلوب عشان Cursor يقرأ النسخة الجديدة. لو التحديث ما اشتغلش، شغّل <code>install.ps1</code> مرة واحدة.</p>
   </section>
 
   <section>
@@ -192,7 +192,8 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\installer\install.ps1</pre
     <p class="label">الصق في شات الـ Agent</p>
     <pre>/project-intelligence
 Map this workspace into docs/project-context/.
-For each project file, read the code it lists and write the Behavior section from those files.
+For each project file, read every entry point and route it lists, then write that file's Behavior section before opening the next project.
+Do not stop after the first business flow. A later run continues files that still say "Behavior was not read."
 Follow each controller into the service and the stored procedure it calls, including SQL outside that folder.
 Record stock, tax, and ledger effects only from the files you opened.
 Mark each statement VERIFIED or UNKNOWN.
@@ -203,6 +204,7 @@ Include document numbering, cost-update procedures, posting procedures, and retu
       <li>افتح ملف كل مجلد وقسم Behavior.</li>
       <li>المتحكم اللي بينادي خدمة أو إجراء: الملف ده يتفتح كمان.</li>
       <li>أثر الفاتورة على المخزون والضريبة والأستاذ يتكتب من النص اللي جوه الملفات دي.</li>
+      <li>ما تقفش بعد مسار الفواتير. اكتب سلوك المجلد، وبعدين افتح المجلد اللي بعده.</li>
     </ol>
     <p><code>VERIFIED</code> اتكتب من ملف اتفتح. ملف اتندى وما اتفتحش اسمه <code>UNKNOWN</code> ومفيش قاعدة تتقال عنه. كرر الخطوة لما تضيف مشروع أو يقدّم ملف السلوك.</p>
   </section>

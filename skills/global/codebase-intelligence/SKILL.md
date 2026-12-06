@@ -23,7 +23,7 @@ Do not propose or apply a change until the behavior is visible in the files. "Th
    - Nest module boundaries and the Prisma client wrapper
    - Next.js App Router versus Pages Router
 5. For ERP data, search `TenantId`, `BranchId`, and `ObjectId` in the path you traced. Record where the tenant value comes from. If a name is missing, write "not found".
-6. Stop when you can name the files a change would touch. Do not read the whole repository.
+6. Stop when you can name the files a change would touch. Do not read the whole repository. This stop does not apply while `project-intelligence` is filling Behavior sections. That pass finishes every project file.
 
 ## What to open first
 
