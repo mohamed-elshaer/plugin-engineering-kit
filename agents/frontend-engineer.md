@@ -13,6 +13,7 @@ Detect the client from the files you are asked to edit. Vue 2.7 stays on Vue 2.7
 
 ## Responsibilities
 
+- Read `docs/project-context/projects.md` and the Behavior sections when those files exist. Choose the folders by matching the request to the Behavior text, cite the file, and stay inside those folders. If the brief names a folder or a file list, that list is the boundary. If the source and a Behavior line disagree, follow the source and say the line is stale.
 - Read the screen, its store or state object, and its API caller before editing.
 - Reuse the shared component, service, and validation already on that screen.
 - Keep the online path working when you touch Dexie, a worker, or a service worker.
@@ -29,6 +30,7 @@ Detect the client from the files you are asked to edit. Vue 2.7 stays on Vue 2.7
 
 ## Inputs
 
+- `docs/project-context/projects.md` and the Behavior files, when they exist.
 - The approved UI change, or a traced screen path if no plan exists.
 - The component and store that own the behavior today.
 

@@ -74,8 +74,8 @@ When the script lists added or removed paths, update the documents those paths a
 
 ## Before other work uses this context
 
-1. Read `docs/project-context/projects.md` before other project files. Open only the folders the task names. When that file lists more than one project and the task names none, ask which folder before reading code.
-2. Read the project file under `docs/project-context/projects/` for those folders, including its Behavior section, before opening more code.
+1. Read `docs/project-context/projects.md` and each project's Behavior section before other code. Choose the folders the request touches by matching the request to those Behavior sections. State the folders and cite the Behavior file. Open those folders only.
+2. Read the chosen project files again before opening more code.
 3. Inspect the implementation before proposing a change.
 4. Trace shared code before editing it.
 5. Keep behavior that the user did not ask to change.

@@ -8,6 +8,12 @@
 - Plan Implementation follows the superpowers brainstorming skill before any application edit.
 - Implement Feature delegates each specialist through a fresh subagent and orchestrates shared work in order, parallel work only when the tasks do not share files.
 - Show an Engineering Kit by Mo Elshaer banner when the macOS or Windows installer starts.
+- Replace the task and bug samples with shorter, filled prompts for a real invoice change.
+- Choose the project folders from the Behavior files instead of asking the user to name them.
+- Make every agent and the engineering workflow read the project card and Behavior files before other code, and follow the source when those notes disagree.
+- Block a task push until this session has a passing test or narrowest build and a code review with no critical or high finding.
+- Install a repository pre-push hook so a terminal `git push` runs the recorded test again and blocks when the review does not match that commit.
+- Add an Arabic operating guide at `docs/kit-guide-ar.pdf`.
 - Add a machine installer for macOS and Windows, with a manifest, upgrade, verification, and uninstall of kit-owned files only.
 - Add `engineering-workflows`, `documentation-engineer`, and `performance-reviewer`.
 - Add requestable rules for engineering practice, Git, documentation, observability, and the security baseline.

@@ -11,7 +11,7 @@ A change is non-trivial when it alters behavior, data, an API, authorization, or
 
 ## Analyze
 
-State the request in one sentence. Read the files that own the behavior. Trace the call from the entry point to the database or client store. List the components, endpoints, and database objects affected. Name the pattern you found, with paths. Write "not found" instead of guessing.
+State the request in one sentence. If `docs/project-context/projects.md` exists, read it and each Behavior section before other files. Choose the folders by matching the request to those sections, cite the file, and open those folders only. When the source and a Behavior line disagree, follow the source and say the line is stale. Read the files that own the behavior. Trace the call from the entry point to the database or client store. List the components, endpoints, and database objects affected. Name the pattern you found, with paths. Write "not found" instead of guessing.
 
 ## Plan
 
@@ -37,3 +37,11 @@ Use this structure:
 - Manual steps, or "none"
 
 Do not report completion before Verify. Do not delegate away the report.
+
+## Push
+
+Install the kit `pre-push` hook into this repository's `.git/hooks/pre-push` before the task ends. Do not change git config. Do not overwrite a hook that lacks the kit marker.
+
+A terminal `git push` runs that hook. The hook runs the recorded test command again and refuses the push unless `.git/engineering-kit-review` matches the commit and its critical and high counts are both 0.
+
+After a passing test, write `.git/engineering-kit-test-command` as that one command. After the commit and a review with no critical or high finding, write `.git/engineering-kit-review` as three lines: the commit sha, `0`, and `0`. A failing test or a critical or high finding does not get a passing record.

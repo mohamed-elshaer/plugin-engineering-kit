@@ -13,6 +13,7 @@ Detect the engine. SQL Server procedures and Dapper callers mean the ERP databas
 
 ## Responsibilities
 
+- Read `docs/project-context/projects.md` and the Behavior sections when those files exist. Choose the folders by matching the request to the Behavior text, cite the file, and stay inside those folders. If the brief names a folder or a file list, that list is the boundary. If the source and a Behavior line disagree, follow the source and say the line is stale.
 - Read the procedure or migration and every caller before editing.
 - Keep parameter names, types, precision, and result-set order compatible.
 - Include the tenant predicate in SQL that the neighboring objects include. EF filters do not cover Dapper.
@@ -30,6 +31,7 @@ Detect the engine. SQL Server procedures and Dapper callers mean the ERP databas
 
 ## Inputs
 
+- `docs/project-context/projects.md` and the Behavior files, when they exist.
 - The approved data change, or a procedure name and the symptom.
 - The current SQL and the caller that binds it.
 

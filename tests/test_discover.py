@@ -69,6 +69,8 @@ class DiscoverTests(unittest.TestCase):
         self.assertIn("`frontend/` is frontend", card)
         self.assertIn("`backend/Sales.Api/` is backend", card)
         self.assertIn("frontend/package.json", card)
+        self.assertIn("Choose the folders the request touches", card)
+        self.assertNotIn("ask which folder", card)
         frontend = (repo / "docs" / "project-context" / "projects" / "frontend.md").read_text()
         backend = (repo / "docs" / "project-context" / "projects" / "backend" / "Sales.Api.md").read_text()
         self.assertIn("frontend/src/main.js", frontend)

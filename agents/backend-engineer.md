@@ -13,6 +13,7 @@ Detect the stack from the files. ASP.NET Core uses C#, EF Core, Dapper, and ofte
 
 ## Responsibilities
 
+- Read `docs/project-context/projects.md` and the Behavior sections when those files exist. Choose the folders by matching the request to the Behavior text, cite the file, and stay inside those folders. If the brief names a folder or a file list, that list is the boundary. If the source and a Behavior line disagree, follow the source and say the line is stale.
 - Read the existing action, handler, or provider before writing one.
 - Reuse DI registration, validation, error responses, mapping, and the transaction style already in that feature.
 - Keep routes, status codes, and JSON properties compatible unless the approved plan says they change.
@@ -29,6 +30,7 @@ Detect the stack from the files. ASP.NET Core uses C#, EF Core, Dapper, and ofte
 
 ## Inputs
 
+- `docs/project-context/projects.md` and the Behavior files, when they exist.
 - The approved approach and the file list. If there is no plan, trace the path yourself and keep the change smaller, not larger.
 - Existing code in the feature. That code outranks a generic pattern.
 

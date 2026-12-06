@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <title>دليل تشغيل Engineering Kit</title>
+  <style>
+    @page { size: A4; margin: 16mm 14mm; }
+    body {
+      font-family: "Geeza Pro", "SF Arabic", "Noto Naskh Arabic", "Traditional Arabic", Arial, sans-serif;
+      font-size: 15px;
+      line-height: 1.7;
+      color: #1a1a1a;
+      margin: 0;
+    }
+    h1 { font-size: 28px; margin: 0 0 6px; }
+    h2 { font-size: 20px; margin: 28px 0 8px; border-bottom: 1px solid #ddd; padding-bottom: 4px; }
+    h3 { font-size: 16px; margin: 18px 0 6px; }
+    p, li { margin: 0 0 8px; }
+    .sub { color: #444; margin-bottom: 18px; }
+    pre {
+      direction: ltr;
+      text-align: left;
+      background: #f4f4f4;
+      border: 1px solid #e2e2e2;
+      border-radius: 6px;
+      padding: 10px 12px;
+      font-family: ui-monospace, Menlo, Consolas, monospace;
+      font-size: 12px;
+      line-height: 1.45;
+      white-space: pre-wrap;
+    }
+    code {
+      font-family: ui-monospace, Menlo, Consolas, monospace;
+      font-size: 0.92em;
+      direction: ltr;
+      unicode-bidi: isolate;
+    }
+    table { width: 100%; border-collapse: collapse; margin: 8px 0 14px; }
+    th, td { border: 1px solid #ddd; padding: 6px 8px; text-align: right; vertical-align: top; }
+    th { background: #f7f7f7; }
+    .step { font-weight: 700; }
+  </style>
+</head>
+<body>
+  <h1>دليل تشغيل Engineering Kit</h1>
+  <p class="sub">by Mo Elshaer · الإصدار 1.1.0 · الدليل ده للتشغيل اليومي على جهاز ويندوز أو ماك.</p>
+
+  <h2>1. الكيت بيعمل إيه</h2>
+  <p>الكيت مجموعة قواعد ومهارات ووكلاء لجهاز Cursor. بتشتغل على مشروع موجود، من غير ما تغيّر شكل المشروع أو تخترع قواعد شغل مش موجودة في الكود.</p>
+  <p>بتميز بين أكتر من فرونت وأكتر من باك من الملفات نفسها. كل مجلد له سطر في كارت، وملف سلوك يتكتب من الكود. بعد كده الباج أو التاسك يختار المجلدات لوحده. أنت بتكتب المشكلة بس.</p>
+  <table>
+    <tr><th>الملف</th><th>معناه</th></tr>
+    <tr><td><code>docs/project-context/projects.md</code></td><td>كارت المجلدات: كل مجلد فرونت ولا باك، ومن أي ملف اتأكد.</td></tr>
+    <tr><td><code>docs/project-context/projects/...</code></td><td>ملف لكل مجلد. قسم Behavior هو اللوجيك اللي اتقرأ من الكود.</td></tr>
+  </table>
+  <p>لو سطر في ملف السلوك مخالف للكود، الكود هو الصح. السطر يتقال عليه إنه قديم.</p>
+
+  <h2>2. التثبيت على الويندوز</h2>
+  <p>من PowerShell، مرة واحدة على الجهاز:</p>
+  <pre>git clone https://github.com/mohamed-elshaer/plugin-engineering-kit.git
+cd plugin-engineering-kit
+powershell -NoProfile -ExecutionPolicy Bypass -File .\installer\install.ps1</pre>
+  <p>أول سطور التيرمنال بانر:</p>
+  <pre>ENGINEERING KIT
+by Mo Elshaer</pre>
+  <p>لو بايثون مش موجود، السكربت يثبّت <code>Python 3.12</code> للمستخدم ثم يكمّل تثبيت الكيت. بعد ما يخلص، في Cursor افتح Command Palette واختار <strong>Developer: Reload Window</strong>. من غير إعادة التحميل المهارات مش بتظهر، والجملة العادية ممكن تتفهم طلب بحث.</p>
+  <p>على الماك الأمر هو <code>chmod +x installer/install.sh &amp;&amp; ./installer/install.sh</code> ثم نفس Reload Window.</p>
+  <h3>أماكن الملفات بعد التثبيت</h3>
+  <table>
+    <tr><th>النوع</th><th>ويندوز</th></tr>
+    <tr><td>القواعد والوكلاء</td><td><code>%USERPROFILE%\.cursor\plugins\local\mohamed-senior-engineering-kit</code></td></tr>
+    <tr><td>المهارات</td><td><code>%USERPROFILE%\.cursor\skills\mohamed-senior-engineering-kit</code></td></tr>
+  </table>
+  <p>تحديث الكيت بعد كده: <code>git pull</code> داخل مجلد الكيت، ثم تشغيل <code>install.ps1</code> مرة تانية، ثم Reload Window.</p>
+
+  <h2>3. فتح الشغل الصح</h2>
+  <p>افتح المجلد الأب اللي فيه كل التطبيقات مع بعض. من Cursor: <strong>File → Open Folder</strong>.</p>
+  <pre>D:\work\
+  shop-web\
+  billing-api\
+  crm-api\</pre>
+  <p>مجلد الكيت <code>D:\plugin-engineering-kit</code> للتثبيت فقط. الشغل على الفواتير والعملاء يكون ومجلد <code>D:\work</code> هو المفتوح. لو فتحت الفرونت لوحده، الباك مش هيظهر في المسح.</p>
+
+  <h2>4. مرة واحدة: افهم المشاريع</h2>
+  <p>في شات الـ Agent الصق:</p>
+  <pre>/project-intelligence
+Map this workspace into docs/project-context/.
+For each project file, read the code it lists and write the Behavior section from those files.
+Mark each statement VERIFIED or UNKNOWN.</pre>
+  <p>النتيجة مجلد <code>D:\work\docs\project-context\</code>. افتح <code>projects.md</code> عشان تشوف القائمة، وافتح ملف كل مجلد عشان تشوف قسم Behavior. الجملة <code>VERIFIED</code> معناها الاتكتب من ملف اتفتح. الجملة <code>UNKNOWN</code> معناها الكود اللي اتفتح ما جاوبش. الكيت ما يخترعش ضريبة أو خصم أو صلاحية مش ظاهرة في الملفات.</p>
+  <p>الخطوة دي تتكرر لما تضيف مشروع جديد، أو لما تقول إن ملف السلوك بقى قديم.</p>
+
+  <h2>5. باج</h2>
+  <p>متكتبش أسماء المجلدات. غيّر سطر الـ Bug بس. الوكيل يقرأ الكارت وملفات السلوك، يقول اختار أنهي مجلدات وليه، ويفتح المجلدات دي.</p>
+  <pre>/engineering-workflows
+Use Debug Issue.
+Bug: the invoice total is wrong after a line discount.
+Read docs/project-context/projects.md and each Behavior section.
+Choose the folders this bug touches, cite the Behavior file, and open those folders only.
+Trace the calculation from the screen to the API and the procedure.
+Name the files, then make the smallest fix in the folders you chose.
+Keep the current API response compatible.</pre>
+  <p>لو الوصف عام وموجود نفس الكلام في مشروعين، الوكيل يقول الملفين اللي اتطابقوا. لو لسه مش قادر يفصل، يسأل قبل التعديل.</p>
+
+  <h2>6. تاسك جديد</h2>
+  <p>الخطوة دي خطة بس. مفيش تعديل على الكود لحد ما توافق.</p>
+  <pre>/engineering-workflows
+Use Plan Implementation.
+Follow the superpowers brainstorming skill.
+Task: let the cashier edit a note on a saved invoice.
+Read docs/project-context/projects.md and each Behavior section.
+Choose the folders this task touches, cite the Behavior file, and open those folders only.
+Ask one question at a time.
+Propose 2 or 3 approaches, then write the plan.
+Name the files, the risks, and what must stay compatible.</pre>
+  <p>هيسألك سؤال واحد كل مرة، ثم يعرض طريقتين أو ثلاث، ثم يكتب الخطة: الملفات، المخاطر، والحاجة اللي لازم تفضل متوافقة مع اللي شغال دلوقتي. لو إضافة Superpowers مش مثبتة، نفس الخطوات دي هي اللي تمشي.</p>
+  <p>بعد ما تقول الخطة مقبولة:</p>
+  <pre>/engineering-workflows
+Use Implement Feature.
+Apply the approved plan only.
+Delegate each specialist in a fresh subagent.
+Run them one at a time when they share files, and together when they do not.
+Run the narrowest existing test and paste the command and exit code.
+Commit only if I ask.
+Do not push.</pre>
+  <p>كل متخصص يشتغل لوحده على الملفات بتاعته. الباك والفرونت لو بيعدّلوا نفس العقد، الباك يخلّص الأول. الاختبار الأضيق يشتغل، والأمر ورمز الخروج يتكتبوا في الشات. الكوميت يحصل لو طلبته. الدفع لسه لأ.</p>
+
+  <h2>7. المراجعة</h2>
+  <pre>/engineering-workflows
+Use Review Code on the current diff.
+Check the folders chosen for this task, the API contract, and any tenant or branch filter the code already uses.</pre>
+  <p>المراجعة تدور على غلط في النتيجة، أو كسر في شكل الرد، أو فلتر عميل أو فرع كان موجود واتشال. ملاحظة حرجة أو عالية تمنع الدفع.</p>
+
+  <h2>8. الدفع من التيرمنال</h2>
+  <p>قبل أي <code>git push</code>، حتى لو هتكتبه بإيدك في التيرمنال، الصق:</p>
+  <pre>/engineering-workflows
+Prepare the terminal push.
+Install the kit pre-push hook into .git/hooks/pre-push.
+After the test exits 0, write .git/engineering-kit-test-command as that command.
+After this commit is reviewed with no critical or high finding, write .git/engineering-kit-review for this commit.
+Do not push if either file is missing.</pre>
+  <p>بعدها من التيرمنال، جوه مجلد الشغل:</p>
+  <pre>git push</pre>
+  <p>السكربت يشتغل لوحده. يشغّل أمر الاختبار مرة تانية. لو الاختبار فشل، الدفع يقف. لو ملف المراجعة مش لنفس الكوميت، أو فيه ملاحظة حرجة أو عالية، الدفع يقف. رسالة التيرمنال تبدأ بـ <code>engineering kit:</code> وتقول السبب.</p>
+  <p>لو عملت كوميت جديد بعد المراجعة، لازم المراجعة تتكتب تاني على الكوميت الجديد قبل الدفع.</p>
+
+  <h2>9. ترتيب اليوم</h2>
+  <table>
+    <tr><th>الترتيب</th><th>تعمل إيه</th></tr>
+    <tr><td>1</td><td>تثبيت الكيت ثم Reload Window. تتكرر بعد كل <code>git pull</code> للكيت.</td></tr>
+    <tr><td>2</td><td>فتح مجلد الشغل الأب.</td></tr>
+    <tr><td>3</td><td>Project Intelligence مرة واحدة، والتأكد إن قسم Behavior اتكتب.</td></tr>
+    <tr><td>4</td><td>باج، أو خطة تاسك ثم موافقة ثم تنفيذ.</td></tr>
+    <tr><td>5</td><td>مراجعة.</td></tr>
+    <tr><td>6</td><td>تجهيز الدفع، ثم <code>git push</code> من التيرمنال.</td></tr>
+  </table>
+
+  <h2>10. لو حصل كده</h2>
+  <table>
+    <tr><th>اللي ظاهر</th><th>اعمل إيه</th></tr>
+    <tr><td>Python was not found</td><td>اسحب آخر نسخة من الكيت وشغّل <code>install.ps1</code> من جديد. السكربت يثبت بايثون ثم الكيت.</td></tr>
+    <tr><td>المهارة مش ظاهرة في <code>/</code></td><td>Reload Window. لو لسه، اقفل Cursor بالكامل وافتحه.</td></tr>
+    <tr><td>الرد راح يدور على الويب</td><td>المهارة مش محمّلة، أو النافذة ما اتعملاش لها Reload. استخدم البرومبتات في الدليل بعد التثبيت.</td></tr>
+    <tr><td>الباك مش ظاهر</td><td>المجلد المفتوح هو الفرونت بس. افتح المجلد الأب.</td></tr>
+    <tr><td>Behavior was not read</td><td>خطوة القسم 4 ما اكتملتش. الصق برومبت Project Intelligence تاني.</td></tr>
+    <tr><td>engineering kit: push blocked</td><td>الاختبار فشل، أو المراجعة مش على الكوميت الحالي. نفّذ القسم 8 ثم ادفع تاني.</td></tr>
+  </table>
+</body>
+</html>

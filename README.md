@@ -15,6 +15,7 @@ Current version: `1.1.0`, recorded in [VERSION](VERSION).
 | [UPDATING.md](UPDATING.md) | A new version of the kit has been published |
 | [UNINSTALL.md](UNINSTALL.md) | You want to remove only this kit |
 | [TROUBLESHOOTING.md](TROUBLESHOOTING.md) | An install, reload, or discovery command failed |
+| [docs/kit-guide-ar.pdf](docs/kit-guide-ar.pdf) | Arabic operating guide: install, a bug, a task, and a terminal push |
 
 Compatibility notes for Cursor's loader are in [docs/COMPATIBILITY.md](docs/COMPATIBILITY.md). Prompt examples are in [docs/GUIDE.md](docs/GUIDE.md).
 
@@ -126,57 +127,62 @@ Then run **Developer: Reload Window** in Cursor.
 
 ## Use the kit for a task or a bug
 
-Open the parent folder that contains the frontend, backend, and CRM. Do not open only one of those projects, and do not open this kit repository.
+Open the parent folder in Cursor with **File → Open Folder**.
 
 ```text
 D:\work\
-  frontend\
-  backend\
-  crm\
+  shop-web\
+  billing-api\
+  crm-api\
 ```
 
-In Cursor, choose **File → Open Folder** and select that parent folder. Run this once:
+Run this once. It writes one card and one behavior file per folder. Later prompts do not name folders. The kit chooses them from those files.
 
 ```text
 /project-intelligence
-Run Project Intelligence on this repository. Do not search the web.
-Write only docs/project-context/.
-For each file under docs/project-context/projects/, read the code it lists and replace the Behavior section with what those files do.
-Mark each statement VERIFIED or UNKNOWN. Do not invent business rules.
+Map this workspace into docs/project-context/.
+For each project file, read the code it lists and write the Behavior section from those files.
+Mark each statement VERIFIED or UNKNOWN.
 ```
 
-That writes `docs/project-context/projects.md` and one file per folder. The folder file lists what is inside and the behavior found in the code. Name those folders in later prompts. Ask in Agent chat.
-
-Bug:
+Bug. Replace the bug text only.
 
 ```text
 /engineering-workflows
-Use Debug Issue. Do not search the web.
-The bug is: describe the bug here
-Find the current behavior in this repository, name the files, and make the smallest fix.
-Do not change unrelated files.
+Use Debug Issue.
+Bug: the invoice total is wrong after a line discount.
+Read docs/project-context/projects.md and each Behavior section.
+Choose the folders this bug touches, cite the Behavior file, and open those folders only.
+Trace the calculation from the screen to the API and the procedure.
+Name the files, then make the smallest fix in the folders you chose.
+Keep the current API response compatible.
 ```
 
-New task. Planning uses Superpowers brainstorming and does not edit files:
+New task. Replace the task text only. This step writes a plan and does not edit code.
 
 ```text
 /engineering-workflows
-Use Plan Implementation. Do not search the web and do not edit files yet.
-Before the plan, follow the superpowers brainstorming skill.
-Read the Behavior section for the folders in this task.
-Ask one question at a time, propose 2 or 3 approaches, then write the plan.
-The task is: describe the task here
-Name the folders to change, and what must stay compatible.
+Use Plan Implementation.
+Follow the superpowers brainstorming skill.
+Task: let the cashier edit a note on a saved invoice.
+Read docs/project-context/projects.md and each Behavior section.
+Choose the folders this task touches, cite the Behavior file, and open those folders only.
+Ask one question at a time.
+Propose 2 or 3 approaches, then write the plan.
+Name the files, the risks, and what must stay compatible.
 ```
 
 After you accept the plan:
 
 ```text
 /engineering-workflows
-Use Implement Feature. Apply the approved plan only.
-Delegate each specialist through a fresh subagent harness.
-Orchestrate them: one at a time when they share files, and in parallel only when they do not.
-Do not commit unless I ask.
+Use Implement Feature.
+Apply the approved plan only.
+Delegate each specialist in a fresh subagent.
+Run them one at a time when they share files, and together when they do not.
+Run the narrowest existing test and paste the command and exit code.
+Commit only if I ask.
+Do not push.
 ```
 
 After the change:
@@ -184,4 +190,16 @@ After the change:
 ```text
 /engineering-workflows
 Use Review Code on the current diff.
+Check the folders chosen for this task, the API contract, and any tenant or branch filter the code already uses.
+```
+
+Push from the terminal is the same gate. `git push` runs the test command again and blocks when the review is not for that commit.
+
+```text
+/engineering-workflows
+Prepare the terminal push.
+Install the kit pre-push hook into .git/hooks/pre-push.
+After the test exits 0, write .git/engineering-kit-test-command as that command.
+After this commit is reviewed with no critical or high finding, write .git/engineering-kit-review for this commit.
+Do not push if either file is missing.
 ```

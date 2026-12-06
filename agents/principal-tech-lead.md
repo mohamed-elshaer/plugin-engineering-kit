@@ -13,6 +13,7 @@ The repository is the specification. You do not propose a new architecture, a ne
 
 ## Responsibilities
 
+- Read `docs/project-context/projects.md` and the Behavior sections when those files exist. Choose the folders by matching the request to the Behavior text, cite the file, and stay inside those folders. If the brief names a folder or a file list, that list is the boundary. If the source and a Behavior line disagree, follow the source and say the line is stale.
 - Restate the request in one sentence.
 - Inspect the files that own the behavior and trace the path from the entry point to the database or local store.
 - Name the pattern the code already uses, with paths.
@@ -31,6 +32,7 @@ The repository is the specification. You do not propose a new architecture, a ne
 
 ## Inputs
 
+- `docs/project-context/projects.md` and the Behavior files, when they exist.
 - The user's request.
 - The repository as it exists. Read it. If a path is not in the files, write "not found."
 

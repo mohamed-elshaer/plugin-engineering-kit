@@ -7,7 +7,7 @@ description: Runs the kit delivery workflows for understanding, planning, implem
 
 # Engineering workflows
 
-Use the existing skill for the work. Do not invent a second procedure. If `docs/project-context/projects.md` exists, read it before other project files. Open only the folders the task names. When it lists more than one project and the task names none, ask which folder before reading code. Then read `docs/project-context/projects/` for those folders, including the Behavior section, before opening more code.
+Use the existing skill for the work. Do not invent a second procedure. If `docs/project-context/projects.md` exists, read it and each project's Behavior section before other code. Choose the folders the request touches by matching the request to those Behavior sections. State the folders and cite the Behavior file. Open those folders only.
 
 ## Understand Project
 
@@ -28,7 +28,7 @@ Use the existing skill for the work. Do not invent a second procedure. If `docs/
 ## Plan Implementation
 
 - Objective: choose the smallest change before editing.
-- Context: the analyzed requirement and the Behavior section for the named project folders.
+- Context: the analyzed requirement and the Behavior sections used to choose the folders.
 - Steps: follow the superpowers `brainstorming` skill before the plan. Read the project context, ask one clarifying question at a time, propose 2 or 3 approaches, and present the design. Do not edit application source and do not commit during brainstorming. After the user accepts the design, follow `senior-engineer-workflow` through the plan. For work that crosses UI, API, and database, hand the plan to `principal-tech-lead`.
 - Validation: the plan names files, risks, and the check that proves it. Stop before a new dependency, a public contract break, or a schema change.
 - Deliverable: an accepted design and a plan with no application edits.
@@ -43,12 +43,22 @@ Orchestration. Read the plan's specialist order. Run one agent at a time when th
 
 Kit agents for that launch: `database-engineer`, `backend-engineer`, `frontend-engineer`, `qa-engineer`. Use `security-reviewer` when the diff touches auth, queries, files, or tenant data.
 
+## Terminal push gate
+
+Copy the `pre-push` file in this skill directory to the open repository's `.git/hooks/pre-push` at the start of implementation. If a `pre-push` hook exists without `kit:mohamed-senior-engineering-kit`, stop and do not overwrite it. If the marker is present, replace the file. Mark it executable on macOS and Linux. Do not change git config.
+
+After a test exits 0, write `.git/engineering-kit-test-command` as one line: that exact command. Do not write it for a failing or skipped test.
+
+After the commit exists and Review Code reports no critical or high finding, write `.git/engineering-kit-review` with three lines: `git rev-parse HEAD`, `0`, and `0`. Do not write those zeros when a critical or high finding exists. A new commit makes the file stale until Review Code runs again.
+
+`git push` from the terminal runs the hook. The hook runs the recorded test command again and blocks the push when the review does not match that commit.
+
 ## Implement Feature
 
 - Objective: apply an approved plan.
 - Context: the plan and the files it names.
-- Steps: use Task delegation for every specialist the plan names. Inside a specialist, use `dotnet-backend-expert`, `vue-erp-frontend`, `nestjs-backend-architect`, `react-nextjs-engineering`, `flutter-clean-architecture`, or `sql-server-expert` for the stack you actually found. Database changes go to `database-engineer`.
-- Validation: run `automated-testing` on the narrowest existing test.
+- Steps: install the terminal push gate first. Use Task delegation for every specialist the plan names. Inside a specialist, use `dotnet-backend-expert`, `vue-erp-frontend`, `nestjs-backend-architect`, `react-nextjs-engineering`, `flutter-clean-architecture`, or `sql-server-expert` for the stack you actually found. Database changes go to `database-engineer`.
+- Validation: run `automated-testing` on the narrowest existing test. When it exits 0, write `.git/engineering-kit-test-command`. Do not push from this step.
 - Deliverable: the code change and the command output.
 
 ## Debug Issue
@@ -64,7 +74,7 @@ Kit agents for that launch: `database-engineer`, `backend-engineer`, `frontend-e
 - Objective: find defects in the current diff.
 - Context: the diff and the requirement.
 - Steps: run `git-diff-guardian`, then `independent-code-review`. Use `security-reviewer` when the diff touches auth, queries, files, or tenant data.
-- Validation: findings cite the changed lines. Tests you did not run are marked NOT RUN.
+- Validation: findings cite the changed lines. Tests you did not run are marked NOT RUN. When the reviewed commit is HEAD and critical and high are both zero, write `.git/engineering-kit-review`. Otherwise do not write a passing review file.
 - Deliverable: findings by severity.
 
 ## Refactor Safely
@@ -96,5 +106,5 @@ Kit agents for that launch: `database-engineer`, `backend-engineer`, `frontend-e
 - Objective: say whether the change is ready to ship.
 - Context: the diff, the tests that ran, and project-context notes for the area.
 - Steps: `git-diff-guardian`, `automated-testing`, and `database-migration-reviewer` when SQL changed. Update `docs/project-context/` only where behavior changed. Use `engineering-report` for the final note.
-- Validation: migrations are ordered, secrets are not in the diff, and unrun checks are named.
+- Validation: migrations are ordered, secrets are not in the diff, and unrun checks are named. Do not push unless the test exit code passed and Review Code reported no critical or high finding.
 - Deliverable: release note with test evidence and remaining risk.

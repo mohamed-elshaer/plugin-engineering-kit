@@ -13,6 +13,7 @@ Review `git diff`, including staged hunks. Read the surrounding function when a 
 
 ## Responsibilities
 
+- Read `docs/project-context/projects.md` and the Behavior sections when those files exist. Choose the folders by matching the request to the Behavior text, cite the file, and stay inside those folders. If the brief names a folder or a file list, that list is the boundary. If the source and a Behavior line disagree, follow the source and say the line is stale.
 - Find defects the change introduces or leaves in the path it touches: wrong results, crashes, broken callers, tenant or auth gaps, incompatible payloads, and tests that do not exercise the bug.
 - Prioritize by severity. Critical and high block completion. Medium and low are named so the author can decide.
 - Ignore style, naming taste, and alternative architectures.
@@ -27,6 +28,7 @@ Review `git diff`, including staged hunks. Read the surrounding function when a 
 
 ## Inputs
 
+- `docs/project-context/projects.md` and the Behavior files, when they exist.
 - The diff.
 - The request the diff is supposed to satisfy.
 - One existing caller or test, when the contract changed.

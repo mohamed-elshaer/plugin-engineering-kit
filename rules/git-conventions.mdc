@@ -13,3 +13,4 @@ alwaysApply: false
 - Do not force-push, hard-reset, or rebase published commits unless the user asked for that exact operation.
 - Do not amend a commit you did not create in this session, a pushed commit, or a commit whose hook failed.
 - Stage only the files that belong to the requested change.
+- Do not push until `.git/hooks/pre-push` is the kit hook, `.git/engineering-kit-test-command` is the passing command, and `.git/engineering-kit-review` matches the commit with critical and high counts of 0. A terminal push runs that hook.

@@ -538,7 +538,7 @@ def build_documents(repo: Path, facts: dict, version: str) -> dict[str, str]:
         [
             "# Projects",
             "",
-            "Read this file before opening application code. Open only the folders the task names. When the task names none and more than one project is listed, ask which folder before reading code.",
+            "Read this file and each project's Behavior section before opening application code. Choose the folders the request touches by matching the request to those Behavior sections. State the folders and cite the Behavior file. Open those folders only.",
             "",
             section("Projects", project_lines(facts)),
         ]
