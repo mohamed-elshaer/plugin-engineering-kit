@@ -103,3 +103,9 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) and [docs/contribution.md](docs/contribut
 ## What the rules will not do
 
 They do not replace a code review, a test run, or a database backup. They do not apply to Cursor Tab. They do not authorize a new dependency or a schema change. The tenant rule does not add `TenantId` to an application that has none.
+
+## installing 
+
+git clone https://github.com/mohamed-elshaer/plugin-engineering-kit.git
+cd plugin-engineering-kit
+./installer/install.sh
