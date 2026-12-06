@@ -13,7 +13,7 @@ Use the existing skill for the work. Do not invent a second procedure. If `docs/
 
 - Objective: learn the open repository without changing it.
 - Context: repository root, manifests, and any existing `docs/project-context/`.
-- Steps: run `project-intelligence` so each project file's Behavior section is filled from the code. Then use `codebase-intelligence` only for a flow that Behavior still marks UNKNOWN.
+- Steps: run `project-intelligence` so each project file's Behavior section is filled from the controller through the service and the stored procedure it calls. Then use `codebase-intelligence` only for a flow that Behavior still marks UNKNOWN.
 - Validation: discovery report exists and source files are unchanged.
 - Deliverable: project-context documents and a short list of UNKNOWN items.
 

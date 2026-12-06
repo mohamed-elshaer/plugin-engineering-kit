@@ -37,9 +37,9 @@ Open every file under `docs/project-context/projects/`.
 
 For each file:
 
-1. Read the entry points, routes, and SQL listed in that file. Stay inside that project folder, plus a procedure or client call that the opened file names.
-2. Replace the Behavior section. Each statement cites a file and is `[VERIFIED]`. What those files do not show is `[UNKNOWN]`.
-3. Leave the scanner placeholder only when a listed file could not be opened.
+1. Read the entry points and routes listed in that file. When a controller, screen, or handler names a service, command, or stored procedure, open that file too. Follow the same chain into the procedure or SQL it calls, including a file outside the project folder.
+2. Replace the Behavior section from the files you opened. For a document such as an invoice, record the effect on stock, tax, and the ledger when those files show it. Each statement cites a file and is `[VERIFIED]`.
+3. If a named file was not opened, list that file as `[UNKNOWN]` and do not state its effect. Leave the scanner placeholder only when a listed file could not be opened.
 
 Do not copy behavior from a different project.
 

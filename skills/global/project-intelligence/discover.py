@@ -452,7 +452,7 @@ def add_project_files(docs: dict[str, str], facts: dict) -> None:
                     [
                         bullet(
                             "UNKNOWN",
-                            "Behavior was not read. Open the entry points and routes listed above, follow the calls in this folder, and replace this line with what the code does. Cite each file. Do not invent a business rule.",
+                            "Behavior was not read. Open the entry points and routes, then open each service, handler, and stored procedure they call, including SQL outside this folder. Replace this line with what those files do, including stock, tax, and ledger effects the files show. Cite each file. Name any called file you did not open as UNKNOWN. Do not invent a business rule.",
                         )
                     ],
                 ),

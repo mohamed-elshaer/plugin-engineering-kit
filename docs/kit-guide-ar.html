@@ -83,8 +83,10 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\installer\install.ps1</pre
   <pre>/project-intelligence
 Map this workspace into docs/project-context/.
 For each project file, read the code it lists and write the Behavior section from those files.
-Mark each statement VERIFIED or UNKNOWN.</pre>
-  <p>النتيجة مجلد <code>D:\work\docs\project-context\</code>. افتح <code>projects.md</code> عشان تشوف القائمة، وافتح ملف كل مجلد عشان تشوف قسم Behavior. الجملة <code>VERIFIED</code> معناها الاتكتب من ملف اتفتح. الجملة <code>UNKNOWN</code> معناها الكود اللي اتفتح ما جاوبش. الكيت ما يخترعش ضريبة أو خصم أو صلاحية مش ظاهرة في الملفات.</p>
+Follow each controller into the service and the stored procedure it calls, including SQL outside that folder.
+Record stock, tax, and ledger effects only from the files you opened.
+Mark each statement VERIFIED or UNKNOWN. Name any called file you did not open.</pre>
+  <p>النتيجة مجلد <code>D:\work\docs\project-context\</code>. افتح <code>projects.md</code> عشان تشوف القائمة، وافتح ملف كل مجلد عشان تشوف قسم Behavior. المرور ما يقفش عند المتحكم. لو المتحكم بينادي خدمة أو إجراء، الملف ده يتفتح، وأثر الفاتورة على المخزون والضريبة والأستاذ يتكتب من النص اللي جواه. الجملة <code>VERIFIED</code> معناها الاتكتب من ملف اتفتح. لو ملف اتندى وما اتفتحش، اسمه يتكتب <code>UNKNOWN</code> ومفيش قاعدة تتقال عنه.</p>
   <p>الخطوة دي تتكرر لما تضيف مشروع جديد، أو لما تقول إن ملف السلوك بقى قديم.</p>
 
   <h2>5. باج</h2>
