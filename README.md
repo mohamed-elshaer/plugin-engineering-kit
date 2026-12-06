@@ -147,7 +147,9 @@ Map this workspace into docs/project-context/.
 For each project file, read the code it lists and write the Behavior section from those files.
 Follow each controller into the service and the stored procedure it calls, including SQL outside that folder.
 Record stock, tax, and ledger effects only from the files you opened.
-Mark each statement VERIFIED or UNKNOWN. Name any called file you did not open.
+Mark each statement VERIFIED or UNKNOWN.
+Before marking a procedure or route UNKNOWN, search the repository and open the file.
+Include document numbering, cost-update procedures, posting procedures, and return, purchase, and stock-count routes.
 ```
 
 Bug. Replace the bug text only.

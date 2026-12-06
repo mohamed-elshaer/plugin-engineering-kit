@@ -16,6 +16,7 @@
 - Add an Arabic operating guide at `docs/kit-guide-ar.pdf`.
 - Follow a controller into the service and stored procedure it calls, and record stock, tax, and ledger effects only from the files that were opened.
 - Restyle the Arabic operating guide with colored sections and numbered steps.
+- Keep every discovered route and SQL procedure in the context files, and search the repository before a behavior line is left UNKNOWN.
 - Add a machine installer for macOS and Windows, with a manifest, upgrade, verification, and uninstall of kit-owned files only.
 - Add `engineering-workflows`, `documentation-engineer`, and `performance-reviewer`.
 - Add requestable rules for engineering practice, Git, documentation, observability, and the security baseline.

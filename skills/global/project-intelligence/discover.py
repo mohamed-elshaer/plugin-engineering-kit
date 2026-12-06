@@ -307,8 +307,6 @@ def collect_routes(facts: dict, relative: str, text: str) -> None:
             verb = match.group(1)
             route = match.group(2) or ""
             facts["routes"].append(f"{verb} {route}".strip() + f" ({relative})")
-            if len(facts["routes"]) >= 100:
-                return
 
 
 FRONTEND_NAMES = {"Vue", "React", "Next.js", "Angular", "Flutter"}
@@ -608,7 +606,7 @@ def build_documents(repo: Path, facts: dict, version: str) -> dict[str, str]:
             [
                 "# Database",
                 "",
-                section("SQL files and procedures", [bullet("VERIFIED", item) for item in facts["sql"][:80]] or [bullet("UNKNOWN", "No SQL file was found.")]),
+                section("SQL files and procedures", [bullet("VERIFIED", item) for item in facts["sql"]] or [bullet("UNKNOWN", "No SQL file was found.")]),
                 section("Prisma models", [bullet("VERIFIED", item) for item in facts["prisma_models"]] or [bullet("UNKNOWN", "No Prisma schema model was found.")]),
                 section("EF DbSet properties", [bullet("VERIFIED", item) for item in facts["dbsets"]] or [bullet("UNKNOWN", "No DbSet property was found.")]),
                 section("Not done", [bullet("UNKNOWN", "The script does not connect to a database and does not read indexes or live constraints.")]),
@@ -619,7 +617,7 @@ def build_documents(repo: Path, facts: dict, version: str) -> dict[str, str]:
             [
                 "# API reference",
                 "",
-                section("Discovered routes", [bullet("VERIFIED", route) for route in facts["routes"][:100]]),
+                section("Discovered routes", [bullet("VERIFIED", route) for route in facts["routes"]]),
                 section("Limit", [bullet("INFERRED", "Route strings were extracted with patterns. Handlers without those attributes are not listed.")]),
             ]
         )
