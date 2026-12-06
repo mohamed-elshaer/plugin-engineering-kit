@@ -15,6 +15,7 @@
 - Install a repository pre-push hook so a terminal `git push` runs the recorded test again and blocks when the review does not match that commit.
 - Add an Arabic operating guide at `docs/kit-guide-ar.pdf`.
 - Follow a controller into the service and stored procedure it calls, and record stock, tax, and ledger effects only from the files that were opened.
+- Restyle the Arabic operating guide with colored sections and numbered steps.
 - Add a machine installer for macOS and Windows, with a manifest, upgrade, verification, and uninstall of kit-owned files only.
 - Add `engineering-workflows`, `documentation-engineer`, and `performance-reviewer`.
 - Add requestable rules for engineering practice, Git, documentation, observability, and the security baseline.

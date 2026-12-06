@@ -4,94 +4,208 @@
   <meta charset="utf-8">
   <title>دليل تشغيل Engineering Kit</title>
   <style>
-    @page { size: A4; margin: 16mm 14mm; }
+    @page { size: A4; margin: 14mm 13mm; }
+    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     body {
       font-family: "Geeza Pro", "SF Arabic", "Noto Naskh Arabic", "Traditional Arabic", Arial, sans-serif;
-      font-size: 15px;
-      line-height: 1.7;
-      color: #1a1a1a;
+      font-size: 14.5px;
+      line-height: 1.65;
+      color: #1c2430;
       margin: 0;
     }
-    h1 { font-size: 28px; margin: 0 0 6px; }
-    h2 { font-size: 20px; margin: 28px 0 8px; border-bottom: 1px solid #ddd; padding-bottom: 4px; }
-    h3 { font-size: 16px; margin: 18px 0 6px; }
-    p, li { margin: 0 0 8px; }
-    .sub { color: #444; margin-bottom: 18px; }
+    .cover {
+      background: #14233a;
+      color: #f7f4ef;
+      border-radius: 12px;
+      padding: 22px 24px 18px;
+      margin-bottom: 16px;
+    }
+    .cover h1 { font-size: 30px; margin: 0 0 6px; }
+    .cover p { margin: 0; color: #d7deea; }
+    .kicker {
+      display: inline-block;
+      background: #c45c26;
+      color: #fff;
+      font-size: 12px;
+      letter-spacing: 0.04em;
+      border-radius: 999px;
+      padding: 2px 10px;
+      margin-bottom: 10px;
+    }
+    section {
+      border: 1px solid #e4ddd2;
+      border-radius: 12px;
+      padding: 12px 14px 8px;
+      margin: 0 0 12px;
+      background: #fff;
+    }
+    h2 {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 18px;
+      margin: 0 0 8px;
+      color: #14233a;
+    }
+    .num {
+      background: #1f6f6a;
+      color: #fff;
+      border-radius: 8px;
+      min-width: 28px;
+      height: 28px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+    }
+    h3 { font-size: 15px; margin: 12px 0 6px; color: #1f6f6a; }
+    p { margin: 0 0 8px; }
+    .note {
+      background: #f7f1e6;
+      border-right: 4px solid #c45c26;
+      border-radius: 8px;
+      padding: 8px 10px;
+      margin: 0 0 8px;
+    }
+    .label {
+      display: inline-block;
+      background: #14233a;
+      color: #fff;
+      border-radius: 6px;
+      font-size: 12px;
+      padding: 1px 8px;
+      margin-bottom: 6px;
+    }
     pre {
       direction: ltr;
       text-align: left;
-      background: #f4f4f4;
-      border: 1px solid #e2e2e2;
-      border-radius: 6px;
+      background: #f4f7f7;
+      border: 1px solid #d5e2e1;
+      border-left: 4px solid #1f6f6a;
+      border-radius: 8px;
       padding: 10px 12px;
       font-family: ui-monospace, Menlo, Consolas, monospace;
-      font-size: 12px;
+      font-size: 11.5px;
       line-height: 1.45;
       white-space: pre-wrap;
+      margin: 0 0 8px;
     }
     code {
       font-family: ui-monospace, Menlo, Consolas, monospace;
       font-size: 0.92em;
       direction: ltr;
       unicode-bidi: isolate;
+      background: #f4f7f7;
+      padding: 0 3px;
+      border-radius: 3px;
+      white-space: normal;
+      word-break: break-all;
     }
-    table { width: 100%; border-collapse: collapse; margin: 8px 0 14px; }
-    th, td { border: 1px solid #ddd; padding: 6px 8px; text-align: right; vertical-align: top; }
-    th { background: #f7f7f7; }
-    .step { font-weight: 700; }
+    td { word-break: break-word; }
+    table { width: 100%; border-collapse: collapse; margin: 0 0 8px; }
+    th, td { border: 1px solid #e4ddd2; padding: 6px 8px; text-align: right; vertical-align: top; }
+    th { background: #14233a; color: #fff; }
+    tr:nth-child(even) td { background: #faf7f2; }
+    ol.steps { list-style: none; margin: 0 0 8px; padding: 0; counter-reset: step; }
+    ol.steps li {
+      counter-increment: step;
+      position: relative;
+      background: #f7f4ef;
+      border-radius: 8px;
+      padding: 7px 40px 7px 10px;
+      margin: 0 0 6px;
+    }
+    ol.steps li:before {
+      content: counter(step);
+      position: absolute;
+      right: 8px;
+      top: 7px;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #c45c26;
+      color: #fff;
+      font-size: 12px;
+      line-height: 22px;
+      text-align: center;
+    }
   </style>
 </head>
 <body>
-  <h1>دليل تشغيل Engineering Kit</h1>
-  <p class="sub">by Mo Elshaer · الإصدار 1.1.0 · الدليل ده للتشغيل اليومي على جهاز ويندوز أو ماك.</p>
+  <header class="cover">
+    <div class="kicker">ENGINEERING KIT</div>
+    <h1>دليل التشغيل</h1>
+    <p>by Mo Elshaer · الإصدار 1.1.0 · ويندوز وماك</p>
+  </header>
 
-  <h2>1. الكيت بيعمل إيه</h2>
-  <p>الكيت مجموعة قواعد ومهارات ووكلاء لجهاز Cursor. بتشتغل على مشروع موجود، من غير ما تغيّر شكل المشروع أو تخترع قواعد شغل مش موجودة في الكود.</p>
-  <p>بتميز بين أكتر من فرونت وأكتر من باك من الملفات نفسها. كل مجلد له سطر في كارت، وملف سلوك يتكتب من الكود. بعد كده الباج أو التاسك يختار المجلدات لوحده. أنت بتكتب المشكلة بس.</p>
-  <table>
-    <tr><th>الملف</th><th>معناه</th></tr>
-    <tr><td><code>docs/project-context/projects.md</code></td><td>كارت المجلدات: كل مجلد فرونت ولا باك، ومن أي ملف اتأكد.</td></tr>
-    <tr><td><code>docs/project-context/projects/...</code></td><td>ملف لكل مجلد. قسم Behavior هو اللوجيك اللي اتقرأ من الكود.</td></tr>
-  </table>
-  <p>لو سطر في ملف السلوك مخالف للكود، الكود هو الصح. السطر يتقال عليه إنه قديم.</p>
+  <section>
+    <h2><span class="num">1</span> الكيت بيعمل إيه</h2>
+    <p>قواعد ومهارات ووكلاء داخل Cursor. بتشتغل على مشروع موجود، وتقرأ القواعد من الكود نفسه.</p>
+    <p>كل مجلد له سطر في كارت، وملف سلوك. الباج أو التاسك يختار المجلدات من الملفات دي. أنت بتكتب المشكلة بس.</p>
+    <table>
+      <tr><th>الملف</th><th>معناه</th></tr>
+      <tr><td><code>docs/project-context/projects.md</code></td><td>كارت المجلدات: فرونت أو باك، ومن أي ملف اتأكد.</td></tr>
+      <tr><td><code>docs/project-context/projects/...</code></td><td>ملف لكل مجلد. قسم Behavior هو اللوجيك المقروء من الكود.</td></tr>
+    </table>
+    <p class="note">لو سطر في ملف السلوك مخالف للكود، الكود هو الصح والسطر يتقال عليه إنه قديم.</p>
+  </section>
 
-  <h2>2. التثبيت على الويندوز</h2>
-  <p>من PowerShell، مرة واحدة على الجهاز:</p>
-  <pre>git clone https://github.com/mohamed-elshaer/plugin-engineering-kit.git
+  <section>
+    <h2><span class="num">2</span> التثبيت</h2>
+    <p class="label">ويندوز · مرة واحدة</p>
+    <pre>git clone https://github.com/mohamed-elshaer/plugin-engineering-kit.git
 cd plugin-engineering-kit
 powershell -NoProfile -ExecutionPolicy Bypass -File .\installer\install.ps1</pre>
-  <p>لو بايثون مش موجود، السكربت يثبّت <code>Python 3.12</code> للمستخدم ثم يكمّل تثبيت الكيت. بعد ما يخلص، في Cursor افتح Command Palette واختار <strong>Developer: Reload Window</strong>. من غير إعادة التحميل المهارات مش بتظهر، والجملة العادية ممكن تتفهم طلب بحث.</p>
-  <p>على الماك الأمر هو <code>chmod +x installer/install.sh &amp;&amp; ./installer/install.sh</code> ثم نفس Reload Window.</p>
-  <h3>أماكن الملفات بعد التثبيت</h3>
-  <table>
-    <tr><th>النوع</th><th>ويندوز</th></tr>
-    <tr><td>القواعد والوكلاء</td><td><code>%USERPROFILE%\.cursor\plugins\local\mohamed-senior-engineering-kit</code></td></tr>
-    <tr><td>المهارات</td><td><code>%USERPROFILE%\.cursor\skills\mohamed-senior-engineering-kit</code></td></tr>
-  </table>
-  <p>تحديث الكيت بعد كده: <code>git pull</code> داخل مجلد الكيت، ثم تشغيل <code>install.ps1</code> مرة تانية، ثم Reload Window.</p>
+    <ol class="steps">
+      <li>لو بايثون مش موجود، السكربت يثبّت <code>Python 3.12</code> ثم يكمّل الكيت.</li>
+      <li>في Cursor افتح Command Palette واختار <strong>Developer: Reload Window</strong>.</li>
+      <li>على الماك: <code>chmod +x installer/install.sh &amp;&amp; ./installer/install.sh</code> ثم نفس Reload.</li>
+    </ol>
+    <h3>بعد التثبيت على الويندوز</h3>
+    <table>
+      <tr><th>النوع</th><th>المسار</th></tr>
+      <tr><td>القواعد والوكلاء</td><td><code>%USERPROFILE%\.cursor\plugins\local\mohamed-senior-engineering-kit</code></td></tr>
+      <tr><td>المهارات</td><td><code>%USERPROFILE%\.cursor\skills\mohamed-senior-engineering-kit</code></td></tr>
+    </table>
+    <p>تحديث الكيت: <code>git pull</code> ثم <code>install.ps1</code> ثم Reload Window.</p>
+  </section>
 
-  <h2>3. فتح الشغل الصح</h2>
-  <p>افتح المجلد الأب اللي فيه كل التطبيقات مع بعض. من Cursor: <strong>File → Open Folder</strong>.</p>
-  <pre>D:\work\
+  <section>
+    <h2><span class="num">3</span> افتح مجلد الشغل</h2>
+    <ol class="steps">
+      <li>من Cursor اختار <strong>File → Open Folder</strong>.</li>
+      <li>اختار المجلد الأب اللي فيه كل التطبيقات.</li>
+    </ol>
+    <pre>D:\work\
   shop-web\
   billing-api\
   crm-api\</pre>
-  <p>مجلد الكيت <code>D:\plugin-engineering-kit</code> للتثبيت فقط. الشغل على الفواتير والعملاء يكون ومجلد <code>D:\work</code> هو المفتوح. لو فتحت الفرونت لوحده، الباك مش هيظهر في المسح.</p>
+    <p class="note">مجلد الكيت <code>D:\plugin-engineering-kit</code> للتثبيت فقط. الشغل يكون و<code>D:\work</code> مفتوح. فتح الفرونت لوحده يخفي الباك من المسح.</p>
+  </section>
 
-  <h2>4. مرة واحدة: افهم المشاريع</h2>
-  <p>في شات الـ Agent الصق:</p>
-  <pre>/project-intelligence
+  <section>
+    <h2><span class="num">4</span> افهم المشاريع مرة واحدة</h2>
+    <p class="label">الصق في شات الـ Agent</p>
+    <pre>/project-intelligence
 Map this workspace into docs/project-context/.
 For each project file, read the code it lists and write the Behavior section from those files.
 Follow each controller into the service and the stored procedure it calls, including SQL outside that folder.
 Record stock, tax, and ledger effects only from the files you opened.
 Mark each statement VERIFIED or UNKNOWN. Name any called file you did not open.</pre>
-  <p>النتيجة مجلد <code>D:\work\docs\project-context\</code>. افتح <code>projects.md</code> عشان تشوف القائمة، وافتح ملف كل مجلد عشان تشوف قسم Behavior. المرور ما يقفش عند المتحكم. لو المتحكم بينادي خدمة أو إجراء، الملف ده يتفتح، وأثر الفاتورة على المخزون والضريبة والأستاذ يتكتب من النص اللي جواه. الجملة <code>VERIFIED</code> معناها الاتكتب من ملف اتفتح. لو ملف اتندى وما اتفتحش، اسمه يتكتب <code>UNKNOWN</code> ومفيش قاعدة تتقال عنه.</p>
-  <p>الخطوة دي تتكرر لما تضيف مشروع جديد، أو لما تقول إن ملف السلوك بقى قديم.</p>
+    <ol class="steps">
+      <li>افتح <code>projects.md</code> وشوف قائمة المجلدات.</li>
+      <li>افتح ملف كل مجلد وقسم Behavior.</li>
+      <li>المتحكم اللي بينادي خدمة أو إجراء: الملف ده يتفتح كمان.</li>
+      <li>أثر الفاتورة على المخزون والضريبة والأستاذ يتكتب من النص اللي جوه الملفات دي.</li>
+    </ol>
+    <p><code>VERIFIED</code> اتكتب من ملف اتفتح. ملف اتندى وما اتفتحش اسمه <code>UNKNOWN</code> ومفيش قاعدة تتقال عنه. كرر الخطوة لما تضيف مشروع أو يقدّم ملف السلوك.</p>
+  </section>
 
-  <h2>5. باج</h2>
-  <p>متكتبش أسماء المجلدات. غيّر سطر الـ Bug بس. الوكيل يقرأ الكارت وملفات السلوك، يقول اختار أنهي مجلدات وليه، ويفتح المجلدات دي.</p>
-  <pre>/engineering-workflows
+  <section>
+    <h2><span class="num">5</span> باج</h2>
+    <p>غيّر سطر الـ Bug بس. المجلدات تتختار من الكارت وملفات السلوك.</p>
+    <p class="label">الصق</p>
+    <pre>/engineering-workflows
 Use Debug Issue.
 Bug: the invoice total is wrong after a line discount.
 Read docs/project-context/projects.md and each Behavior section.
@@ -99,11 +213,14 @@ Choose the folders this bug touches, cite the Behavior file, and open those fold
 Trace the calculation from the screen to the API and the procedure.
 Name the files, then make the smallest fix in the folders you chose.
 Keep the current API response compatible.</pre>
-  <p>لو الوصف عام وموجود نفس الكلام في مشروعين، الوكيل يقول الملفين اللي اتطابقوا. لو لسه مش قادر يفصل، يسأل قبل التعديل.</p>
+    <p class="note">لو نفس الكلام موجود في مشروعين، الوكيل يقول الملفين. لو لسه مش قادر يفصل، يسأل قبل التعديل.</p>
+  </section>
 
-  <h2>6. تاسك جديد</h2>
-  <p>الخطوة دي خطة بس. مفيش تعديل على الكود لحد ما توافق.</p>
-  <pre>/engineering-workflows
+  <section>
+    <h2><span class="num">6</span> تاسك جديد</h2>
+    <p>دي خطة. الكود ما يتعدلش لحد ما توافق.</p>
+    <p class="label">الصق</p>
+    <pre>/engineering-workflows
 Use Plan Implementation.
 Follow the superpowers brainstorming skill.
 Task: let the cashier edit a note on a saved invoice.
@@ -112,9 +229,15 @@ Choose the folders this task touches, cite the Behavior file, and open those fol
 Ask one question at a time.
 Propose 2 or 3 approaches, then write the plan.
 Name the files, the risks, and what must stay compatible.</pre>
-  <p>هيسألك سؤال واحد كل مرة، ثم يعرض طريقتين أو ثلاث، ثم يكتب الخطة: الملفات، المخاطر، والحاجة اللي لازم تفضل متوافقة مع اللي شغال دلوقتي. لو إضافة Superpowers مش مثبتة، نفس الخطوات دي هي اللي تمشي.</p>
-  <p>بعد ما تقول الخطة مقبولة:</p>
-  <pre>/engineering-workflows
+    <ol class="steps">
+      <li>سؤال واحد كل مرة.</li>
+      <li>طريقتين أو ثلاث.</li>
+      <li>خطة فيها الملفات والمخاطر واللي لازم يفضل متوافق.</li>
+    </ol>
+    <p>لو Superpowers مش مثبتة، نفس الخطوات دي تمشي.</p>
+    <h3>بعد الموافقة على الخطة</h3>
+    <p class="label">الصق</p>
+    <pre>/engineering-workflows
 Use Implement Feature.
 Apply the approved plan only.
 Delegate each specialist in a fresh subagent.
@@ -122,47 +245,60 @@ Run them one at a time when they share files, and together when they do not.
 Run the narrowest existing test and paste the command and exit code.
 Commit only if I ask.
 Do not push.</pre>
-  <p>كل متخصص يشتغل لوحده على الملفات بتاعته. الباك والفرونت لو بيعدّلوا نفس العقد، الباك يخلّص الأول. الاختبار الأضيق يشتغل، والأمر ورمز الخروج يتكتبوا في الشات. الكوميت يحصل لو طلبته. الدفع لسه لأ.</p>
+    <p>كل متخصص على ملفاته. الباك والفرونت على نفس العقد: الباك الأول. الاختبار يتكتب بأمره ورمز خروجه. الكوميت لو طلبته. الدفع لسه لأ.</p>
+  </section>
 
-  <h2>7. المراجعة</h2>
-  <pre>/engineering-workflows
+  <section>
+    <h2><span class="num">7</span> المراجعة</h2>
+    <p class="label">الصق</p>
+    <pre>/engineering-workflows
 Use Review Code on the current diff.
 Check the folders chosen for this task, the API contract, and any tenant or branch filter the code already uses.</pre>
-  <p>المراجعة تدور على غلط في النتيجة، أو كسر في شكل الرد، أو فلتر عميل أو فرع كان موجود واتشال. ملاحظة حرجة أو عالية تمنع الدفع.</p>
+    <p class="note">بتدور على غلط في النتيجة، أو كسر في شكل الرد، أو فلتر عميل أو فرع اتشال. ملاحظة حرجة أو عالية تمنع الدفع.</p>
+  </section>
 
-  <h2>8. الدفع من التيرمنال</h2>
-  <p>قبل أي <code>git push</code>، حتى لو هتكتبه بإيدك في التيرمنال، الصق:</p>
-  <pre>/engineering-workflows
+  <section>
+    <h2><span class="num">8</span> الدفع من التيرمنال</h2>
+    <p class="label">قبل git push</p>
+    <pre>/engineering-workflows
 Prepare the terminal push.
 Install the kit pre-push hook into .git/hooks/pre-push.
 After the test exits 0, write .git/engineering-kit-test-command as that command.
 After this commit is reviewed with no critical or high finding, write .git/engineering-kit-review for this commit.
 Do not push if either file is missing.</pre>
-  <p>بعدها من التيرمنال، جوه مجلد الشغل:</p>
-  <pre>git push</pre>
-  <p>السكربت يشتغل لوحده. يشغّل أمر الاختبار مرة تانية. لو الاختبار فشل، الدفع يقف. لو ملف المراجعة مش لنفس الكوميت، أو فيه ملاحظة حرجة أو عالية، الدفع يقف. رسالة التيرمنال تبدأ بـ <code>engineering kit:</code> وتقول السبب.</p>
-  <p>لو عملت كوميت جديد بعد المراجعة، لازم المراجعة تتكتب تاني على الكوميت الجديد قبل الدفع.</p>
+    <p class="label">ثم من مجلد الشغل</p>
+    <pre>git push</pre>
+    <ol class="steps">
+      <li>السكربت يشغّل الاختبار مرة تانية. الفشل يوقف الدفع.</li>
+      <li>المراجعة لازم تكون على نفس الكوميت، ومن غير ملاحظة حرجة أو عالية.</li>
+      <li>كوميت جديد بعد المراجعة يحتاج مراجعة تانية قبل الدفع.</li>
+    </ol>
+    <p>رسالة الوقف تبدأ بـ <code>engineering kit:</code>.</p>
+  </section>
 
-  <h2>9. ترتيب اليوم</h2>
-  <table>
-    <tr><th>الترتيب</th><th>تعمل إيه</th></tr>
-    <tr><td>1</td><td>تثبيت الكيت ثم Reload Window. تتكرر بعد كل <code>git pull</code> للكيت.</td></tr>
-    <tr><td>2</td><td>فتح مجلد الشغل الأب.</td></tr>
-    <tr><td>3</td><td>Project Intelligence مرة واحدة، والتأكد إن قسم Behavior اتكتب.</td></tr>
-    <tr><td>4</td><td>باج، أو خطة تاسك ثم موافقة ثم تنفيذ.</td></tr>
-    <tr><td>5</td><td>مراجعة.</td></tr>
-    <tr><td>6</td><td>تجهيز الدفع، ثم <code>git push</code> من التيرمنال.</td></tr>
-  </table>
+  <section>
+    <h2><span class="num">9</span> ترتيب اليوم</h2>
+    <ol class="steps">
+      <li>ثبّت الكيت ثم Reload Window. كررها بعد كل تحديث للكيت.</li>
+      <li>افتح مجلد الشغل الأب.</li>
+      <li>شغّل Project Intelligence مرة، وتأكد إن Behavior اتكتب.</li>
+      <li>باج، أو خطة ثم موافقة ثم تنفيذ.</li>
+      <li>مراجعة.</li>
+      <li>جهّز الدفع، ثم <code>git push</code> من التيرمنال.</li>
+    </ol>
+  </section>
 
-  <h2>10. لو حصل كده</h2>
-  <table>
-    <tr><th>اللي ظاهر</th><th>اعمل إيه</th></tr>
-    <tr><td>Python was not found</td><td>اسحب آخر نسخة من الكيت وشغّل <code>install.ps1</code> من جديد. السكربت يثبت بايثون ثم الكيت.</td></tr>
-    <tr><td>المهارة مش ظاهرة في <code>/</code></td><td>Reload Window. لو لسه، اقفل Cursor بالكامل وافتحه.</td></tr>
-    <tr><td>الرد راح يدور على الويب</td><td>المهارة مش محمّلة، أو النافذة ما اتعملاش لها Reload. استخدم البرومبتات في الدليل بعد التثبيت.</td></tr>
-    <tr><td>الباك مش ظاهر</td><td>المجلد المفتوح هو الفرونت بس. افتح المجلد الأب.</td></tr>
-    <tr><td>Behavior was not read</td><td>خطوة القسم 4 ما اكتملتش. الصق برومبت Project Intelligence تاني.</td></tr>
-    <tr><td>engineering kit: push blocked</td><td>الاختبار فشل، أو المراجعة مش على الكوميت الحالي. نفّذ القسم 8 ثم ادفع تاني.</td></tr>
-  </table>
+  <section>
+    <h2><span class="num">10</span> لو حصل كده</h2>
+    <table>
+      <tr><th>اللي ظاهر</th><th>اعمل إيه</th></tr>
+      <tr><td><code>Python was not found</code></td><td>اسحب آخر نسخة وشغّل <code>install.ps1</code>. السكربت يثبت بايثون ثم الكيت.</td></tr>
+      <tr><td>المهارة مش ظاهرة في <code>/</code></td><td>Reload Window. لو لسه، اقفل Cursor وافتحه.</td></tr>
+      <tr><td>الرد راح يدور على الويب</td><td>المهارة مش محمّلة أو النافذة ما اتعملاش لها Reload. استخدم البرومبتات بعد التثبيت.</td></tr>
+      <tr><td>الباك مش ظاهر</td><td>المفتوح فرونت بس. افتح المجلد الأب.</td></tr>
+      <tr><td><code>Behavior was not read</code></td><td>القسم 4 ما اكتملش. الصق برومبت Project Intelligence تاني.</td></tr>
+      <tr><td><code>engineering kit: push blocked</code></td><td>الاختبار فشل أو المراجعة مش على الكوميت الحالي. نفّذ القسم 8 ثم ادفع.</td></tr>
+    </table>
+  </section>
 </body>
 </html>
