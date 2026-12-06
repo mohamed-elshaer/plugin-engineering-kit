@@ -442,4 +442,4 @@ A team that commits the kit with an application can install it into that reposit
 ./scripts/install-into-project.sh --profile core /path/to/repo
 ```
 
-Replace `core` with `erp`, `modern`, or `all` when that repository needs those stacks. Review the diff before committing it. Details of each profile are in [README.md](README.md).
+Use `--profile all` when the team wants every kit file committed in that repository. Review the diff before committing it. Details are in [README.md](README.md).

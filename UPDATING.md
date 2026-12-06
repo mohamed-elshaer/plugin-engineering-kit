@@ -82,4 +82,4 @@ A machine update does not change `.cursor` inside an application repository. If 
 ./scripts/install-into-project.sh --profile core /path/to/repo
 ```
 
-Use the same profile name the team used the first time: `core`, `erp`, `modern`, or `all`. Files that are not marked as this kit are skipped.
+Use the same profile name the team used the first time, `core` or `all`. Files that are not marked as this kit are skipped.

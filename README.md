@@ -74,19 +74,13 @@ The Windows script was not executed on a Windows machine in this repository's te
 
 ## Install into a repository
 
-The machine install already works for any project. Use this only when a team commits kit files inside one application. It writes only under `<repo>/.cursor/` and skips files that are not already part of this kit. An extra skill is used only when that repository already has the matching files.
+The machine install already works for any project. Use this only when a team commits kit files inside one application. It writes only under `<repo>/.cursor/` and skips files that are not already part of this kit.
 
 ```bash
 ./scripts/install-into-project.sh --profile core /path/to/repo
-./scripts/install-into-project.sh --profile all /path/to/repo
 ```
 
-| Profile | Adds |
-| --- | --- |
-| `core` | The global skills and rules. This is enough for any project. |
-| `erp` | Core, plus extra files for a repository that already contains .NET, SQL, or Vue. |
-| `modern` | Core, plus extra files for a repository that already contains Flutter, NestJS, or React. |
-| `all` | Every skill and rule. |
+`core` is enough for any project. `--profile all` copies every kit file into that repository. A skill is used only when the open project already has the matching files.
 
 The one-time machine install for a developer is [INSTALLATION.md](INSTALLATION.md), not this project copy.
 
