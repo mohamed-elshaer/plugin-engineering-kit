@@ -22,6 +22,10 @@
 - Apply the delivery lifecycle, Clean Code, and SOLID on every change, through the control flow and naming the open file already uses.
 - After the first install, `git pull` in the kit repository installs the kit again. Reload Cursor after the pull.
 - Project Intelligence finishes every project file. It writes that file's behavior before opening the next project, and a later run continues files that are still unread.
+- When two copies of an area exist, record which client, host, and database project the files connect. Open each called method body before leaving it unread.
+- Read frontend routes, the screen each route opens, and the API call that screen makes.
+- Put the Arabic operating guide HTML at the repository root as `kit-guide-ar.html`.
+- Learn any project from its files. Do not assume a business domain or a framework.
 - Add a machine installer for macOS and Windows, with a manifest, upgrade, verification, and uninstall of kit-owned files only.
 - Add `engineering-workflows`, `documentation-engineer`, and `performance-reviewer`.
 - Add requestable rules for engineering practice, Git, documentation, observability, and the security baseline.

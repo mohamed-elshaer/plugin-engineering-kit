@@ -15,7 +15,8 @@ Current version: `1.1.0`, recorded in [VERSION](VERSION).
 | [UPDATING.md](UPDATING.md) | A new version of the kit has been published |
 | [UNINSTALL.md](UNINSTALL.md) | You want to remove only this kit |
 | [TROUBLESHOOTING.md](TROUBLESHOOTING.md) | An install, reload, or discovery command failed |
-| [docs/kit-guide-ar.pdf](docs/kit-guide-ar.pdf) | Arabic operating guide: install, a bug, a task, and a terminal push |
+| [kit-guide-ar.html](kit-guide-ar.html) | Arabic operating guide in the repository root |
+| [docs/kit-guide-ar.pdf](docs/kit-guide-ar.pdf) | The same Arabic guide as a PDF |
 
 Compatibility notes for Cursor's loader are in [docs/COMPATIBILITY.md](docs/COMPATIBILITY.md). Prompt examples are in [docs/GUIDE.md](docs/GUIDE.md).
 
@@ -51,6 +52,7 @@ QUICKSTART.md       short setup
 UPDATING.md         safe upgrade
 UNINSTALL.md        remove kit-owned files
 TROUBLESHOOTING.md  install and discovery failures
+kit-guide-ar.html   Arabic operating guide
 installer/          install.sh, install.ps1, uninstall scripts
 skills/             skill source, including project-intelligence
 rules/              Cursor rules
@@ -144,13 +146,15 @@ Run this once. It writes one card and one behavior file per folder. Later prompt
 ```text
 /project-intelligence
 Map this workspace into docs/project-context/.
+Learn every project from its files. Do not assume a business domain or a framework.
 For each project file, read every entry point and route it lists, then write that file's Behavior section before opening the next project.
-Do not stop after the first business flow. A later run continues files that still say "Behavior was not read."
-Follow each controller into the service and the stored procedure it calls, including SQL outside that folder.
-Record stock, tax, and ledger effects only from the files you opened.
+Do not stop after the first flow. A later run continues files that still say "Behavior was not read."
+Follow each call into the file it names, including a file outside that folder, and open the body.
+Record what those files do. Cite each file.
 Mark each statement VERIFIED or UNKNOWN.
-Before marking a procedure or route UNKNOWN, search this repository and then the sibling project folders one parent level up, and open the file.
-Include document numbering, cost-update procedures, posting procedures, and return, purchase, and stock-count routes.
+Before marking a name UNKNOWN, search this repository and then the sibling project folders one parent level up, and open the file.
+When two projects contain the same area, cite which one calls which, from the files. If the files do not say which copy is running, say that and cite both paths.
+From .env, record key names only. Do not copy values.
 ```
 
 Bug. Replace the bug text only.
@@ -158,10 +162,10 @@ Bug. Replace the bug text only.
 ```text
 /engineering-workflows
 Use Debug Issue.
-Bug: the invoice total is wrong after a line discount.
+Bug: describe the wrong result.
 Read docs/project-context/projects.md and each Behavior section.
 Choose the folders this bug touches, cite the Behavior file, and open those folders only.
-Trace the calculation from the screen to the API and the procedure.
+Trace the behavior from the entry the user hits to the code that produces it.
 Name the files, then make the smallest fix in the folders you chose.
 Keep the current API response compatible.
 ```
@@ -172,7 +176,7 @@ New task. Replace the task text only. This step writes a plan and does not edit 
 /engineering-workflows
 Use Plan Implementation.
 Follow the superpowers brainstorming skill.
-Task: let the cashier edit a note on a saved invoice.
+Task: describe the change.
 Read docs/project-context/projects.md and each Behavior section.
 Choose the folders this task touches, cite the Behavior file, and open those folders only.
 Ask one question at a time.

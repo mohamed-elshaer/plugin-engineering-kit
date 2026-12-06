@@ -33,13 +33,15 @@ If the script exits because the output path is outside the repository, stop. Do 
 
 ## Then write the behavior the scanner could not know
 
-Open every file under `docs/project-context/projects/`. Finish all of them. Do not stop after the first business flow, such as invoices, stock, or posting. Write that file's Behavior section before opening the next project, so a later run can continue from the files still unread.
+Open every file under `docs/project-context/projects/`. Finish all of them. Do not stop after the first business flow. Write that file's Behavior section before opening the next project, so a later run can continue from the files still unread.
 
 For each file:
 
-1. Read the entry points and routes listed in that file. When a controller, screen, or handler names a service, command, or stored procedure, open that file too. Follow the same chain into the procedure or SQL it calls, including a file outside the project folder.
-2. Replace the Behavior section from the files you opened. For a document such as an invoice, record the effect on stock, tax, and the ledger when those files show it. Each statement cites a file and is `[VERIFIED]`.
-3. Before a procedure, route, or effect is marked `[UNKNOWN]`, search the repository for its name and open every match, including `.sql` outside the project folder. If that search finds no file, search the other project folders beside this repository: the children of the parent directory that contain a manifest or a `.git` directory. Open the match and cite its path. Do not search above that parent. Do this for document numbering, cost-update procedures, posting procedures, and the return, purchase, and stock-count routes when the product has them. `[UNKNOWN]` is allowed only after both searches find no file. Say the search term. A procedure that exists only in a live database, with no script in those folders, stays `[UNKNOWN]` because this command does not connect to a database.
+1. Read the entry points and routes listed in that file. Open the screen, command, or handler each one loads, then open the file that code calls, including a file outside the project folder. The project may be any language. Do not assume a framework or a business domain.
+2. Replace the Behavior section from the files you opened. Record what those files do. Each statement cites a file and is `[VERIFIED]`.
+3. Before a procedure, route, or effect is marked `[UNKNOWN]`, search the repository for its name and open every match, including `.sql` outside the project folder. If that search finds no file, search the other project folders beside this repository: the children of the parent directory that contain a manifest or a `.git` directory. Open the match and cite its path. Do not search above that parent. `[UNKNOWN]` is allowed only after both searches find no file. Say the search term. A procedure that exists only in a live database, with no script in those folders, stays `[UNKNOWN]` because this command does not connect to a database.
+4. When two projects contain the same area, open the host startup, the client config, and the database project the host references. Record which client calls which host, and which database project that host uses, only from those files. If the files do not say which copy is running, write that and cite both paths. For an API address, cite a non-secret config when it contains the address. From `.env`, record the key name only and do not copy the value.
+5. Open the body of every called function before writing its behavior. A name that was not opened is not done. When one file reads data, search the repository for the file that writes it. Open the startup or composition root and record how the program loads its parts. If no explicit registration exists, say the search terms.
 
 Do not copy behavior from a project this code does not call.
 

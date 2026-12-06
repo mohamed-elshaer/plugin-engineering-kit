@@ -364,6 +364,22 @@ def collect_routes(facts: dict, relative: str, text: str) -> None:
             else:
                 verb, route = match.group(1), match.group(2) or ""
             facts["routes"].append(f"{verb} {route}".strip() + f" ({relative})")
+    collect_frontend_routes(facts, relative, text)
+
+
+def collect_frontend_routes(facts: dict, relative: str, text: str) -> None:
+    name = Path(relative).name.lower()
+    router_file = "router" in name or name.startswith("routes.")
+    router_text = any(
+        token in text
+        for token in ("vue-router", "VueRouter", "createRouter", "createBrowserRouter", "react-router", "GoRouter")
+    )
+    if not router_file and not router_text:
+        return
+    for match in re.finditer(r"""\bpath\s*:\s*['"]([^'"]+)['"]""", text):
+        facts["routes"].append(f"screen {match.group(1)} ({relative})")
+    for match in re.finditer(r"""<Route[^>]*\spath=["']([^"']+)["']""", text):
+        facts["routes"].append(f"screen {match.group(1)} ({relative})")
 
 
 FRONTEND_NAMES = {"Vue", "React", "Next.js", "Angular", "Flutter", "Svelte"}
@@ -507,7 +523,7 @@ def add_project_files(docs: dict[str, str], facts: dict) -> None:
                     [
                         bullet(
                             "UNKNOWN",
-                            "Behavior was not read. Open the entry points and routes, then open each service, handler, and stored procedure they call, including SQL outside this folder. Replace this line with what those files do, including stock, tax, and ledger effects the files show. Cite each file. Name any called file you did not open as UNKNOWN. Do not invent a business rule.",
+                            "Behavior was not read. Open the entry points and routes and the code they call, including a file outside this folder. The project may use any language. Replace this line with what those files do. Cite each file. Name any called file you did not open as UNKNOWN. Do not invent a business rule.",
                         )
                     ],
                 ),

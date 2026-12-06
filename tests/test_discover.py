@@ -74,6 +74,8 @@ class DiscoverTests(unittest.TestCase):
         frontend = (repo / "docs" / "project-context" / "projects" / "frontend.md").read_text()
         backend = (repo / "docs" / "project-context" / "projects" / "backend" / "Sales.Api.md").read_text()
         self.assertIn("frontend/src/main.js", frontend)
+        self.assertIn("screen /invoices", frontend)
+        self.assertIn("screen /pos", frontend)
         self.assertIn("Behavior was not read", frontend)
         self.assertIn("api/invoices", backend)
         self.assertIn("Behavior was not read", backend)
