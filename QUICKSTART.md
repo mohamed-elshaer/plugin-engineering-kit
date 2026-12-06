@@ -6,11 +6,9 @@ Plan on about five minutes after the repository download and GitHub login are fi
 
 ## 1. Clone
 
-Replace `YOUR_GITHUB_REPOSITORY_URL` with the HTTPS or SSH URL from the team's GitHub repository. Then enter the folder Git created. Use `senior-engineering-kit` when that is the repository name.
-
 ```bash
-git clone YOUR_GITHUB_REPOSITORY_URL
-cd senior-engineering-kit
+git clone https://github.com/mohamed-elshaer/plugin-engineering-kit.git
+cd plugin-engineering-kit
 ```
 
 ## 2. Install

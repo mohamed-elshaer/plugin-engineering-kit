@@ -86,14 +86,12 @@ Expected on Windows: `True`. If this is false, open Cursor once and run the chec
 
 ## Step 1 — Clone the repository
 
-Replace `YOUR_GITHUB_REPOSITORY_URL` with the URL from the repository page on GitHub. Use **Code** on that page and copy either the HTTPS or SSH address. Do not type the placeholder itself.
-
 ```bash
-git clone YOUR_GITHUB_REPOSITORY_URL
-cd senior-engineering-kit
+git clone https://github.com/mohamed-elshaer/plugin-engineering-kit.git
+cd plugin-engineering-kit
 ```
 
-`git clone` downloads the repository. `cd` enters the new folder. The folder name matches the GitHub repository name. `senior-engineering-kit` is correct when the repository is named `senior-engineering-kit`. If Git created a different folder, `cd` into that folder instead.
+`git clone` downloads the repository. `cd` enters the new folder. The folder name matches the GitHub repository name, `plugin-engineering-kit`.
 
 You are in the right folder when this prints `kit repository`:
 
