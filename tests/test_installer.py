@@ -123,6 +123,15 @@ class InstallerTests(unittest.TestCase):
             rule = (repo / ".cursor" / "rules" / "engineering-workflow.mdc").read_text()
             self.assertIn("kit:mohamed-senior-engineering-kit", rule)
 
+    def test_install_scripts_show_banner(self) -> None:
+        banner = (ROOT / "installer" / "banner.txt").read_text()
+        self.assertIn("ENGINEERING KIT", banner)
+        self.assertIn("by Mo Elshaer", banner)
+        self.assertIn("banner.txt", (ROOT / "installer" / "install.sh").read_text())
+        self.assertIn("banner.txt", (ROOT / "installer" / "install.ps1").read_text())
+        self.assertNotIn("banner.txt", (ROOT / "installer" / "uninstall.sh").read_text())
+        self.assertNotIn("banner.txt", (ROOT / "installer" / "uninstall.ps1").read_text())
+
     def test_windows_scripts_parse_when_powershell_exists(self) -> None:
         pwsh = shutil.which("pwsh")
         if not pwsh:

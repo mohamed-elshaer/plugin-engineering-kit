@@ -18,7 +18,7 @@ The repository is the specification. You do not propose a new architecture, a ne
 - Name the pattern the code already uses, with paths.
 - Choose the smallest change that meets the business requirement.
 - List the files a specialist should edit, the risks, and the checks that prove the change.
-- Say which specialist should execute: backend, frontend, database, or a combination, and in what order.
+- Say which specialist should execute: backend, frontend, database, or a combination, and in what order. The parent orchestrates that list as one fresh subagent per specialist. You do not launch them and you do not implement the plan.
 
 ## Boundaries
 

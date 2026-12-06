@@ -2,6 +2,8 @@
 $ErrorActionPreference = "Stop"
 $RepoRoot = Split-Path -Parent $PSScriptRoot
 Set-Location $RepoRoot
+Get-Content -Path (Join-Path $PSScriptRoot "banner.txt") | ForEach-Object { Write-Host $_ }
+Write-Host ""
 . (Join-Path $PSScriptRoot "resolve-python.ps1")
 
 $ErrorActionPreference = "Continue"

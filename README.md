@@ -174,6 +174,9 @@ After you accept the plan:
 ```text
 /engineering-workflows
 Use Implement Feature. Apply the approved plan only.
+Delegate each specialist through a fresh subagent harness.
+Orchestrate them: one at a time when they share files, and in parallel only when they do not.
+Do not commit unless I ask.
 ```
 
 After the change:

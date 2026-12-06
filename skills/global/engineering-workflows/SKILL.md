@@ -1,6 +1,6 @@
 ---
 name: engineering-workflows
-description: Runs the kit delivery workflows for understanding, planning, implementation, debugging, review, refactoring, performance, production investigation, and release. Use when the user names one of these workflows or asks for the delivery sequence. Planning follows the superpowers brainstorming skill before any edit.
+description: Runs the kit delivery workflows for understanding, planning, implementation, debugging, review, refactoring, performance, production investigation, and release. Use when the user names one of these workflows or asks for the delivery sequence. Planning follows the superpowers brainstorming skill before any edit. Implementation delegates each specialist through a fresh subagent and orchestrates shared work in order.
 ---
 
 <!-- kit:mohamed-senior-engineering-kit -->
@@ -33,11 +33,21 @@ Use the existing skill for the work. Do not invent a second procedure. If `docs/
 - Validation: the plan names files, risks, and the check that proves it. Stop before a new dependency, a public contract break, or a schema change.
 - Deliverable: an accepted design and a plan with no application edits.
 
+## Task delegation
+
+Use this when an approved plan names more than one specialist, or names one specialist other than the current session.
+
+Harness. Launch a fresh kit subagent for each specialist. The brief contains only the agent name, the project folder, the files that agent may change, the accepted plan text for that agent, and the check to run. Do not pass the rest of the chat. The agent does not edit files outside that list and does not commit unless the user asked.
+
+Orchestration. Read the plan's specialist order. Run one agent at a time when the tasks share files, a contract, or a schema. Follow `dispatching-parallel-agents` and launch together only when the tasks share neither files nor state. After each agent returns, follow `subagent-driven-development` far enough to run `independent-code-reviewer` on that agent's diff before the next dependent task. The parent writes the final report and does not delegate it.
+
+Kit agents for that launch: `database-engineer`, `backend-engineer`, `frontend-engineer`, `qa-engineer`. Use `security-reviewer` when the diff touches auth, queries, files, or tenant data.
+
 ## Implement Feature
 
 - Objective: apply an approved plan.
 - Context: the plan and the files it names.
-- Steps: use `dotnet-backend-expert`, `vue-erp-frontend`, `nestjs-backend-architect`, `react-nextjs-engineering`, `flutter-clean-architecture`, or `sql-server-expert` for the stack you actually found. Database changes go to `database-engineer`.
+- Steps: use Task delegation for every specialist the plan names. Inside a specialist, use `dotnet-backend-expert`, `vue-erp-frontend`, `nestjs-backend-architect`, `react-nextjs-engineering`, `flutter-clean-architecture`, or `sql-server-expert` for the stack you actually found. Database changes go to `database-engineer`.
 - Validation: run `automated-testing` on the narrowest existing test.
 - Deliverable: the code change and the command output.
 
