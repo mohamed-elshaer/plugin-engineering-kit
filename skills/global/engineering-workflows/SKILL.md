@@ -1,19 +1,19 @@
 ---
 name: engineering-workflows
-description: Runs the kit delivery workflows for understanding, planning, implementation, debugging, review, refactoring, performance, production investigation, and release. Use when the user names one of these workflows or asks for the delivery sequence.
+description: Runs the kit delivery workflows for understanding, planning, implementation, debugging, review, refactoring, performance, production investigation, and release. Use when the user names one of these workflows or asks for the delivery sequence. Planning follows the superpowers brainstorming skill before any edit.
 ---
 
 <!-- kit:mohamed-senior-engineering-kit -->
 
 # Engineering workflows
 
-Use the existing skill for the work. Do not invent a second procedure. If `docs/project-context/projects.md` exists, read it before other project files. Open only the folders the task names. When it lists more than one project and the task names none, ask which folder before reading code. Then read the other project-context files that match those folders.
+Use the existing skill for the work. Do not invent a second procedure. If `docs/project-context/projects.md` exists, read it before other project files. Open only the folders the task names. When it lists more than one project and the task names none, ask which folder before reading code. Then read `docs/project-context/projects/` for those folders, including the Behavior section, before opening more code.
 
 ## Understand Project
 
 - Objective: learn the open repository without changing it.
 - Context: repository root, manifests, and any existing `docs/project-context/`.
-- Steps: run `project-intelligence`. Then use `codebase-intelligence` for one flow the user cares about.
+- Steps: run `project-intelligence` so each project file's Behavior section is filled from the code. Then use `codebase-intelligence` only for a flow that Behavior still marks UNKNOWN.
 - Validation: discovery report exists and source files are unchanged.
 - Deliverable: project-context documents and a short list of UNKNOWN items.
 
@@ -28,10 +28,10 @@ Use the existing skill for the work. Do not invent a second procedure. If `docs/
 ## Plan Implementation
 
 - Objective: choose the smallest change before editing.
-- Context: the analyzed requirement.
-- Steps: follow `senior-engineer-workflow` through the plan. For work that crosses UI, API, and database, hand the plan to `principal-tech-lead`.
+- Context: the analyzed requirement and the Behavior section for the named project folders.
+- Steps: follow the superpowers `brainstorming` skill before the plan. Read the project context, ask one clarifying question at a time, propose 2 or 3 approaches, and present the design. Do not edit application source and do not commit during brainstorming. After the user accepts the design, follow `senior-engineer-workflow` through the plan. For work that crosses UI, API, and database, hand the plan to `principal-tech-lead`.
 - Validation: the plan names files, risks, and the check that proves it. Stop before a new dependency, a public contract break, or a schema change.
-- Deliverable: a plan with no edits.
+- Deliverable: an accepted design and a plan with no application edits.
 
 ## Implement Feature
 

@@ -31,9 +31,19 @@ Pass `--refresh` only when the user asked to regenerate kit-authored documents. 
 
 If the script exits because the output path is outside the repository, stop. Do not pick another directory.
 
-## Then read what the scanner could not know
+## Then write the behavior the scanner could not know
 
-Open `docs/project-context/discovery-report.md` and every section marked `UNKNOWN`.
+Open every file under `docs/project-context/projects/`.
+
+For each file:
+
+1. Read the entry points, routes, and SQL listed in that file. Stay inside that project folder, plus a procedure or client call that the opened file names.
+2. Replace the Behavior section. Each statement cites a file and is `[VERIFIED]`. What those files do not show is `[UNKNOWN]`.
+3. Leave the scanner placeholder only when a listed file could not be opened.
+
+Do not copy behavior from a different project.
+
+Open `docs/project-context/discovery-report.md` and every other section marked `UNKNOWN`.
 
 For business domains, workflows, permissions, and risk, read the implementation. Record only what the files show.
 
@@ -65,7 +75,7 @@ When the script lists added or removed paths, update the documents those paths a
 ## Before other work uses this context
 
 1. Read `docs/project-context/projects.md` before other project files. Open only the folders the task names. When that file lists more than one project and the task names none, ask which folder before reading code.
-2. Read the relevant kit rules and the project-context files that match those folders.
+2. Read the project file under `docs/project-context/projects/` for those folders, including its Behavior section, before opening more code.
 3. Inspect the implementation before proposing a change.
 4. Trace shared code before editing it.
 5. Keep behavior that the user did not ask to change.
@@ -76,5 +86,6 @@ When the script lists added or removed paths, update the documents those paths a
 - `docs/project-context/discovery-report.md` exists.
 - `.discovery.json` records `toolkitVersion` and `discoveredAt`.
 - Every business statement is labeled.
+- Each file under `docs/project-context/projects/` has a Behavior section written from the files it cites. The scanner placeholder remains only when those files could not be opened.
 - A source-file hash outside `docs/project-context/` is unchanged by this command.
 - The final note lists documents written, documents preserved, and questions still marked UNKNOWN.

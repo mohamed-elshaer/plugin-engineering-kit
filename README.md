@@ -135,7 +135,17 @@ D:\work\
   crm\
 ```
 
-In Cursor, choose **File → Open Folder** and select that parent folder. Run Project Intelligence once. It writes `docs/project-context/projects.md`, with one line per folder. Name those folders in the prompt. Ask in Agent chat.
+In Cursor, choose **File → Open Folder** and select that parent folder. Run this once:
+
+```text
+/project-intelligence
+Run Project Intelligence on this repository. Do not search the web.
+Write only docs/project-context/.
+For each file under docs/project-context/projects/, read the code it lists and replace the Behavior section with what those files do.
+Mark each statement VERIFIED or UNKNOWN. Do not invent business rules.
+```
+
+That writes `docs/project-context/projects.md` and one file per folder. The folder file lists what is inside and the behavior found in the code. Name those folders in later prompts. Ask in Agent chat.
 
 Bug:
 
@@ -147,13 +157,16 @@ Find the current behavior in this repository, name the files, and make the small
 Do not change unrelated files.
 ```
 
-New task. Planning does not edit files:
+New task. Planning uses Superpowers brainstorming and does not edit files:
 
 ```text
 /engineering-workflows
 Use Plan Implementation. Do not search the web and do not edit files yet.
+Before the plan, follow the superpowers brainstorming skill.
+Read the Behavior section for the folders in this task.
+Ask one question at a time, propose 2 or 3 approaches, then write the plan.
 The task is: describe the task here
-Tell me which of the frontend, backend, and CRM files must change, and what must stay compatible.
+Name the folders to change, and what must stay compatible.
 ```
 
 After you accept the plan:

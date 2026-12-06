@@ -258,13 +258,7 @@ def scan(repo: Path, files: list[Path]) -> dict:
                     facts["test_tools"].append(f"{package} ({relative})")
         elif path.suffix == ".sln":
             facts["modules"].append(relative)
-        elif path.name in {"Program.cs", "Startup.cs", "main.dart"} or relative in {
-            "src/main.js",
-            "src/main.ts",
-            "src/index.js",
-            "src/index.ts",
-            "lib/main.dart",
-        }:
+        elif is_entry_point(relative, path.name):
             facts["entry_points"].append(relative)
         elif path.name in EXAMPLE_ENV or path.name.lower() in EXAMPLE_ENV:
             facts["example_keys"].extend(f"{key} ({relative})" for key in env_keys(text))
@@ -321,6 +315,20 @@ FRONTEND_NAMES = {"Vue", "React", "Next.js", "Angular", "Flutter"}
 BACKEND_NAMES = {"NestJS", "Express", "ASP.NET Core"}
 
 
+def is_entry_point(relative: str, name: str) -> bool:
+    if name in {"Program.cs", "Startup.cs", "main.dart"}:
+        return True
+    suffixes = (
+        "src/main.js",
+        "src/main.ts",
+        "src/index.js",
+        "src/index.ts",
+        "lib/main.dart",
+        "server/index.js",
+    )
+    return relative in suffixes or relative.endswith(tuple("/" + item for item in suffixes))
+
+
 def project_kind(name: str) -> str:
     if name in FRONTEND_NAMES:
         return "frontend"
@@ -331,7 +339,7 @@ def project_kind(name: str) -> str:
     return ""
 
 
-def project_lines(facts: dict) -> list[str]:
+def project_groups(facts: dict) -> list[dict]:
     grouped: dict[str, list[dict]] = {}
     order: list[str] = []
     for item in facts["frameworks"]:
@@ -340,7 +348,7 @@ def project_lines(facts: dict) -> list[str]:
             order.append(evidence)
             grouped[evidence] = []
         grouped[evidence].append(item)
-    lines: list[str] = []
+    groups: list[dict] = []
     for evidence in order:
         folder = evidence.rsplit("/", 1)[0] if "/" in evidence else "."
         kinds: list[str] = []
@@ -352,13 +360,25 @@ def project_lines(facts: dict) -> list[str]:
             label = f"{item['name']} {item['version']}".strip()
             if label not in labels:
                 labels.append(label)
-        kind_text = " and ".join(kinds) if kinds else "UNKNOWN"
-        lines.append(
-            bullet(
-                "VERIFIED",
-                f"`{folder}/` is {kind_text}. {', '.join(labels)} from `{evidence}`.",
-            )
+        groups.append(
+            {
+                "folder": folder,
+                "evidence": evidence,
+                "kind_text": " and ".join(kinds) if kinds else "UNKNOWN",
+                "labels": labels,
+            }
         )
+    return groups
+
+
+def project_lines(facts: dict) -> list[str]:
+    lines = [
+        bullet(
+            "VERIFIED",
+            f"`{group['folder']}/` is {group['kind_text']}. {', '.join(group['labels'])} from `{group['evidence']}`.",
+        )
+        for group in project_groups(facts)
+    ]
     if lines:
         return lines
     return [
@@ -367,6 +387,77 @@ def project_lines(facts: dict) -> list[str]:
             "No supported framework manifest was found. Folder names were not used as a project type.",
         )
     ]
+
+
+def located_path(item: str) -> str:
+    if item.endswith(")") and " (" in item:
+        return item.rsplit(" (", 1)[1][:-1]
+    return item
+
+
+def owning_folder(relative: str, folders: list[str]) -> str | None:
+    match: str | None = None
+    for folder in folders:
+        if folder == ".":
+            if match is None:
+                match = folder
+            continue
+        if relative == folder or relative.startswith(folder + "/"):
+            if match is None or match == "." or len(folder) > len(match):
+                match = folder
+    return match
+
+
+def project_doc_name(folder: str) -> str:
+    if folder == ".":
+        return "projects/root.md"
+    return f"projects/{folder}.md"
+
+
+def add_project_files(docs: dict[str, str], facts: dict) -> None:
+    groups = project_groups(facts)
+    folders = [group["folder"] for group in groups]
+    by_folder: dict[str, list[dict]] = {}
+    for group in groups:
+        by_folder.setdefault(group["folder"], []).append(group)
+    for folder, members in by_folder.items():
+        identity = [
+            bullet(
+                "VERIFIED",
+                f"`{folder}/` is {member['kind_text']}. {', '.join(member['labels'])} from `{member['evidence']}`.",
+            )
+            for member in members
+        ]
+
+        def owned(items: list[str]) -> list[str]:
+            return [item for item in items if owning_folder(located_path(item), folders) == folder]
+
+        inside = [
+            bullet("VERIFIED", item if " (" in item else f"`{item}`")
+            for item in owned(facts["entry_points"]) + owned(facts["routes"]) + owned(facts["sql"]) + owned(facts["dbsets"]) + owned(facts["prisma_models"])
+        ]
+        if not inside:
+            inside = [
+                bullet("UNKNOWN", "No entry point, route, SQL procedure, or data type in this folder was matched.")
+            ]
+        title = "root" if folder == "." else folder
+        docs[project_doc_name(folder)] = "\n".join(
+            [
+                f"# {title}",
+                "",
+                section("Identity", identity),
+                section("Inside this folder", inside),
+                section(
+                    "Behavior",
+                    [
+                        bullet(
+                            "UNKNOWN",
+                            "Behavior was not read. Open the entry points and routes listed above, follow the calls in this folder, and replace this line with what the code does. Cite each file. Do not invent a business rule.",
+                        )
+                    ],
+                ),
+            ]
+        )
 
 
 def bullet(label: str, text: str) -> str:
@@ -578,6 +669,7 @@ def build_documents(repo: Path, facts: dict, version: str) -> dict[str, str]:
             ]
         )
     docs["project-overview.md"] += f"\nToolkit version recorded by the scanner: `{version}`.\n"
+    add_project_files(docs, facts)
     return docs
 
 
@@ -585,7 +677,7 @@ def render(body: str) -> str:
     return f"{GENERATED_MARKER}\n\n{body.rstrip()}\n"
 
 
-def decide(path: Path, content: str, old_hashes: dict, refresh: bool) -> str:
+def decide(path: Path, content: str, old_hashes: dict, refresh: bool, document_name: str | None = None) -> str:
     if not path.exists():
         return "write"
     current = path.read_text(errors="replace")
@@ -593,7 +685,7 @@ def decide(path: Path, content: str, old_hashes: dict, refresh: bool) -> str:
         return "preserve"
     if sha256_text(current) == sha256_text(content):
         return "unchanged"
-    previous = old_hashes.get(path.name)
+    previous = old_hashes.get(document_name or path.name)
     if not refresh and previous and sha256_text(current) != previous:
         return "preserve"
     if previous is None and GENERATED_MARKER not in current:
@@ -644,7 +736,7 @@ def discover(repo: Path, output: Path, refresh: bool) -> None:
     state_path = output / ".discovery.json"
     state = load_state(state_path)
     old_hashes = state.get("documents") if isinstance(state.get("documents"), dict) else {}
-    decisions = {name: decide(output / name, render(body), old_hashes, refresh) for name, body in planned.items()}
+    decisions = {name: decide(output / name, render(body), old_hashes, refresh, name) for name, body in planned.items()}
     structural_change = state.get("fingerprint") != digest or any(value == "write" for value in decisions.values())
     if state and state.get("fingerprint") == digest and not refresh and not structural_change:
         preserved = [name for name, decision in decisions.items() if decision == "preserve"]
@@ -661,6 +753,7 @@ def discover(repo: Path, output: Path, refresh: bool) -> None:
         content = render(body)
         decision = decisions[name]
         if decision == "write":
+            path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(content)
             new_hashes[name] = sha256_text(content)
             written.append(name)
