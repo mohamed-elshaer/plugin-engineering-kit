@@ -49,6 +49,7 @@ The first run also creates:
 ```text
 docs/project-context/README.md
 docs/project-context/project-overview.md
+docs/project-context/projects.md
 docs/project-context/technology-stack.md
 docs/project-context/architecture.md
 docs/project-context/module-map.md

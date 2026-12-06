@@ -135,7 +135,7 @@ D:\work\
   crm\
 ```
 
-In Cursor, choose **File → Open Folder** and select that parent folder. Ask in Agent chat.
+In Cursor, choose **File → Open Folder** and select that parent folder. Run Project Intelligence once. It writes `docs/project-context/projects.md`, with one line per folder. Name those folders in the prompt. Ask in Agent chat.
 
 Bug:
 

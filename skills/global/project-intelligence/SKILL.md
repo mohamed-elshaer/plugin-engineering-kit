@@ -64,11 +64,12 @@ When the script lists added or removed paths, update the documents those paths a
 
 ## Before other work uses this context
 
-1. Read the relevant kit rules and the project-context files that match the task.
-2. Inspect the implementation before proposing a change.
-3. Trace shared code before editing it.
-4. Keep behavior that the user did not ask to change.
-5. Update the affected project-context file when the change alters architecture or a business rule. Do not record an assumption as verified.
+1. Read `docs/project-context/projects.md` before other project files. Open only the folders the task names. When that file lists more than one project and the task names none, ask which folder before reading code.
+2. Read the relevant kit rules and the project-context files that match those folders.
+3. Inspect the implementation before proposing a change.
+4. Trace shared code before editing it.
+5. Keep behavior that the user did not ask to change.
+6. Update the affected project-context file when the change alters architecture or a business rule. Do not record an assumption as verified.
 
 ## Done when
 

@@ -3,6 +3,7 @@
 ## 1.1.0 - 2026-12-06
 
 - Add Project Intelligence: a read-only scanner and skill that write `docs/project-context/` and leave application source unchanged.
+- Add `docs/project-context/projects.md`, a short card that names each frontend and backend folder so later tasks open only the folders in the request.
 - Add a machine installer for macOS and Windows, with a manifest, upgrade, verification, and uninstall of kit-owned files only.
 - Add `engineering-workflows`, `documentation-engineer`, and `performance-reviewer`.
 - Add requestable rules for engineering practice, Git, documentation, observability, and the security baseline.

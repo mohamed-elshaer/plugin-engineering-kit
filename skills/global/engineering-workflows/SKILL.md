@@ -7,7 +7,7 @@ description: Runs the kit delivery workflows for understanding, planning, implem
 
 # Engineering workflows
 
-Use the existing skill for the work. Do not invent a second procedure. If `docs/project-context/` exists, read the files that match the task before editing.
+Use the existing skill for the work. Do not invent a second procedure. If `docs/project-context/projects.md` exists, read it before other project files. Open only the folders the task names. When it lists more than one project and the task names none, ask which folder before reading code. Then read the other project-context files that match those folders.
 
 ## Understand Project
 

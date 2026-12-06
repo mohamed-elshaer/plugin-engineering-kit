@@ -317,6 +317,58 @@ def collect_routes(facts: dict, relative: str, text: str) -> None:
                 return
 
 
+FRONTEND_NAMES = {"Vue", "React", "Next.js", "Angular", "Flutter"}
+BACKEND_NAMES = {"NestJS", "Express", "ASP.NET Core"}
+
+
+def project_kind(name: str) -> str:
+    if name in FRONTEND_NAMES:
+        return "frontend"
+    if name in BACKEND_NAMES:
+        return "backend"
+    if name == ".NET":
+        return "library"
+    return ""
+
+
+def project_lines(facts: dict) -> list[str]:
+    grouped: dict[str, list[dict]] = {}
+    order: list[str] = []
+    for item in facts["frameworks"]:
+        evidence = str(item["evidence"])
+        if evidence not in grouped:
+            order.append(evidence)
+            grouped[evidence] = []
+        grouped[evidence].append(item)
+    lines: list[str] = []
+    for evidence in order:
+        folder = evidence.rsplit("/", 1)[0] if "/" in evidence else "."
+        kinds: list[str] = []
+        labels: list[str] = []
+        for item in grouped[evidence]:
+            kind = project_kind(str(item["name"]))
+            if kind and kind not in kinds:
+                kinds.append(kind)
+            label = f"{item['name']} {item['version']}".strip()
+            if label not in labels:
+                labels.append(label)
+        kind_text = " and ".join(kinds) if kinds else "UNKNOWN"
+        lines.append(
+            bullet(
+                "VERIFIED",
+                f"`{folder}/` is {kind_text}. {', '.join(labels)} from `{evidence}`.",
+            )
+        )
+    if lines:
+        return lines
+    return [
+        bullet(
+            "UNKNOWN",
+            "No supported framework manifest was found. Folder names were not used as a project type.",
+        )
+    ]
+
+
 def bullet(label: str, text: str) -> str:
     return f"- [{label}] {text}"
 
@@ -389,6 +441,15 @@ def build_documents(repo: Path, facts: dict, version: str) -> dict[str, str]:
                     )
                 ],
             ),
+        ]
+    )
+    docs["projects.md"] = "\n".join(
+        [
+            "# Projects",
+            "",
+            "Read this file before opening application code. Open only the folders the task names. When the task names none and more than one project is listed, ask which folder before reading code.",
+            "",
+            section("Projects", project_lines(facts)),
         ]
     )
     docs["module-map.md"] = "\n".join(

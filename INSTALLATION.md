@@ -296,6 +296,7 @@ These files are written whenever the repository can be read:
 docs/project-context/
   README.md
   project-overview.md
+  projects.md
   technology-stack.md
   architecture.md
   module-map.md
