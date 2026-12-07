@@ -28,6 +28,7 @@ PI_FILES = (
     "catalogs.md",
     "change-playbooks.md",
     "comprehension-test.md",
+    "project-intelligence-report.md",
 )
 SAFETY = (
     "read-only git commands only",
@@ -64,13 +65,14 @@ class TeamGradeDocsTests(unittest.TestCase):
 
         skill = read(DEEP / "SKILL.md")
         self.assertLessEqual(len(skill.splitlines()), 500)
-        self.assertEqual(len(re.findall(r"^## Phase \d — ", skill, flags=re.M)), 9)
-        self.assertIn("reference.md](reference.md) §5", skill)
+        self.assertEqual(len(re.findall(r"^## Phase \d+ — ", skill, flags=re.M)), 12)
+        self.assertIn("reference.md](reference.md)", skill)
+        self.assertIn("§5", skill)
         self.assertIn("§6", skill)
         self.assertIn("§7", skill)
         self.assertIn("§8", skill)
         self.assertIn("§9", skill)
-        self.assertIn("in Phase 9, after Phase 7 docs exist", reference)
+        self.assertIn("in Phase 11, after Phase 10 docs exist", reference)
 
     def test_ac2_project_intelligence_links_its_own_reference(self) -> None:
         skill = read(PI / "SKILL.md")

@@ -16,6 +16,24 @@ Use only these seven explicit statuses:
 6. `Requires Further Investigation` — modified since previous checkpoint, ambiguous behavior, dynamic dispatch, or missing external dependency/live database.
 7. `Excluded With Reason` — secret file (never read), binary/asset, oversized file, build/vendor directory, or explicitly out-of-scope file with a written reason.
 
+### 1.1 Checkpoint and manual-registry recovery
+
+Before setting any analyzed status (`Opened`, `Partially Analyzed`, `Fully Analyzed`), re-read the file's current content in this batch; never set it from an earlier read. After registry edits are saved, run `inventory.py` again without `--refresh`.
+
+- **Non-manual registry:** to clear `Requires Further Investigation`, re-read the changed file, analyze the current content, then set the analyzed status, then run `inventory.py`.
+- **Manual registry** (`<!-- deep-analysis:manual -->`): the tool keeps the old acknowledged hash. Set the row to `Requires Further Investigation`, run `inventory.py`, re-read the changed file, set the analyzed status, then run `inventory.py` again.
+
+### 1.2 Phase map (9-phase → 0–11)
+
+| Old | New |
+| --- | --- |
+| Step 0 inventory | Phase 0 |
+| Phase 1 discovery + Phase 2 doc reading | Phase 0 verify + Phase 1 (profile + doc catalog) |
+| Phase 3 codebase investigation | Phases 2–8 (architecture through security/tests/ops) |
+| Phases 4–6 reconcile | Phase 9 |
+| Phase 7 unified docs | Phase 10 |
+| Phase 8 coverage + Phase 9 final audit / comprehension | Phase 11 |
+
 ## 2. Evidence and Reconciliation Labels
 
 Every factual statement uses one evidence label:
@@ -24,6 +42,8 @@ Every factual statement uses one evidence label:
 - `[INFERRED]` — supported by multiple opened files, with the remaining unconfirmed link stated.
 - `[UNKNOWN]` — searched the repository (and sibling projects one parent level up when applicable) and found no source confirming it.
 - `[NEEDS INVESTIGATION]` — requires a live database, runtime environment, external binary/package source, or human confirmation.
+
+For important claims, also use the claim schema in §10 (`Discovered`, `Analyzed`, `Traced`, `Verified`, `Unknown`, `Needs Investigation`, `Potential Gap`, `Not Applicable`, and gated `Missing / Not Implemented`).
 
 Every extracted knowledge item in reconciliation uses one classification:
 
@@ -76,7 +96,9 @@ Initialized and incrementally updated by `inventory.py`. Add `<!-- deep-analysis
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 ```
 
-`Kind` uses factual types observed in code: `class`, `controller`, `endpoint`, `handler`, `service`, `repository`, `component`, `page`, `route`, `guard`, `store`, `table`, `view`, `procedure`, `function`, `trigger`, `migration`, `job`, `middleware`, `validator`, `config`.
+`Kind` uses factual types observed in code: `class`, `controller`, `endpoint`, `handler`, `service`, `repository`, `component`, `page`, `route`, `guard`, `store`, `table`, `view`, `procedure`, `function`, `trigger`, `migration`, `job`, `middleware`, `validator`, `config`, `interceptor`, `filter`, `pipe`, `provider`, `factory`.
+
+Record relationship edges when known: `calls`, `implements`, `extends`, `imports`, `injects`, `registers`, `publishes`, `subscribes`, `reads`, `writes`, `validates`, `authorizes`, `depends on`.
 
 ### 3.3 `knowledge-catalog.md`
 
@@ -190,6 +212,8 @@ Must include all ten separate metrics without altering denominators:
 9. **Excluded Files and Reasons**: exact counts and reasons from `file-analysis-registry.md` / `source-inventory.md`.
 10. **Honest Completion Status**: never report `100%` file or symbol coverage unless every in-scope file and important symbol is `Fully Analyzed` and verified. That coverage metric is separate from comprehension understanding, which never claims `100%`.
 
+Also report the multi-dimension table in §11. Do not collapse dimensions into one misleading overall percentage.
+
 ### 3.14 `final-audit.md`
 
 Independent verification checklist confirming:
@@ -206,6 +230,9 @@ Independent verification checklist confirming:
 - [ ] `docs/deep-analysis/history-evidence.md` exists, or states why there is no git history (§7).
 - [ ] `docs/unified/getting-started.md` cites the file each command came from, and no command was run to produce it (§8).
 - [ ] `docs/deep-analysis/comprehension-test.md` states the first-pass score, the final-pass score, and the remaining `Not documented` items (§9). The audit does not say `100%` understanding.
+- [ ] Independent auditor (§15) ran, recorded reopen/downgrade actions, and left unresolved items in `unresolved-investigation-register.md`.
+- [ ] Multi-dimension coverage (§11) lists every dimension with an explicit denominator.
+- [ ] `docs/deep-analysis/project-understanding-report.md` exists, passes §18 consistency checks, and a Cursor chat summary was required.
 
 ## 4. Deliverables Under `docs/unified/`
 
@@ -229,6 +256,7 @@ Organize by project concepts, not by copying prior documentation folder trees. K
 - `docs/unified/troubleshooting.md`
 - `docs/unified/glossary-and-status-catalog.md` (§6)
 - `docs/unified/getting-started.md`, `lifecycles.md`, `screens-catalog.md`, `jobs-catalog.md`, `reports-catalog.md`, `change-playbooks.md` (§8)
+- Adaptive deep-analysis companions listed in §16 (`project-profile.md`, `application-lifecycle.md`, `middleware-registry.md`, business catalogs, evidence registry, unresolved register) when applicable
 
 Skip or mark `N/A — not present in repository` for layers the target repository does not contain (for example, a CLI library with no frontend).
 
@@ -303,7 +331,7 @@ Write these under `docs/unified/` after the module documents. Each is `N/A — n
 
 ## 9. Comprehension Self-Test
 
-Purpose: measure whether the documents alone carry the understanding. Write `docs/deep-analysis/comprehension-test.md` in Phase 9, after Phase 7 docs exist.
+Purpose: measure whether the documents alone carry the understanding. Write `docs/deep-analysis/comprehension-test.md` in Phase 11, after Phase 10 docs exist.
 
 1. **Build the question set from the registries, not from memory.** At least 2 questions per module, 1 per workflow, 1 per status or enum group, 1 per integration, 1 per permission group, and 5 about the most-changed files from §7, and at least 25 overall. Each question must have an answer that exists in the code.
 2. **Do not pick easy questions.** At least 40% are `What-if` or trace questions that cross two or more projects or layers. Categories: `Where` (which file owns X), `How` (trace a flow), `Why` (rule or history), `What-if` (what breaks if Y changes), `Setup` (how to run).
@@ -326,3 +354,225 @@ Purpose: measure whether the documents alone carry the understanding. Write `doc
 ```
 
 State the first-pass score even when it is low. Never write `100%` understanding. The score measures this question set, not the whole repository.
+
+## 10. Evidence Claim Schema
+
+Every important conclusion uses this structure in `evidence-registry.md` (or inline when a registry row is impractical):
+
+| Field | Rule |
+| --- | --- |
+| Claim | One sentence; no invented facts |
+| Evidence paths | Files opened; no fabricated line numbers |
+| Relevant symbols | From `symbol-analysis-registry.md` when applicable |
+| Supporting code or configuration | Cite path; secrets by key name only |
+| Tests or runtime observations | Real tests/logs only; absence is not proof |
+| Reasoning | Why the evidence supports the claim |
+| Confidence | `high` / `medium` / `low` with reason |
+| Verification status | One of the statuses below |
+
+Statuses:
+
+- `Discovered` — existence identified.
+- `Analyzed` — content investigated.
+- `Traced` — relationships or execution path reconstructed.
+- `Verified` — claim supported by appropriate verification evidence.
+- `Unknown` — insufficient evidence.
+- `Needs Investigation` — specific unresolved investigation.
+- `Potential Gap` — plausible issue not yet established.
+- `Not Applicable` — dimension does not apply, with justification.
+- `Missing / Not Implemented` — only when (1) a clear requirement or justified expected behavior exists, (2) the relevant scope was searched, (3) search method and evidence are recorded, and (4) no implementation was found.
+
+Never convert absence of evidence into evidence of absence. Never fabricate symbols, tests, or runtime behavior.
+
+## 11. Multi-Dimension Coverage
+
+Track coverage independently. Each row needs an explicit, stable denominator:
+
+| Dimension | Numerator idea | Denominator idea |
+| --- | --- | --- |
+| File | Fully Analyzed in-scope files | In-scope discovered files |
+| Symbol | Fully Analyzed important symbols | Discovered important symbols |
+| Architecture | Boundaries/modules traced with evidence | Discovered deployable projects / major modules |
+| Runtime flow | Traced entry flows | Discovered in-scope entry points |
+| Middleware/framework | Components with registration+scope traced | Discovered middleware/guards/filters/hooks |
+| Dependency | Important edges recorded | Important edges discovered |
+| Database | Analyzed DB artifacts | Discovered DB artifacts in repo |
+| API and integration | Contracts documented with failure notes | Discovered APIs/integrations |
+| Security | Boundaries analyzed | Discovered authz/authn/permission checkpoints |
+| Business process | Processes with business-to-code links | Discovered important processes |
+| Business rule | Rules with implementation links | Discovered important rules |
+| Testing | Behaviors with confirming tests | Important behaviors claimed |
+| Operations | Ops concerns documented | Discovered deploy/CI/worker/config surfaces |
+| Evidence | Claims with complete §10 rows | Important claims stated |
+
+Distinguish Discovered / Analyzed / Traced / Verified / Excluded / Unreadable / Pending / Unknown. Do not count an opened file as analyzed. Do not count an analyzed symbol as a verified execution flow. Do not silently exclude difficult areas. Do not publish one overall percentage that hides a weak critical dimension.
+
+## 12. Middleware and Framework Component Registry
+
+Write `docs/deep-analysis/middleware-registry.md` when the stack has middleware-like components. For each component answer:
+
+1. Where is it defined?
+2. Where is it registered?
+3. What is its actual registration order?
+4. Is it global, module-level, controller-level, route-level, or conditional?
+5. Under which conditions does it execute?
+6. What inputs does it receive?
+7. What context does it create or modify?
+8. Does it call the next component?
+9. Can it short-circuit execution?
+10. How does it handle exceptions?
+11. What happens when it fails?
+12. Which components depend on it?
+13. Which routes or workflows are affected?
+14. Are there bypasses or exceptions?
+15. What tests or runtime evidence confirm its behavior?
+
+Do not document a component as globally applied merely because it exists. Trace registration to effective scope. If the repository has no such layer, write `N/A — not present in repository`.
+
+## 13. Runtime Execution Trace Template
+
+For each important flow in `execution-traces.md`:
+
+```markdown
+### <Flow name>
+- Entry point: <path/symbol>
+- Sequence: Entry → Middleware/Guards → Routing → Handler → Services → Domain → Data Access → DB/External → Response
+  (adapt labels to the actual framework; do not invent hops)
+- Conditional branches / async / retries / transactions: <evidence or N/A>
+- Error propagation / compensation: <evidence or Unknown>
+- Evidence: <paths>
+- Status: Discovered | Analyzed | Traced | Verified | Needs Investigation
+```
+
+Never invent an execution sequence that evidence does not support. Untraced in-scope entry points stay in `unresolved-investigation-register.md` and block Phase 10 completion.
+
+## 14. Business-to-Code Traceability
+
+For each important business process or rule:
+
+| Field | Content |
+| --- | --- |
+| Business objective | From code/docs evidence only |
+| Trigger | Event, UI, API, job, schedule |
+| Actors and permissions | Roles/policies cited |
+| Preconditions | As implemented |
+| Main workflow | Steps with file evidence |
+| Decision points / rules | Calculation order, guards, immutability |
+| Data read / written | Entities, tables, stores |
+| State transitions | From status catalogs |
+| Financial or operational impact | Only if evidenced |
+| External dependencies | Integrations cited |
+| Failure and recovery | As implemented |
+| APIs / UI / symbols | Links |
+| Tests | Tests that actually assert this behavior, or `no test found` with search terms |
+| Evidence status | §10 status |
+
+Do not invent business requirements. Frontend/backend disagreements are recorded as conflicts or Potential Gaps, not silently “fixed.”
+
+## 15. Independent Auditor (Phase 11)
+
+The auditor does not trust the analysis pass. It must attempt to find what was missed:
+
+- Compare inventory with analysis registries.
+- Detect files marked complete without adequate evidence.
+- Identify untraced entry points and registered middleware not analyzed for scope/order.
+- Identify routes without execution traces.
+- Identify business processes without implementation links.
+- Identify database operations without data-impact notes.
+- Identify integrations without failure behavior.
+- Identify security boundaries without analysis.
+- Identify tests not connected to behavior.
+- Detect contradictions across documents.
+- Verify coverage denominators (§11).
+- Check that documentation claims do not exceed evidence.
+
+The auditor may reopen investigation and downgrade an incorrect completion status (`Fully Analyzed` → `Partially Analyzed` or `Requires Further Investigation`). Record every reopen/downgrade in `final-audit.md` and leave remaining gaps in `unresolved-investigation-register.md`.
+
+## 16. Adaptive Deliverables and Project Profile
+
+Produce only what applies. Missing dimensions are `N/A — not present in repository` with justification, not empty inventions.
+
+Minimum when applicable (paths under `docs/deep-analysis/` unless noted):
+
+- `project-profile.md` — type, domain, languages, frameworks, runtimes, package managers, build, deploy model, databases, services, FE/BE boundaries, architecture style, selected adapter(s)
+- `application-lifecycle.md` — startup/shutdown order with evidence
+- `middleware-registry.md` — §12
+- Strengthened `execution-traces.md` — §13
+- `database-analysis.md`, integration notes, jobs/events
+- Business domain / process / rules catalogs and business-to-code matrix (§14) under `docs/unified/` or deep-analysis as fits the repo
+- Security, testing map, operations/deployment, configuration reference (secret names only)
+- `evidence-registry.md`, `coverage-report.md` (§11), `unresolved-investigation-register.md`, `final-audit.md` (§15), `project-understanding-report.md` (§18)
+- Team-grade unified module docs and onboarding (§5–§8)
+- `docs/project-context/` remains the navigation layer, not a substitute for deep analysis
+
+## 17. Framework Adapter Selection
+
+After Phase 1 classification, open the matching file(s) under `adapters/`:
+
+| Evidence | Adapter file |
+| --- | --- |
+| ASP.NET / Host / Startup / Program.cs middleware | `adapters/aspnet-core.md` |
+| NestJS modules/guards/interceptors | `adapters/nestjs.md` |
+| Laravel providers/middleware/policies | `adapters/laravel.md` |
+| Django settings/urls/middleware | `adapters/django.md` |
+| FastAPI/ASGI dependencies/routers | `adapters/fastapi.md` |
+| Spring ApplicationContext/security filter chain | `adapters/spring.md` |
+| Flutter widgets/navigation/platform channels | `adapters/flutter.md` |
+| React or Next.js app router/middleware | `adapters/react-nextjs.md` |
+| Go main/handlers/middleware chains | `adapters/go.md` |
+| Unknown or mixed without a clear primary stack | `adapters/generic.md` |
+
+Multiple adapters may apply in a monorepo. Adapters list investigation starting points only; code evidence still wins.
+
+## 18. Developer proof report (`project-understanding-report.md`)
+
+After Phase 11 audit artifacts exist, write `docs/deep-analysis/project-understanding-report.md`. Then paste a clear summary of that report into the Cursor chat reply. A file alone is not done.
+
+### 18.1 Required sections
+
+```markdown
+# Project Understanding Report
+
+## What this command understood
+- Project profile summary (from `project-profile.md`): …
+- Architecture / boundaries actually reconstructed (with evidence): …
+- Lifecycle and middleware scope actually traced: …
+- Runtime flows actually traced: …
+- Business processes / rules linked to code: …
+- What was only discovered or inferred (not verified): …
+
+## Documentation created or updated
+| Path | Created or updated | What it contains (one sentence) | Exists on disk? |
+| --- | --- | --- | --- |
+
+Include every file under `docs/deep-analysis/` and `docs/unified/` this run created or updated, plus any `docs/project-context/` links touched.
+
+## Coverage (numbers)
+| Dimension | Discovered | Analyzed | Traced | Verified | Unresolved | Denominator | Denominator source |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+
+Use the dimensions from §11. Pull counts from `file-analysis-registry.md`, `symbol-analysis-registry.md`, `execution-traces.md`, `middleware-registry.md`, `coverage-report.md`, and `unresolved-investigation-register.md`. Empty cells are not allowed: use `0` or `N/A` with reason.
+
+## Important claims and evidence
+| Claim | Code / config paths | Symbols | Tests | Status |
+| --- | --- | --- | --- | --- |
+
+## Still not understood or not verified
+| Item | Why | Label |
+| --- | --- | --- |
+
+## Consistency check
+- [ ] Every path in the documentation table exists on disk (or is explicitly `N/A — not present in repository`).
+- [ ] No row claims Traced/Verified without matching registry or trace evidence.
+- [ ] Coverage denominators match the cited sources (do not invent totals).
+- [ ] This report does **not** say the project is fully understood, 100% understood, or that finishing the scan equals complete understanding.
+- [ ] Independent auditor reopen/downgrade actions (if any) are reflected in the coverage and gaps sections.
+```
+
+### 18.2 Rules
+
+- Count only what this run actually did.
+- Creating every template file is not proof of understanding.
+- Never write that the project is fully understood merely because the scan finished or every template file exists.
+- The Cursor chat summary must answer: what entered scope, what was actually analyzed, which docs were written, which evidence supports the main claims, and what remains open.
+

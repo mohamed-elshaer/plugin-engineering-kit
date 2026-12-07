@@ -161,14 +161,14 @@ When you also want an exhaustive symbol/file registry and want to reconcile zero
 
 ```text
 /deep-project-intelligence
-Run inventory.py first, then reconcile all existing documentation sources against the actual source code.
+Run Phases 0–11: inventory.py, project profile, architecture, lifecycle/middleware, symbols, runtime traces, data/integrations, business-to-code, security/tests/ops, evidence reconciliation, adaptive docs, independent auditor.
 Doc sources (if any): list each folder or label=path here, or omit if none.
 Include sibling folders one parent level up only when called by this repository.
-Process pending files in batches, persist checkpoints after every batch, and update docs/project-context/ links when finished.
+Load the matching adapters/ file after stack detection. Persist checkpoints after every batch.
 Extract domain language into docs/unified/glossary-and-status-catalog.md.
 Read git history with read-only commands only into docs/deep-analysis/history-evidence.md.
 Write every module document with the nine sections in reference.md, then getting-started, lifecycles, screens, jobs, reports, and change-playbooks.
-Run the comprehension self-test into docs/deep-analysis/comprehension-test.md and report the measured scores. Never claim 100% understanding.
+Run the comprehension self-test into docs/deep-analysis/comprehension-test.md and the independent auditor; report measured scores. Never claim 100% understanding.
 ```
 
 Bug. Replace the bug text only.

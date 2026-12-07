@@ -7,7 +7,7 @@ description: Analyzes the open repository and writes docs/project-context withou
 
 # Project Intelligence
 
-Discover the repository that is open. Write documentation only. The application source stays untouched.
+Discover the repository that is open. Write documentation only. The application source stays untouched. For exhaustive architecture, middleware, runtime, business-to-code, and independent audit depth, run `deep-project-intelligence` (Phases 0–11); this skill stays the fast `docs/project-context/` index.
 
 ## Run the scanner first
 
@@ -65,6 +65,7 @@ Follow [reference.md](reference.md). The goal is that a new developer who reads 
 3. Read git history with read-only git commands only and write `history-evidence.md` (`reference.md` §2.2). Label every row `[INFERRED]`. Do not record author emails or secrets.
 4. Write `getting-started.md`, `lifecycles.md`, `catalogs.md`, and `change-playbooks.md` (`reference.md` §2.3–§2.6). Copy commands from files and cite them. Do not run install, build, migration, or start commands to write them.
 5. Run the comprehension self-test in `reference.md` §3 and write `comprehension-test.md`. Answer from `docs/project-context/` only, grade against code, fix each miss, and re-ask a fresh set. Report the measured first-pass and final-pass scores. Never write `100%` understanding.
+6. Write `docs/project-context/project-intelligence-report.md` (`reference.md` §4): what was understood, every doc created/updated with a one-line description, coverage numbers with denominators and sources, important claims with evidence, and what remains unknown. Run the consistency checklist in that file. Then paste a clear summary of the report into the Cursor chat reply — a file alone is not done. Never say the project is fully understood merely because the scan finished or every template file exists.
 
 Add each new file to `docs/project-context/README.md`. Put `<!-- project-intelligence:manual -->` at the top of that README so `--refresh` keeps the links.
 
@@ -101,7 +102,8 @@ When the script lists added or removed paths, update the documents those paths a
 - `.discovery.json` records `toolkitVersion` and `discoveredAt`.
 - Every business statement is labeled.
 - Each file under `docs/project-context/projects/` has a Behavior section written from the files it cites. Every route and entry point listed in that file was opened, and the body it calls was opened, or the note says the search term or the external package that has no source here. A note that only lists unopened methods is not done. The scanner placeholder remains only when those files could not be opened.
-- `domain-glossary.md`, `history-evidence.md`, `getting-started.md`, `lifecycles.md`, `catalogs.md`, `change-playbooks.md`, and `comprehension-test.md` exist under `docs/project-context/`, each either filled from the files or marked `N/A — not present in repository`.
+- `domain-glossary.md`, `history-evidence.md`, `getting-started.md`, `lifecycles.md`, `catalogs.md`, `change-playbooks.md`, `comprehension-test.md`, and `project-intelligence-report.md` exist under `docs/project-context/`, each either filled from the files or marked `N/A — not present in repository` where that applies.
 - `comprehension-test.md` states the first-pass score and the final-pass score as measured, and lists the remaining `Not documented` items.
+- `project-intelligence-report.md` passes its consistency checklist, and the Cursor chat reply includes a readable summary of that report (what was understood, docs written, coverage, evidence, remaining gaps).
 - A source-file hash outside `docs/project-context/` is unchanged by this command.
-- The final note lists documents written, documents preserved, and questions still marked UNKNOWN.
+- The final note lists documents written, documents preserved, and questions still marked UNKNOWN. It does not claim the project is fully understood.

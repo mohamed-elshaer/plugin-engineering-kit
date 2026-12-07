@@ -30,7 +30,7 @@ Add these without changing the existing 9 phases, the status values, or `invento
   - Check: `./scripts/validate-kit.sh` exits 0 and `tests.test_team_grade_docs` passes.
 - **AC-3**: Safety statements are present in both skills: read-only git commands only, no author emails or secrets, no install/build/migration commands run, no `100%` understanding claim.
   - Check: `tests.test_team_grade_docs` asserts each statement.
-- **AC-4**: Every file named in the `docs/unified/` list in `reference.md` §4 for the new deliverables is also named in `SKILL.md` Phase 7 or in `reference.md` §8, and `final-audit` (§3.14) checks the glossary, history evidence, getting-started, and comprehension test.
+- **AC-4**: Every file named in the `docs/unified/` list in `reference.md` §4 for the new deliverables is also named in `SKILL.md` Phase 10 or in `reference.md` §8, and `final-audit` (§3.14) checks the glossary, history evidence, getting-started, and comprehension test.
   - Check: `tests.test_team_grade_docs`.
 - **AC-5**: README, `docs/usage.md`, `kit-guide-ar.html`, and `CHANGELOG.md` carry the updated prompts and file list; `docs/kit-guide-ar.pdf` is rebuilt.
   - Check: `grep` for the new file names in those files; the PDF build exits 0.

@@ -29,6 +29,7 @@ Write only under `docs/project-context/`. The scanner never overwrites an agent-
 | `catalogs.md` | Screens, background jobs, and reports. |
 | `change-playbooks.md` | The files to touch, in order, for each recurring change type. |
 | `comprehension-test.md` | The self-test and its measured scores. |
+| `project-intelligence-report.md` | Developer proof report: what was understood, docs written, coverage, evidence, gaps (§4). |
 
 ### 2.1 `domain-glossary.md`
 
@@ -102,3 +103,54 @@ Purpose: measure whether the documents alone carry the understanding. Write `com
 ```
 
 State the first-pass score even when it is low. Never write `100%` understanding. The score measures this question set, not the whole repository.
+
+## 4. Developer proof report (`project-intelligence-report.md`)
+
+After every other deliverable exists, write `docs/project-context/project-intelligence-report.md`. Then paste a clear summary of that report into the Cursor chat reply. A file alone is not done.
+
+### 4.1 Required sections
+
+```markdown
+# Project Intelligence Report
+
+## What this command understood
+- Projects / folders in scope: …
+- Business flows and rules actually traced (with file citations): …
+- What was only discovered or inferred (not verified): …
+
+## Documentation created or updated
+| Path | Created or updated | What it contains (one sentence) | Exists on disk? |
+| --- | --- | --- | --- |
+
+## Coverage (numbers)
+| Dimension | Discovered | Analyzed | Traced | Verified | Unresolved | Denominator | Denominator source |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Projects | | | | | | | `projects.md` / inventory |
+| Behavior sections | | | | | | | `projects/*.md` |
+| Entry points / routes listed | | | | | | | Behavior files |
+| Domain terms / statuses / permissions | | | | | | | `domain-glossary.md` |
+| Comprehension questions | | | | | | | `comprehension-test.md` scores |
+
+Empty cells are not allowed: use `0` or `N/A` with reason.
+
+## Important claims and evidence
+| Claim | Code / config paths | Symbols | Tests | Status |
+| --- | --- | --- | --- | --- |
+
+## Still not understood or not verified
+| Item | Why (search terms, missing source, live DB, etc.) | Label |
+| --- | --- | --- |
+
+## Consistency check
+- [ ] Every path in the documentation table exists on disk (or is explicitly `N/A — not present in repository`).
+- [ ] No claim says a flow was traced/verified without a cited path in this report.
+- [ ] Coverage denominators match the listed sources.
+- [ ] This report does **not** say the project is fully understood, 100% understood, or that finishing the scan equals complete understanding.
+```
+
+### 4.2 Rules
+
+- Count only what this run actually did. Do not invent analyzed/traced/verified numbers.
+- Listing every markdown file is not proof of understanding.
+- Never write that the project is fully understood merely because the scan finished or every template file exists.
+- The Cursor chat summary must answer: what entered scope, what was actually analyzed, which docs were written, which evidence supports the main claims, and what remains open.
