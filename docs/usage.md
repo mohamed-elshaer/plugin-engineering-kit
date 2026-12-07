@@ -41,8 +41,23 @@ It writes only under `docs/project-context/`. It records manifests, framework ve
 - New or removed source files: untouched generated documents are updated. Edited documents are preserved and named in the command output.
 - `--refresh`: generated documents are rewritten. Manual-marked documents are preserved.
 
+## Deep investigation and documentation reconciliation
+
+When you want exhaustive file/symbol coverage or need to reconcile one, two, or more existing documentation folders against the real code, use `/deep-project-intelligence` (or `Deep Reconcile Docs` in `/engineering-workflows`). It keeps `docs/project-context/` intact as the quick index and writes audit registries under `docs/deep-analysis/` and unified reference docs under `docs/unified/`.
+
+Run the deterministic inventory initializer from the target repository:
+
+```bash
+python3 "$HOME/.cursor/skills/mohamed-senior-engineering-kit/global/deep-project-intelligence/inventory.py" . \
+  --doc-source "SourceA=docs/source-a" \
+  --doc-source "SourceB=docs/source-b" \
+  --include-siblings
+```
+
+Re-run without `--refresh` after batches to keep analyzed statuses while flagging files modified on disk as `Requires Further Investigation`.
+
 ## Workflows
 
-Type `/engineering-workflows` or ask for one workflow by name. The skill calls the existing specialist skill instead of repeating a second procedure. The names are Understand Project, Analyze Requirements, Plan Implementation, Implement Feature, Debug Issue, Review Code, Refactor Safely, Investigate Performance, Investigate Production Issues, and Prepare Release.
+Type `/engineering-workflows` or ask for one workflow by name. The skill calls the existing specialist skill instead of repeating a second procedure. The names are Understand Project, Deep Reconcile Docs, Analyze Requirements, Plan Implementation, Implement Feature, Debug Issue, Review Code, Refactor Safely, Investigate Performance, Investigate Production Issues, and Prepare Release.
 
 More prompts are in [GUIDE.md](GUIDE.md).

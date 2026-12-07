@@ -7,6 +7,7 @@
 - Add one file per project under `docs/project-context/projects/` listing the entry points and routes in that folder, and require the agent to write the behavior those files show without inventing rules.
 - Plan Implementation follows the superpowers brainstorming skill before any application edit.
 - After the design is accepted, write it to `docs/specs/<task-slug>.md` with numbered acceptance criteria, each naming its check. Implement, Review Code, and Verify check the criteria, and a criterion with no check is a high finding.
+- Add `deep-project-intelligence` (`SKILL.md`, `reference.md`, and deterministic `inventory.py`) for exhaustive multi-phase codebase reverse engineering and reconciling zero, one, two, or more existing documentation sources into `docs/deep-analysis/` and `docs/unified/` with batch checkpoints and `docs/project-context/` integration.
 - Implement Feature delegates each specialist through a fresh subagent and orchestrates shared work in order, parallel work only when the tasks do not share files.
 - Show an Engineering Kit by Mo Elshaer banner when the macOS or Windows installer starts.
 - Replace the task and bug samples with shorter, filled prompts for a real invoice change.

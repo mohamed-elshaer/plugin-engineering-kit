@@ -31,6 +31,15 @@ Existing skills and the seven original subagents stay. `documentation-engineer` 
 
 The skill tells the agent to run that script, then to edit only `docs/project-context/` when it fills business sections from code it has read.
 
+## Deep Project Intelligence
+
+`skills/global/deep-project-intelligence/inventory.py` extends that read-only approach for exhaustive codebase audits and multi-source documentation reconciliation (`0`, `1`, `2+` doc sources, with optional `--doc-source` and `--include-siblings`).
+
+- It writes only under `<repo>/docs/deep-analysis/` (`source-inventory.md`, `file-analysis-registry.md`, `.checkpoint.json`) and refuses outputs outside the repository.
+- It leaves secret files unread while still counting them explicitly as `Excluded With Reason`.
+- It preserves completed analysis rows across incremental runs and flags disk-modified files as `Requires Further Investigation`.
+- The `deep-project-intelligence` skill complements `docs/project-context/` by updating its verified links when `docs/unified/` is completed.
+
 ## What is intentionally not a separate tree
 
 The source stays in `skills/`, `rules/`, `agents/`, and `scripts/` so the existing installer, validator, and project profiles keep working. `installer/` is the public entry point. Empty template documents are not shipped; the scanner creates a document only when it has something to say, plus the business files that exist to hold UNKNOWN until they are verified.

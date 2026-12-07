@@ -1,21 +1,29 @@
 ---
 name: engineering-workflows
-description: Runs the kit delivery workflows for understanding, planning, implementation, debugging, review, refactoring, performance, production investigation, and release. Use when the user names one of these workflows or asks for the delivery sequence. Planning follows the superpowers brainstorming skill before any edit and writes the accepted design to a spec file. Implementation reads that spec, delegates each specialist through a fresh subagent, and orchestrates shared work in order.
+description: Runs the kit delivery workflows for understanding, deep documentation reconciliation, planning, implementation, debugging, review, refactoring, performance, production investigation, and release. Use when the user names one of these workflows or asks for the delivery sequence. Planning follows the superpowers brainstorming skill before any edit and writes the accepted design to a spec file. Implementation reads that spec, delegates each specialist through a fresh subagent, and orchestrates shared work in order.
 ---
 
 <!-- kit:mohamed-senior-engineering-kit -->
 
 # Engineering workflows
 
-Use the existing skill for the work. Do not invent a second procedure. If `docs/project-context/projects.md` exists, read it and each project's Behavior section before other code. Choose the folders the request touches by matching the request to those Behavior sections. State the folders and cite the Behavior file. Open those folders only. When this repository calls a file that is not inside it, search the other project folders beside it, one parent level only, and cite the match. Edit that sibling only when the accepted task changes that effect.
+Use the existing skill for the work. Do not invent a second procedure. If `docs/project-context/projects.md` exists, read it and each project's Behavior section before other code. Choose the folders the request touches by matching the request to those Behavior sections. State the folders and cite the Behavior file. Open those folders only. When `docs/unified/` also exists, use it alongside `docs/project-context/` for deeper module, API, and workflow details after choosing the folders. When this repository calls a file that is not inside it, search the other project folders beside it, one parent level only, and cite the match. Edit that sibling only when the accepted task changes that effect.
 
 ## Understand Project
 
 - Objective: learn the open repository without changing it.
 - Context: repository root, manifests, and any existing `docs/project-context/`.
-- Steps: run `project-intelligence` so each project file's Behavior section is filled from every listed entry point and route, through the code it calls, including a called file in a sibling project folder. Do not assume a framework or a business domain. Do not stop after the first flow. Write each file before opening the next. Then use `codebase-intelligence` only for a flow that Behavior still marks UNKNOWN.
+- Steps: run `project-intelligence` so each project file's Behavior section is filled from every listed entry point and route, through the code it calls, including a called file in a sibling project folder. Do not assume a framework or a business domain. Do not stop after the first flow. Write each file before opening the next. Then use `codebase-intelligence` only for a flow that Behavior still marks UNKNOWN. When the goal is exhaustive reverse engineering or reconciling existing documentation sources against the code, use `Deep Reconcile Docs`.
 - Validation: discovery report exists, source files are unchanged, and no project file still says `Behavior was not read` unless the note names the search that found nothing.
 - Deliverable: project-context documents and a short list of UNKNOWN items.
+
+## Deep Reconcile Docs
+
+- Objective: perform exhaustive, batch-checkpointed investigation and reconcile zero, one, two, or more existing documentation sources with the actual source code without editing application source.
+- Context: repository root, any existing doc sources (`--doc-source`), sibling folders if called (`--include-siblings`), and any prior `docs/deep-analysis/.checkpoint.json`.
+- Steps: follow `deep-project-intelligence` from Step 0 (`inventory.py`) through Phase 9 (`final-audit.md`). Run in batches and persist `file-analysis-registry.md`, `symbol-analysis-registry.md`, and `.checkpoint.json` after each batch. If `docs/project-context/` exists, update its Behavior summaries and link to `docs/unified/` without overwriting manual files.
+- Validation: `docs/deep-analysis/coverage-report.md` and `final-audit.md` report exact denominators, separate per-source preservation rates, zero application edits, and honest status (never claiming 100% while files remain pending).
+- Deliverable: `docs/deep-analysis/` audit artifacts, `docs/unified/` (when scope is complete), and unresolved conflicts or blockers.
 
 ## Analyze Requirements
 
@@ -115,6 +123,6 @@ After the commit exists and Review Code reports no critical or high finding, wri
 
 - Objective: say whether the change is ready to ship.
 - Context: the diff, the tests that ran, and project-context notes for the area.
-- Steps: `git-diff-guardian`, `automated-testing`, and `database-migration-reviewer` when SQL changed. Commit the spec file with the change so the accepted criteria stay in the repository. Update `docs/project-context/` only where behavior changed. Use `engineering-report` for the final note.
+- Steps: `git-diff-guardian`, `automated-testing`, and `database-migration-reviewer` when SQL changed. Commit the spec file with the change so the accepted criteria stay in the repository. Update `docs/project-context/` (and `docs/unified/` if present) only where behavior changed. Use `engineering-report` for the final note.
 - Validation: migrations are ordered, secrets are not in the diff, and unrun checks are named. Do not push unless the test exit code passed and Review Code reported no critical or high finding.
 - Deliverable: release note with test evidence and remaining risk.

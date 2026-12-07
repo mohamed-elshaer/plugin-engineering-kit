@@ -24,6 +24,7 @@ Compatibility notes for Cursor's loader are in [docs/COMPATIBILITY.md](docs/COMP
 
 - Machine install: rules, skills, and subagents for every project opened in Cursor.
 - Project Intelligence: a read-only discovery command that writes `docs/project-context/` for the repository you opened.
+- Deep Project Intelligence: an exhaustive, batch-checkpointed audit and multi-source documentation reconciliation workflow writing `docs/deep-analysis/` and `docs/unified/` without editing source code.
 - Safe upgrades: the installer replaces only directories marked with this kit and writes `installed-manifest.json`.
 - Uninstall removes only those owned files.
 
@@ -38,6 +39,7 @@ Cursor user directory
 
 Opened repository
   docs/project-context/                           written only by Project Intelligence
+  docs/deep-analysis/ and docs/unified/           written by Deep Project Intelligence when invoked
 ```
 
 Rules and subagents load from the local plugin. Skills load from the user skills directory, which is also what Cloud Agent skill sync uploads. The same skill is not copied into both places.
@@ -148,6 +150,16 @@ Before marking a name UNKNOWN, search this repository and then the sibling proje
 When two projects contain the same area, search config, startup, and deployment files, then cite which one calls which. If those files still do not say which copy is running, cite the search terms and both paths.
 Copy a public service address from config or .env. Do not copy passwords, tokens, or connection secrets.
 Do not finish while a listed route, job, or method body is still unopened. Do not stop after one sample file in a folder.
+```
+
+When you also want an exhaustive symbol/file registry and want to reconcile zero, one, two, or more existing documentation folders against the real code:
+
+```text
+/deep-project-intelligence
+Run inventory.py first, then reconcile all existing documentation sources against the actual source code.
+Doc sources (if any): list each folder or label=path here, or omit if none.
+Include sibling folders one parent level up only when called by this repository.
+Process pending files in batches, persist checkpoints after every batch, and update docs/project-context/ links when finished.
 ```
 
 Bug. Replace the bug text only.

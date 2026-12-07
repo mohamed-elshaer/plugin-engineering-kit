@@ -147,6 +147,7 @@
       <tr><th>الملف</th><th>معناه</th></tr>
       <tr><td><code>docs/project-context/projects.md</code></td><td>كارت المجلدات: نوع كل مجلد، ومن أي ملف اتأكد.</td></tr>
       <tr><td><code>docs/project-context/projects/...</code></td><td>ملف لكل مجلد. قسم Behavior هو اللوجيك المقروء من الكود.</td></tr>
+      <tr><td><code>docs/deep-analysis/</code> و<code>docs/unified/</code></td><td>اختياري للتحقيق العميق: جرد الملفات والرموز ومصالحة أي توثيق قديم مع الكود الفعلي وتوثيق موحد.</td></tr>
     </table>
     <p class="note">لو سطر في ملف السلوك مخالف للكود، الكود هو الصح والسطر يتقال عليه إنه قديم.</p>
   </section>
@@ -213,6 +214,19 @@ Do not finish while a listed route, job, or method body is still unopened. Do no
       <li>مسارات الواجهة: افتح الشاشة اللي المسار بيفتحها، والنداء اللي الشاشة بتعمله.</li>
     </ol>
     <p><code>VERIFIED</code> اتكتب من ملف اتفتح. ملف اتندى وما اتفتحش اسمه <code>UNKNOWN</code> ومفيش قاعدة تتقال عنه. كرر الخطوة لما تضيف مشروع أو يقدّم ملف السلوك.</p>
+    <h3>تحقيق عميق ومصالحة توثيق قديم (اختياري)</h3>
+    <p>لو عندك توثيق قديم (مصدر واحد، مصدرين، أو بدون) وعايز مراجعة شاملة لكل ملف ورمز ومصالحة الاختلافات مع الكود الفعلي بدون تعديل كود التطبيق:</p>
+    <p class="label">الصق في شات الـ Agent</p>
+    <pre>/deep-project-intelligence
+Run inventory.py first, then reconcile all existing documentation sources against the actual source code.
+Doc sources (if any): list each folder or label=path here, or omit if none.
+Include sibling folders one parent level up only when called by this repository.
+Process pending files in batches, persist checkpoints after every batch, and update docs/project-context/ links when finished.</pre>
+    <ol class="steps">
+      <li><code>inventory.py</code> يحصر الملفات بعدد حقيقي ويسجّل الأسرار والثنائيات كمستبعدة بسبب، من غير ما يقراها.</li>
+      <li>الشغل يمشي على دفعات ويتحفظ في <code>docs/deep-analysis/</code> عشان أي جلسة جديدة تكمل من آخر نقطة.</li>
+      <li>التعارضات تفضل ظاهرة، ولما التغطية تكتمل يكتب <code>docs/unified/</code> ويربط <code>docs/project-context/</code>.</li>
+    </ol>
   </section>
 
   <section>

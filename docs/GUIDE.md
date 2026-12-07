@@ -16,6 +16,15 @@ To keep one skill in context for a whole chat, invoke it and pin it as a mode wi
 
 Subagents are separate from skills. Ask for one by name, or mention it with `/principal-tech-lead` when Cursor shows it. The parent agent may also delegate from the agent's description. The lead, security reviewer, and independent reviewer do not edit files.
 
+## Deeply investigate and reconcile existing documentation
+
+```text
+/deep-project-intelligence
+Inventory this repository with inventory.py and reconcile all existing documentation sources against the code.
+List doc sources (if any): SourceA=<path>, SourceB=<path>.
+Work in batches, save file and symbol registries after every batch, keep conflicts visible, and produce docs/deep-analysis/ and docs/unified/.
+```
+
 ## Map a feature before touching it
 
 ```text

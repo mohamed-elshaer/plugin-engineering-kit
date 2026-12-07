@@ -1,7 +1,7 @@
 ---
-description: How to write and update project-context documentation from verified code. Use when editing docs/project-context or recording a behavior change.
+description: How to write and update project-context, unified, and deep-analysis documentation from verified code. Use when editing docs/project-context, docs/unified, docs/deep-analysis, or recording a behavior change.
 alwaysApply: false
-globs: "docs/project-context/**/*.md"
+globs: "docs/project-context/**/*.md,docs/deep-analysis/**/*.md,docs/unified/**/*.md"
 ---
 
 <!-- kit:mohamed-senior-engineering-kit -->
@@ -9,8 +9,8 @@ globs: "docs/project-context/**/*.md"
 # Project documentation
 
 - Write documentation from files you opened. Label each statement `[VERIFIED]`, `[INFERRED]`, `[UNKNOWN]`, or `[NEEDS INVESTIGATION]`.
-- Keep project knowledge in `docs/project-context/`. Do not paste a whole document into a Cursor rule.
+- Keep project knowledge in `docs/project-context/`, `docs/unified/`, and `docs/deep-analysis/`. Do not paste a whole document into a Cursor rule, and keep AI operational rules separate from explanatory `docs/unified/` pages.
 - Do not copy secrets, connection strings, or tokens into documentation.
-- Do not overwrite a file marked `<!-- project-intelligence:manual -->`.
-- When a change alters architecture or a business rule, update the existing project-context file that owns it and say what is still unknown.
+- Do not overwrite a file marked `<!-- project-intelligence:manual -->` or `<!-- deep-analysis:manual -->`.
+- When a change alters architecture or a business rule, update the existing project-context file (and `docs/unified/` if present) that owns it and say what is still unknown.
 - Do not create an empty document for a topic the repository does not contain.

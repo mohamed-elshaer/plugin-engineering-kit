@@ -132,7 +132,7 @@ chmod +x installer/install.sh
 Expected output ends with these lines. The path will contain your user name instead of `YOUR_NAME`. The version must match the `VERSION` file.
 
 ```text
-Validated 23 skills, 25 rules, 9 agents.
+Validated 24 skills, 25 rules, 9 agents.
 Plugin installed to /Users/YOUR_NAME/.cursor/plugins/local/mohamed-senior-engineering-kit
 Skills installed to /Users/YOUR_NAME/.cursor/skills/mohamed-senior-engineering-kit
 Skills were not copied into the plugin, so Cursor will not list them twice.
