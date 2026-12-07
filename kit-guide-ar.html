@@ -67,6 +67,13 @@
       padding: 8px 10px;
       margin: 0 0 8px;
     }
+    .ok {
+      background: #e8f5f3;
+      border-right: 4px solid #1f6f6a;
+      border-radius: 8px;
+      padding: 8px 10px;
+      margin: 0 0 8px;
+    }
     .label {
       display: inline-block;
       background: #14233a;
@@ -135,48 +142,100 @@
   <header class="cover">
     <div class="kicker">ENGINEERING KIT</div>
     <h1>دليل التشغيل</h1>
-    <p>by Mo Elshaer · الإصدار 1.1.0 · ويندوز وماك</p>
+    <p>by Mo Elshaer · الإصدار 1.1.0 · ويندوز وماك ولينكس · محدّث: فهم شامل + تقرير إثبات</p>
   </header>
 
   <section>
     <h2><span class="num">1</span> الكيت بيعمل إيه</h2>
-    <p>قواعد ومهارات ووكلاء داخل Cursor. بتشتغل على أي مشروع موجود، وتقرأ القواعد من الكود نفسه. الشغل يفضل على اللغة والمكتبات الموجودة في الملفات.</p>
-    <p>التاسك تمشي على دورة التسليم: فهم السلوك، خطة، تنفيذ، اختبار، مراجعة، ثم النشر بعد الاختبار والمراجعة. الكتابة تمشي بنفس مسار النداء ونفس أسلوب الملف. لو قاعدة عامة خالفت الكود، الكود هو الصح.</p>
-    <p>كل مجلد له سطر في كارت، وملف سلوك. الباج أو التاسك يختار المجلدات من الملفات دي. أنت بتكتب المشكلة بس.</p>
+    <p>قواعد ومهارات ووكلاء داخل Cursor. بتشتغل على أي مشروع موجود، وتقرأ السلوك من الكود نفسه — مش من تخمين أسماء المجلدات.</p>
+    <table>
+      <tr><th>الأمر</th><th>النتيجة</th></tr>
+      <tr><td><code>/project-intelligence</code></td><td>فهرس سريع في <code>docs/project-context/</code> + Behavior + ملفات team-grade + تقرير إثبات في الشات والملف.</td></tr>
+      <tr><td><code>/deep-project-intelligence</code></td><td>فهم عميق Phases 0–11: تصنيف، دورة حياة، middleware، تتبع تشغيل، أعمال↔كود، مراجع مستقل + توثيق موحّد.</td></tr>
+      <tr><td><code>/engineering-workflows</code></td><td>دورة التسليم: فهم، خطة، تنفيذ، اختبار، مراجعة، ثم الدفع من التيرمنال.</td></tr>
+    </table>
     <table>
       <tr><th>الملف</th><th>معناه</th></tr>
-      <tr><td><code>docs/project-context/projects.md</code></td><td>كارت المجلدات: نوع كل مجلد، ومن أي ملف اتأكد.</td></tr>
-      <tr><td><code>docs/project-context/projects/...</code></td><td>ملف لكل مجلد. قسم Behavior هو اللوجيك المقروء من الكود.</td></tr>
-      <tr><td><code>docs/deep-analysis/</code> و<code>docs/unified/</code></td><td>اختياري للتحقيق العميق: جرد الملفات والرموز ومصالحة أي توثيق قديم مع الكود الفعلي وتوثيق موحد.</td></tr>
+      <tr><td><code>docs/project-context/projects.md</code></td><td>كارت المجلدات.</td></tr>
+      <tr><td><code>docs/project-context/projects/...</code></td><td>Behavior لكل مشروع من الكود.</td></tr>
+      <tr><td><code>docs/project-context/project-intelligence-report.md</code></td><td>تقرير إثبات بعد PI: إيه اتفهم، أنهي docs، التغطية، الأدلة، الناقص.</td></tr>
+      <tr><td><code>docs/deep-analysis/</code> و<code>docs/unified/</code></td><td>التحقيق العميق والتوثيق الموحّد.</td></tr>
+      <tr><td><code>docs/deep-analysis/project-understanding-report.md</code></td><td>تقرير إثبات بعد Deep + ملخص إلزامي في Cursor Chat.</td></tr>
     </table>
-    <p class="note">لو سطر في ملف السلوك مخالف للكود، الكود هو الصح والسطر يتقال عليه إنه قديم.</p>
+    <p class="note">انتهاء المسح أو وجود كل ملفات القوالب <strong>مش</strong> معناه «المشروع مفهوم بالكامل». التقرير والأرقام هما الإثبات.</p>
   </section>
 
   <section>
-    <h2><span class="num">2</span> التثبيت</h2>
-    <p class="label">ويندوز · مرة واحدة</p>
-    <pre>git clone https://github.com/mohamed-elshaer/plugin-engineering-kit.git
-cd plugin-engineering-kit
-powershell -NoProfile -ExecutionPolicy Bypass -File .\installer\install.ps1</pre>
+    <h2><span class="num">2</span> التثبيت (خطوة بخطوة)</h2>
+    <p class="note">مجلد الكيت للتثبيت فقط. بعد ما يخلص، افتح مشروعك (أو المجلد الأب للمشاريع) — مش مجلد الكيت — عشان تشتغل.</p>
+
+    <h3>أ) جهّز الجهاز مرة واحدة</h3>
     <ol class="steps">
-      <li>لو بايثون مش موجود، السكربت يثبّت <code>Python 3.12</code> ثم يكمّل الكيت.</li>
-      <li>في Cursor افتح Command Palette واختار <strong>Developer: Reload Window</strong>.</li>
-      <li>على الماك: <code>chmod +x installer/install.sh &amp;&amp; ./installer/install.sh</code> ثم نفس Reload.</li>
+      <li>ثبّت <strong>Cursor</strong> من <code>https://cursor.com/download</code> وافتحه مرة واحدة (يخلق مجلد المستخدم).</li>
+      <li>ثبّت <strong>Git</strong> من <code>https://git-scm.com/downloads</code>.</li>
+      <li>ثبّت <strong>Python 3</strong> من <code>https://www.python.org/downloads/</code>. على ويندوز فعّل <strong>Add python.exe to PATH</strong>.</li>
+      <li>اشتغل بحسابك العادي. <strong>متستخدمش sudo</strong>.</li>
     </ol>
-    <h3>بعد التثبيت على الويندوز</h3>
+    <p class="label">تحقق سريع · ماك / لينكس</p>
+    <pre>git --version
+python3 --version
+test -d "$HOME/.cursor" && echo "Cursor OK"</pre>
+    <p class="label">تحقق سريع · ويندوز PowerShell</p>
+    <pre>git --version
+python --version
+Test-Path "$env:USERPROFILE\.cursor"</pre>
+    <p class="ok">المتوقع: سطرين نسخة لـ git و Python 3، وعلى ويندوز <code>True</code> لمجلد Cursor. لو فشل أمر، ثبّت الأداة وافتح نافذة تيرمنال جديدة.</p>
+
+    <h3>ب) انسخ المستودع</h3>
+    <pre>git clone https://github.com/mohamed-elshaer/plugin-engineering-kit.git
+cd plugin-engineering-kit</pre>
+    <p class="label">تأكد إنك جوه مجلد الكيت</p>
+    <pre>test -f installer/install.sh && test -f VERSION && echo "kit repository"</pre>
+    <p class="label">ويندوز</p>
+    <pre>Test-Path .\installer\install.ps1
+Get-Content .\VERSION</pre>
+
+    <h3>ج) ثبّت على ماك أو لينكس</h3>
+    <pre>chmod +x installer/install.sh
+./installer/install.sh</pre>
+    <p class="ok">آخر السطور المتوقعة تشمل: <code>Validated 24 skills, 25 rules, 9 agents.</code> ثم مسارات الـ Plugin والـ Skills، ثم سطر يبدأ بـ <code>Verified mohamed-senior-engineering-kit</code>.</p>
+
+    <h3>د) ثبّت على ويندوز (PowerShell فقط)</h3>
+    <pre>powershell -NoProfile -ExecutionPolicy Bypass -File .\installer\install.ps1</pre>
+    <p>أو لو السياسة تسمح:</p>
+    <pre>.\installer\install.ps1</pre>
+    <ol class="steps">
+      <li>لو Python مش موجود، السكربت يثبّت <code>Python 3.12</code> للمستخدم الحالي ثم يكمّل الكيت.</li>
+      <li>متغيّرش ExecutionPolicy للجهاز كله إلى Unrestricted — مش محتاجينها.</li>
+    </ol>
+
+    <h3>هـ) Reload في Cursor (إلزامي)</h3>
+    <ol class="steps">
+      <li>افتح Cursor.</li>
+      <li>Command Palette → <strong>Developer: Reload Window</strong>.</li>
+      <li>في شات Agent اكتب <code>/</code> وتأكد إن <code>project-intelligence</code> و<code>engineering-workflows</code> ظاهرين.</li>
+    </ol>
+
+    <h3>و) فين الملفات اتثبتت؟</h3>
     <table>
-      <tr><th>النوع</th><th>المسار</th></tr>
-      <tr><td>القواعد والوكلاء</td><td><code>%USERPROFILE%\.cursor\plugins\local\mohamed-senior-engineering-kit</code></td></tr>
-      <tr><td>المهارات</td><td><code>%USERPROFILE%\.cursor\skills\mohamed-senior-engineering-kit</code></td></tr>
+      <tr><th>القطعة</th><th>ماك / لينكس</th><th>ويندوز</th></tr>
+      <tr><td>قواعد ووكلاء</td><td><code>~/.cursor/plugins/local/mohamed-senior-engineering-kit</code></td><td><code>%USERPROFILE%\.cursor\plugins\local\mohamed-senior-engineering-kit</code></td></tr>
+      <tr><td>مهارات (PI / Deep / Workflows)</td><td><code>~/.cursor/skills/mohamed-senior-engineering-kit</code></td><td><code>%USERPROFILE%\.cursor\skills\mohamed-senior-engineering-kit</code></td></tr>
     </table>
-    <p>بعد أول تثبيت، <code>git pull</code> يحدّث الكيت لوحده. Reload Window لسه مطلوب عشان Cursor يقرأ النسخة الجديدة. لو التحديث ما اشتغلش، شغّل <code>install.ps1</code> مرة واحدة.</p>
+
+    <h3>ز) تحديث الكيت لاحقًا</h3>
+    <ol class="steps">
+      <li>من مجلد الكيت: <code>git pull</code> (بعد أول تثبيت غالبًا يحدّث لوحده عند السحب).</li>
+      <li>لو التحديث ما اشتغلش: شغّل <code>install.sh</code> أو <code>install.ps1</code> تاني.</li>
+      <li>دائمًا <strong>Reload Window</strong> بعد التحديث عشان Cursor يقرأ النسخة الجديدة (Phases 0–11 والتقارير).</li>
+    </ol>
   </section>
 
   <section>
     <h2><span class="num">3</span> افتح مجلد الشغل</h2>
     <ol class="steps">
-      <li>من Cursor اختار <strong>File → Open Folder</strong>.</li>
-      <li>اختار المجلد الأب اللي فيه كل التطبيقات.</li>
+      <li>من Cursor: <strong>File → Open Folder</strong>.</li>
+      <li>اختار المجلد الأب اللي فيه كل التطبيقات (مش مجلد الكيت).</li>
     </ol>
     <pre>D:\PluginSoft\
   pluginPlatform\
@@ -185,11 +244,12 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\installer\install.ps1</pre
   plugin-old-backend\
   edu-pro-frontend\
   edu-pro-backend\</pre>
-    <p class="note">مجلد الكيت <code>D:\plugin-engineering-kit</code> للتثبيت فقط. فتح <code>D:\PluginSoft</code> يمسح الكل مرة واحدة. لو فتحت ريبو واحدة والنداء مش جوها، البحث يكمل في مشاريع المجلد الأب فقط، والتعديل في الريبو التانية يحصل لما التاسك يغيّر التأثير ده.</p>
+    <p class="note">فتح المجلد الأب يخلي الكيت يشوف كل المشاريع مرة واحدة. لو فتحت ريبو واحد بس، البحث في الأشقاء يبقى مستوى أب واحد فقط.</p>
   </section>
 
   <section>
-    <h2><span class="num">4</span> افهم المشاريع مرة واحدة</h2>
+    <h2><span class="num">4</span> افهم المشاريع (سريع) — Project Intelligence</h2>
+    <p>مرة في بداية الشغل على workspace. الناتج: كارت + Behavior + glossary وتشغيل أول يوم + <strong>تقرير إثبات في الشات</strong>.</p>
     <p class="label">الصق في شات الـ Agent</p>
     <pre>/project-intelligence
 Map this workspace into docs/project-context/.
@@ -200,31 +260,26 @@ Extract the domain language from enums, statuses, validation messages, UI and lo
 Read git history with read-only commands only and write history-evidence.md. Label every row INFERRED. Do not record author emails or secrets.
 Write getting-started.md, lifecycles.md, catalogs.md, and change-playbooks.md. Copy commands from files and cite them. Do not run install, build, migration, or start commands.
 Run the comprehension self-test: answer from docs/project-context/ only, grade against code, fix every miss, re-ask a fresh set, and report the measured scores. Never claim 100% understanding.
+Write docs/project-context/project-intelligence-report.md with what was understood, docs created/updated, coverage numbers with denominators, evidence, and remaining gaps. Paste a clear summary of that report into this Cursor chat. Never say the project is fully understood just because the scan finished.
 Do not stop after the first flow. A later run continues files that still say "Behavior was not read."
 Follow each call into the file it names, including a file outside that folder, and open the body.
 Record what those files do. Cite each file.
 Mark each statement VERIFIED or UNKNOWN.
 Before marking a name UNKNOWN, search this repository and then the sibling project folders one parent level up, and open the file.
-When two projects contain the same area, search config, startup, and deployment files, then cite which one calls which. If those files still do not say which copy is running, cite the search terms and both paths.
+When two projects contain the same area, search config, startup, and deployment files, then cite which one calls which.
 Copy a public service address from config or .env. Do not copy passwords, tokens, or connection secrets.
-Do not finish while a listed route, job, or method body is still unopened. Do not stop after one sample file in a folder.</pre>
+Do not finish while a listed route, job, or method body is still unopened.</pre>
     <ol class="steps">
-      <li>افتح <code>projects.md</code> وشوف قائمة المجلدات.</li>
-      <li>افتح ملف كل مجلد وقسم Behavior.</li>
-      <li>النداء اللي في المسار أو الشاشة: الملف اللي بيناديه يتفتح، وجسمه يتقرأ.</li>
-      <li>الأثر اللي الملفات بتظهره يتكتب من النص اللي جواها.</li>
-      <li>ما تقفش بعد أول مسار. اكتب سلوك المجلد، وبعدين افتح المجلد اللي بعده.</li>
-      <li>لو في نسختين، دوّر في الإعدادات والتشغيل والنشر، واكتب مين بينادي مين. عنوان السيرفر العام يتكتب. كلمة السر والتوكن لأ.</li>
-      <li>ما تقفلش وفيه مسار أو دالة جسمها لسه ما اتقرأش. ملف واحد من مجلد كبير ما يكفيش.</li>
-      <li>مسارات الواجهة: افتح الشاشة اللي المسار بيفتحها، والنداء اللي الشاشة بتعمله.</li>
-      <li>استخرج لغة الدومين من الـ enums والحالات ورسائل التحقق ونصوص الواجهة والصلاحيات في <code>domain-glossary.md</code>.</li>
-      <li>اقرا تاريخ git بأوامر قراءة فقط واكتب <code>history-evidence.md</code>، كل صف <code>INFERRED</code>.</li>
-      <li>اكتب <code>getting-started.md</code> و<code>lifecycles.md</code> و<code>catalogs.md</code> و<code>change-playbooks.md</code>. انسخ الأوامر من الملفات، ومتشغّلهاش.</li>
-      <li>اختبر الفهم: جاوب من الدوك بس، قارن بالكود، صلّح، واسأل أسئلة جديدة. سجّل النتيجة المقاسة. متقولش فهم 100%.</li>
+      <li>راجع <code>projects.md</code> وملفات Behavior.</li>
+      <li>اتأكد إن الشات فيه ملخص التقرير (مش الملف بس).</li>
+      <li>افتح <code>project-intelligence-report.md</code>: docs المكتوبة، أرقام التغطية، الأدلة، والناقص.</li>
+      <li><code>VERIFIED</code> = من ملف اتفتح. مسار ما اتفتحش = <code>UNKNOWN</code>.</li>
     </ol>
-    <p><code>VERIFIED</code> اتكتب من ملف اتفتح. ملف اتندى وما اتفتحش اسمه <code>UNKNOWN</code> ومفيش قاعدة تتقال عنه. كرر الخطوة لما تضيف مشروع أو يقدّم ملف السلوك.</p>
-    <h3>تحقيق عميق ومصالحة توثيق قديم (اختياري)</h3>
-    <p>لو عندك توثيق قديم (مصدر واحد، مصدرين، أو بدون) وعايز مراجعة شاملة لكل ملف ورمز ومصالحة الاختلافات مع الكود الفعلي بدون تعديل كود التطبيق:</p>
+  </section>
+
+  <section>
+    <h2><span class="num">5</span> فهم عميق — Deep Project Intelligence (اختياري)</h2>
+    <p>لما تحتاج فهم شامل: معمارية، إقلاع، middleware بنطاقه الحقيقي، تتبع تشغيل، أعمال↔كود، أمن/اختبارات/تشغيل، ومراجع يقدر يعيد فتح التحليل.</p>
     <p class="label">الصق في شات الـ Agent</p>
     <pre>/deep-project-intelligence
 Run Phases 0–11: inventory.py, project profile, architecture, lifecycle/middleware, symbols, runtime traces, data/integrations, business-to-code, security/tests/ops, evidence reconciliation, adaptive docs, independent auditor.
@@ -234,19 +289,20 @@ Load the matching adapters/ file after stack detection. Persist checkpoints afte
 Extract domain language into docs/unified/glossary-and-status-catalog.md.
 Read git history with read-only commands only into docs/deep-analysis/history-evidence.md.
 Write every module document with the nine sections in reference.md, then getting-started, lifecycles, screens, jobs, reports, and change-playbooks.
-Run the comprehension self-test into docs/deep-analysis/comprehension-test.md and the independent auditor; report measured scores. Never claim 100% understanding.</pre>
+Run the comprehension self-test into docs/deep-analysis/comprehension-test.md and the independent auditor; report measured scores. Never claim 100% understanding.
+Write docs/deep-analysis/project-understanding-report.md with what was understood, docs created/updated, multi-dimension coverage with denominators, evidence, and remaining gaps. Paste a clear summary into this Cursor chat. Never say the project is fully understood just because the scan finished.</pre>
     <ol class="steps">
-      <li><code>inventory.py</code> يحصر الملفات بعدد حقيقي ويسجّل الأسرار والثنائيات كمستبعدة بسبب، من غير ما يقراها.</li>
-      <li>Phases 0–11: تصنيف المشروع، دورة الحياة والـ middleware، تتبع التشغيل، business-to-code، ثم توثيق ومراجع مستقل يقدر يعيد فتح التحليل.</li>
-      <li>حمّل ملف <code>adapters/</code> المناسب بعد اكتشاف الـ stack. الشغل على دفعات في <code>docs/deep-analysis/</code>.</li>
-      <li>كل موديول يتكتب بتسع أقسام، ومعاه glossary وحالات وتشغيل أول يوم وشاشات وjobs وتقارير وplaybooks.</li>
-      <li>اختبار الفهم والمراجع المستقل في <code>docs/deep-analysis/</code> يقيس النتيجة. مفيش ادعاء فهم 100%.</li>
+      <li><code>inventory.py</code> يجرد الملفات بأمان (أسرار مستبعدة بسبب، من غير قراءة محتواها).</li>
+      <li>Phases 0–11 مع <code>adapters/</code> حسب الـ stack (أو generic).</li>
+      <li>الناتج تحت <code>docs/deep-analysis/</code> و<code>docs/unified/</code> عند اكتمال الشروط.</li>
+      <li>في النهاية: <code>project-understanding-report.md</code> + ملخص في الشات.</li>
     </ol>
+    <p class="note">المدخل غير المتتبَّع أو ملف مش <code>Fully Analyzed</code> يمنع اعتبار التوثيق الموحّد مكتملًا. المراجع قد يخفض حالة مكتملة بالغلط.</p>
   </section>
 
   <section>
-    <h2><span class="num">5</span> باج</h2>
-    <p>غيّر سطر الـ Bug بس. المجلدات تتختار من الكارت وملفات السلوك.</p>
+    <h2><span class="num">6</span> باج</h2>
+    <p>غيّر سطر الـ Bug بس. المجلدات من الكارت وملفات السلوك.</p>
     <p class="label">الصق</p>
     <pre>/engineering-workflows
 Use Debug Issue.
@@ -256,12 +312,11 @@ Choose the folders this bug touches, cite the Behavior file, and open those fold
 Trace the behavior from the entry the user hits to the code that produces it.
 Name the files, then make the smallest fix in the folders you chose.
 Keep the current API response compatible.</pre>
-    <p class="note">لو نفس الكلام موجود في مشروعين، الوكيل يقول الملفين. لو لسه مش قادر يفصل، يسأل قبل التعديل.</p>
   </section>
 
   <section>
-    <h2><span class="num">6</span> تاسك جديد</h2>
-    <p>دي خطة. الكود ما يتعدلش لحد ما توافق.</p>
+    <h2><span class="num">7</span> تاسك جديد</h2>
+    <p>خطة أولًا. الكود ما يتعدلش لحد ما توافق.</p>
     <p class="label">الصق</p>
     <pre>/engineering-workflows
 Use Plan Implementation.
@@ -272,38 +327,28 @@ Choose the folders this task touches, cite the Behavior file, and open those fol
 Ask one question at a time.
 Propose 2 or 3 approaches, then write the plan.
 Name the files, the risks, and what must stay compatible.
-After I accept the design, write it to docs/specs/<task-slug>.md with numbered acceptance criteria, and name the check for each one.</pre>
-    <ol class="steps">
-      <li>سؤال واحد كل مرة.</li>
-      <li>طريقتين أو ثلاث.</li>
-      <li>خطة فيها الملفات والمخاطر واللي لازم يفضل متوافق.</li>
-      <li>بعد الموافقة: ملف مواصفات في <code>docs/specs/</code> فيه معايير قبول مرقمة، ولكل معيار اختبار أو فحص يثبته.</li>
-    </ol>
-    <p>لو Superpowers مش مثبتة، نفس الخطوات دي تمشي.</p>
+After I accept the design, write it to docs/specs/&lt;task-slug&gt;.md with numbered acceptance criteria, and name the check for each one.</pre>
     <h3>بعد الموافقة على الخطة</h3>
-    <p class="label">الصق</p>
     <pre>/engineering-workflows
 Use Implement Feature.
-Apply the approved plan only. Read docs/specs/<task-slug>.md first and implement only what it names.
+Apply the approved plan only. Read docs/specs/&lt;task-slug&gt;.md first and implement only what it names.
 Delegate each specialist in a fresh subagent.
 Run them one at a time when they share files, and together when they do not.
 Run the narrowest existing test and paste the command and exit code.
 Commit only if I ask.
 Do not push.</pre>
-    <p>كل متخصص على ملفاته. لو جزئين بيشتركوا في عقد واحد، اللي بيملك العقد يتنفّذ الأول. الاختبار يتكتب بأمره ورمز خروجه. الكوميت لو طلبته. الدفع لسه لأ.</p>
   </section>
 
   <section>
-    <h2><span class="num">7</span> المراجعة</h2>
-    <p class="label">الصق</p>
+    <h2><span class="num">8</span> المراجعة</h2>
     <pre>/engineering-workflows
 Use Review Code on the current diff.
 Check the folders chosen for this task, the API contract, and any tenant or branch filter the code already uses.</pre>
-    <p class="note">بتدور على غلط في النتيجة، أو كسر في شكل الرد، أو فلتر عميل أو فرع اتشال. ملاحظة حرجة أو عالية تمنع الدفع.</p>
+    <p class="note">ملاحظة حرجة أو عالية تمنع الدفع.</p>
   </section>
 
   <section>
-    <h2><span class="num">8</span> الدفع من التيرمنال</h2>
+    <h2><span class="num">9</span> الدفع من التيرمنال</h2>
     <p class="label">قبل git push</p>
     <pre>/engineering-workflows
 Prepare the terminal push.
@@ -314,35 +359,36 @@ Do not push if either file is missing.</pre>
     <p class="label">ثم من مجلد الشغل</p>
     <pre>git push</pre>
     <ol class="steps">
-      <li>السكربت يشغّل الاختبار مرة تانية. الفشل يوقف الدفع.</li>
-      <li>المراجعة لازم تكون على نفس الكوميت، ومن غير ملاحظة حرجة أو عالية.</li>
-      <li>كوميت جديد بعد المراجعة يحتاج مراجعة تانية قبل الدفع.</li>
+      <li>الـ hook يعيد تشغيل الاختبار. الفشل يوقف الدفع.</li>
+      <li>المراجعة لازم تكون على نفس الكوميت وبدون Critical/High.</li>
+      <li>كوميت جديد = مراجعة جديدة قبل الدفع.</li>
     </ol>
-    <p>رسالة الوقف تبدأ بـ <code>engineering kit:</code>.</p>
   </section>
 
   <section>
-    <h2><span class="num">9</span> ترتيب اليوم</h2>
+    <h2><span class="num">10</span> ترتيب اليوم</h2>
     <ol class="steps">
-      <li>ثبّت الكيت ثم Reload Window. كررها بعد كل تحديث للكيت.</li>
-      <li>افتح مجلد الشغل الأب.</li>
-      <li>شغّل Project Intelligence مرة، وتأكد إن Behavior اتكتب.</li>
-      <li>باج، أو خطة ثم موافقة ثم تنفيذ.</li>
-      <li>مراجعة.</li>
-      <li>جهّز الدفع، ثم <code>git push</code> من التيرمنال.</li>
+      <li>ثبّت الكيت (القسم 2) ثم <strong>Reload Window</strong>.</li>
+      <li>افتح مجلد الشغل الأب (القسم 3).</li>
+      <li>شغّل <code>/project-intelligence</code> وراجع تقرير الإثبات في الشات.</li>
+      <li>اختياري: <code>/deep-project-intelligence</code> للفهم الشامل.</li>
+      <li>باج، أو خطة → موافقة → تنفيذ → مراجعة.</li>
+      <li>جهّز الدفع ثم <code>git push</code> من التيرمنال.</li>
     </ol>
   </section>
 
   <section>
-    <h2><span class="num">10</span> لو حصل كده</h2>
+    <h2><span class="num">11</span> لو حصل كده</h2>
     <table>
       <tr><th>اللي ظاهر</th><th>اعمل إيه</th></tr>
-      <tr><td><code>Python was not found</code></td><td>اسحب آخر نسخة وشغّل <code>install.ps1</code>. السكربت يثبت بايثون ثم الكيت.</td></tr>
-      <tr><td>المهارة مش ظاهرة في <code>/</code></td><td>Reload Window. لو لسه، اقفل Cursor وافتحه.</td></tr>
-      <tr><td>الرد راح يدور على الويب</td><td>المهارة مش محمّلة أو النافذة ما اتعملاش لها Reload. استخدم البرومبتات بعد التثبيت.</td></tr>
-      <tr><td>مجلد تاني مش ظاهر</td><td>المفتوح مجلد واحد. افتح المجلد الأب.</td></tr>
-      <tr><td><code>Behavior was not read</code></td><td>القسم 4 ما اكتملش. الصق برومبت Project Intelligence تاني.</td></tr>
-      <tr><td><code>engineering kit: push blocked</code></td><td>الاختبار فشل أو المراجعة مش على الكوميت الحالي. نفّذ القسم 8 ثم ادفع.</td></tr>
+      <tr><td><code>Python was not found</code></td><td>ثبّت Python 3 أو شغّل <code>install.ps1</code> (يثبت 3.12 ثم الكيت).</td></tr>
+      <tr><td>المهارة مش ظاهرة في <code>/</code></td><td>Reload Window. لو لسه: اقفل Cursor وافتحه، وتأكد من مسارات القسم 2-و.</td></tr>
+      <tr><td>الرد راح يدور على الويب</td><td>المهارة مش محمّلة. Reload بعد التثبيت واستخدم البرومبتات من الدليل.</td></tr>
+      <tr><td>مجلد تاني مش ظاهر</td><td>افتح المجلد الأب مش ريبو واحد.</td></tr>
+      <tr><td><code>Behavior was not read</code></td><td>أعد برومبت القسم 4 لحد ما Behavior يتكتب.</td></tr>
+      <tr><td>خلص المسح ومفيش ملخص في الشات</td><td>ناقص تقرير الإثبات. اطلب صراحة: اكتب التقرير والصق الملخص في الشات.</td></tr>
+      <tr><td>قال «مفهوم بالكامل» بدون أرقام</td><td>مرفوض. راجع ملف التقرير وأرقام التغطية والفجوات.</td></tr>
+      <tr><td><code>engineering kit: push blocked</code></td><td>الاختبار فشل أو المراجعة مش على الكوميت. نفّذ القسم 9.</td></tr>
     </table>
   </section>
 </body>

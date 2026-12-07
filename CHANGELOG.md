@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Refresh `kit-guide-ar.html` / `docs/kit-guide-ar.pdf` with clearer install steps (prerequisites → clone → mac/Windows install → Reload → verify) and the new universal-understanding + proof-report workflow.
 - After `/project-intelligence` and `/deep-project-intelligence`, require a developer proof report on disk (`docs/project-context/project-intelligence-report.md` or `docs/deep-analysis/project-understanding-report.md`) and a Cursor chat summary: docs written, coverage numbers with denominators, evidence, and remaining gaps — never “project fully understood” just because the scan finished.
 - Upgrade `/deep-project-intelligence` into a universal project understanding engine (Phases 0–11): project profile, lifecycle/middleware registries, runtime and business-to-code gates, multi-dimension coverage, evidence claim schema, framework adapters, and an independent auditor that may reopen and downgrade false completions. `inventory.py` / `discover.py` behavior unchanged. Phase map: old Step 0→Phase 0; old 1–2→Phase 0–1; old 3→Phases 2–8; old 4–6→Phase 9; old 7→Phase 10; old 8–9→Phase 11 (see `reference.md` §1.2).
 - Raise `/project-intelligence` and `/deep-project-intelligence` to a team-grade documentation bar: required Behavior and module sections, `domain-glossary.md` / glossary-and-status catalog, `history-evidence.md`, onboarding deliverables (`getting-started.md`, lifecycles, screens/jobs/reports catalogs, `change-playbooks.md`), and `comprehension-test.md` with a measured score that never claims 100% understanding.
