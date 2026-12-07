@@ -25,6 +25,7 @@ def run_hook(repo: Path) -> subprocess.CompletedProcess[str]:
     return subprocess.run(
         ["sh", str(HOOK)],
         cwd=repo,
+        stdin=subprocess.DEVNULL,
         text=True,
         capture_output=True,
         check=False,
