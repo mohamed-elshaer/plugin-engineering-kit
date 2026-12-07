@@ -519,6 +519,8 @@ def write_atomic(path: Path, text: str) -> None:
 def ensure_safe_output(output: Path, repo: Path, refresh: bool) -> None:
     if not inside(output, repo) or output == repo:
         fail(f"Refusing to write outside the repository: {output}")
+    if output.exists() and not output.is_dir():
+        fail(f"Refusing to use a non-directory as the output folder: {output}")
     git_dir = repo / ".git"
     if git_dir.exists() and (output == git_dir.resolve() or inside(output, git_dir)):
         fail(f"Refusing to write inside .git: {output}")

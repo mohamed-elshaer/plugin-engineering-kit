@@ -50,7 +50,7 @@ Optional flags:
 - `--doc-source "Label=path"` (repeatable) — register each existing documentation folder or file (`0`, `1`, `2`, or more) inside or beside the repository.
 - `--include-siblings` — include sibling repositories strictly one parent level up when this repository calls external sibling services or shared modules.
 - `--batch-size 25` — control how many pending files appear in `Next Batch to Analyze`.
-- `--refresh` — reset non-manual registry rows back to `Discovered` / `Excluded With Reason` only when explicitly requested.
+- `--refresh` — reset non-manual registry rows back to `Discovered` / `Excluded With Reason` only when explicitly requested. Analyzed rows in a manual registry become `Requires Further Investigation` (the tool cannot verify them), so use the manual sequence in Phase 3 step 6.
 
 If the script refuses an output path outside the repository, stop and fix the path.
 
@@ -77,7 +77,7 @@ Process pending files from `file-analysis-registry.md` in manageable batches (fo
 3. **Frontend**: inspect modules, components, pages/screens, routing, guards, API clients, state management, forms, validators, interceptors, auth, permissions, error handling, and UI-to-API-to-DB links in `frontend-analysis.md`.
 4. **Database**: inspect tables, columns, data types, keys, indexes, constraints, views, stored procedures, functions, triggers, migrations, relationships, and transaction boundaries in `database-analysis.md`, tracing operations back to code callers. Declare clearly that only repository artifacts (not a live database) were inspected unless live evidence was explicitly supplied.
 5. **Infrastructure & Runtime**: inspect startup/composition roots, middleware pipelines, environment configs, external integrations, deployment files, and client-to-host bindings. When code calls an outside sibling repository one parent level up, read that sibling file and cite it.
-6. **Execution Traces & Checkpoints**: trace end-to-end flows in `execution-traces.md`. After **every batch**, update `file-analysis-registry.md`, `symbol-analysis-registry.md`, and run `inventory.py` again (without `--refresh`) or sync `.checkpoint.json` so interrupted sessions resume cleanly from the last verified batch. Before setting any analyzed status (`Opened`, `Partially Analyzed`, `Fully Analyzed`), re-read the file's current content in this batch; never set it from an earlier read. Run `inventory.py` only after the registry edits are saved. To clear `Requires Further Investigation`, re-read the changed file, analyze the current content, then set the status.
+6. **Execution Traces & Checkpoints**: trace end-to-end flows in `execution-traces.md`. After **every batch**, update `file-analysis-registry.md`, `symbol-analysis-registry.md`, and run `inventory.py` again (without `--refresh`) so interrupted sessions resume cleanly from the last verified batch. Before setting any analyzed status (`Opened`, `Partially Analyzed`, `Fully Analyzed`), re-read the file's current content in this batch; never set it from an earlier read. Run `inventory.py` only after the registry edits are saved. To clear `Requires Further Investigation` in a non-manual registry, re-read the changed file, analyze the current content, then set the status. In a manual registry, the tool keeps the old acknowledged hash: set the row to `Requires Further Investigation`, run `inventory.py`, re-read the changed file, then set the analyzed status and run `inventory.py` again.
 
 ## Phase 4 — Multi-Way Cross-Validation
 

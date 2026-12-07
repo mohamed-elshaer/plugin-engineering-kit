@@ -2,7 +2,7 @@
 
 - Audit date: 2026-12-07
 - Repository: `/Users/moelshaer/skills` (`mohamed-senior-engineering-kit`, `VERSION` `1.1.0`)
-- State audited: local commit `7058089` (ahead of `origin/main` at `5d8d78e`) plus uncommitted edits in `skills/global/deep-project-intelligence/inventory.py`, `skills/global/deep-project-intelligence/SKILL.md`, and `tests/test_deep_inventory.py`. No commit or push was performed during this audit.
+- State audited: local commit `2b35044` (on top of `7058089`, ahead of `origin/main` at `5d8d78e`). Changes in `skills/global/deep-project-intelligence/inventory.py`, `skills/global/deep-project-intelligence/SKILL.md`, and `tests/test_deep_inventory.py` are included in that commit, and the push is gated by the pre-push review stamp.
 
 ## 1. Specification Audit (`docs/specs/deep-project-intelligence.md`)
 
@@ -38,7 +38,7 @@
 ## 4. Test Execution Results (this session)
 
 - `./scripts/validate-kit.sh`: exit `0`, `Validated 24 skills, 25 rules, 9 agents.`
-- `python3 -m unittest tests.test_discover tests.test_installer tests.test_pre_push tests.test_deep_inventory`: `Ran 43 tests`, `OK (skipped=1)`. The skip is `test_windows_scripts_parse_when_powershell_exists` because `pwsh` is not installed on macOS. `tests.test_deep_inventory` alone: `Ran 24 tests`, `OK`.
+- `python3 -m unittest tests.test_discover tests.test_installer tests.test_pre_push tests.test_deep_inventory`: `Ran 45 tests`, `OK (skipped=1)`. The skip is `test_windows_scripts_parse_when_powershell_exists` because `pwsh` is not installed on macOS. `tests.test_deep_inventory` alone: `Ran 26 tests`, `OK`.
 
 ## 5. Findings From This Audit and Their Status
 
@@ -61,7 +61,10 @@
 | 15 | `--refresh` over an unreadable checkpoint could keep a mode with no owner access | Low | Fixed: owner read/write always kept; `[NOT RUN]` no test |
 | 16 | Audit file carried a `deep-analysis:generated` marker though a person wrote it | Low | Marker removed |
 | 17 | Manual registry `Requires Further Investigation` did not acknowledge the current hash (branch was unreachable) | Medium | Fixed: status removed from `PRESERVED_STATUSES`; tested by `test_ac4_manual_requires_investigation_row_acknowledges_current_content` |
-| 18 | Removed files and excluded rows could leave a stale hash, so restored or new text files were flagged wrongly | Medium | Fixed: removed files keep their acknowledged hash; tested by `test_ac4_excluded_row_restored_as_text_is_discovered_not_requires_investigation` |
+| 18 | Removed files and excluded rows could leave a stale hash, so restored or new text files were flagged wrongly | Medium | Fixed: removed files keep their acknowledged hash; tested by `test_ac4_removed_then_restored_file_is_discovered_not_excluded` (removal and restore) and `test_ac4_excluded_row_restored_as_text_is_discovered_not_requires_investigation` (binary and text) |
+| 24 | Output path that is an existing file crashed with a traceback | Low | Fixed: refused cleanly; tested by `test_ac3_output_path_that_is_a_file_is_refused_cleanly` |
+| 25 | Manual registry `Requires Further Investigation` had no documented way out; `SKILL.md` lacked the sequence | Medium | Fixed in `SKILL.md` Phase 3 step 6 and the `--refresh` bullet; `[NOT RUN]` no test for the documentation |
+| 26 | `SKILL.md` offered syncing `.checkpoint.json` by hand, which does not acknowledge hashes | Low | Fixed: option removed |
 | 22 | Round-4 fix removed `Excluded With Reason` from preserved statuses, so an agent's own exclusion was reset to `Discovered` on every run (regression, found by round-5 review) | High | Fixed: an exclusion stays while the content hash is unchanged and the row was not a removed file; tested by `test_ac4_agent_exclusion_survives_unchanged_reruns` |
 | 23 | `SKILL.md` did not say how to clear `Requires Further Investigation` or when to re-read before an analyzed status | Medium | Fixed: Phase 3 step 6 now says so; `[NOT RUN]` no test (instructions only) |
 | 19 | A file with an exclusion reason could keep an analyzed status | Low | Fixed: any excluded file is `Excluded With Reason`; covered by `test_ac4_file_that_became_binary_is_excluded_not_fully_analyzed` |
@@ -69,6 +72,8 @@
 | 21 | A directory at an output name was discovered after `source-inventory.md` was written | Low | Fixed: refused before any write; tested by `test_ac3_non_file_at_output_name_is_refused_before_writing` |
 
 ## 6. Known Limitations
+
+- `[VERIFIED]` If the registry is restored from an older copy (for example a git checkout or a stale editor buffer), an earlier `Fully Analyzed` row is accepted again for content that matches the acknowledged hash. The tool cannot detect that the registry was restored. Do not restore the registry from an older copy after analysis.
 
 - `[NOT RUN]` Windows runtime: `inventory.py` and `installer/*.ps1` were not executed on Windows; `pwsh` is not installed here.
 - `[NOT RUN]` Real process interruption during a batch. The resume test runs the tool again after a completed run; it does not kill a process mid-write.

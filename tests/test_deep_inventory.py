@@ -621,6 +621,27 @@ class DeepInventoryTests(unittest.TestCase):
         self.assertEqual(run_inventory(repo).returncode, 0)
         self.assertEqual(json.loads(cp_path.read_text())["files"]["generated.txt"]["status"], "Discovered")
 
+    def test_ac4_removed_then_restored_file_is_discovered_not_excluded(self) -> None:
+        repo = self.copy_fixture("react-node")
+        (repo / "temp.txt").write_text("same bytes\n")
+        self.assertEqual(run_inventory(repo).returncode, 0)
+        out = repo / "docs" / "deep-analysis"
+        cp_path = out / ".checkpoint.json"
+        (repo / "temp.txt").unlink()
+        self.assertEqual(run_inventory(repo).returncode, 0)
+        self.assertEqual(json.loads(cp_path.read_text())["files"]["temp.txt"]["status"], "Excluded With Reason")
+        (repo / "temp.txt").write_text("same bytes\n")
+        self.assertEqual(run_inventory(repo).returncode, 0)
+        self.assertEqual(json.loads(cp_path.read_text())["files"]["temp.txt"]["status"], "Discovered")
+
+    def test_ac3_output_path_that_is_a_file_is_refused_cleanly(self) -> None:
+        repo = self.copy_fixture("react-node")
+        res = run_inventory(repo, "--output", "package.json")
+        self.assertNotEqual(res.returncode, 0)
+        self.assertNotIn("Traceback", res.stderr)
+        self.assertIn("non-directory", res.stderr)
+        self.assertIn('"name"', (repo / "package.json").read_text())
+
     def test_ac4_opened_row_counts_as_pending_for_unified_gate(self) -> None:
         repo = self.copy_fixture("react-node")
         self.assertEqual(run_inventory(repo).returncode, 0)
