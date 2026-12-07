@@ -77,7 +77,7 @@ Process pending files from `file-analysis-registry.md` in manageable batches (fo
 3. **Frontend**: inspect modules, components, pages/screens, routing, guards, API clients, state management, forms, validators, interceptors, auth, permissions, error handling, and UI-to-API-to-DB links in `frontend-analysis.md`.
 4. **Database**: inspect tables, columns, data types, keys, indexes, constraints, views, stored procedures, functions, triggers, migrations, relationships, and transaction boundaries in `database-analysis.md`, tracing operations back to code callers. Declare clearly that only repository artifacts (not a live database) were inspected unless live evidence was explicitly supplied.
 5. **Infrastructure & Runtime**: inspect startup/composition roots, middleware pipelines, environment configs, external integrations, deployment files, and client-to-host bindings. When code calls an outside sibling repository one parent level up, read that sibling file and cite it.
-6. **Execution Traces & Checkpoints**: trace end-to-end flows in `execution-traces.md`. After **every batch**, update `file-analysis-registry.md`, `symbol-analysis-registry.md`, and run `inventory.py` again (without `--refresh`) or sync `.checkpoint.json` so interrupted sessions resume cleanly from the last verified batch.
+6. **Execution Traces & Checkpoints**: trace end-to-end flows in `execution-traces.md`. After **every batch**, update `file-analysis-registry.md`, `symbol-analysis-registry.md`, and run `inventory.py` again (without `--refresh`) or sync `.checkpoint.json` so interrupted sessions resume cleanly from the last verified batch. Before setting any analyzed status (`Opened`, `Partially Analyzed`, `Fully Analyzed`), re-read the file's current content in this batch; never set it from an earlier read. Run `inventory.py` only after the registry edits are saved. To clear `Requires Further Investigation`, re-read the changed file, analyze the current content, then set the status.
 
 ## Phase 4 — Multi-Way Cross-Validation
 
@@ -93,7 +93,7 @@ Classify every knowledge item (`Unique to <Source>`, `Shared`, `Complementary`, 
 
 ## Phase 7 — Unified Documentation (`docs/unified/`)
 
-Wait until all in-scope analysis is completed (or explicitly record blocked/incomplete areas if full coverage is impossible). Then generate `docs/unified/` organized by project concepts (not copying legacy folder structures), following [reference.md](reference.md):
+Do not generate `docs/unified/` while any in-scope file or important symbol remains `Not Started`, `Discovered`, `Opened`, `Partially Analyzed`, or `Requires Further Investigation`. Proceed to Phase 7 only once every in-scope file is `Fully Analyzed` (or an external blocker such as a live-database-only object prevents verification while every repository file is `Fully Analyzed`, with that external gap explicitly marked `[NEEDS INVESTIGATION]` / `[UNKNOWN]`). Then generate `docs/unified/` organized by project concepts (not copying legacy folder structures), following [reference.md](reference.md):
 
 - Include architecture (system, backend, frontend, database), business modules (`docs/unified/modules/`), API reference, business rules, workflows, integrations, security/permissions, configuration, infrastructure/runtime, conventions, technical risks, and troubleshooting.
 - Keep AI operational rules separate (in `.cursor/rules/` or `AGENTS.md`) from explanatory project documentation in `docs/unified/`.

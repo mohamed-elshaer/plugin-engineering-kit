@@ -303,7 +303,375 @@ class DeepInventoryTests(unittest.TestCase):
         self.assertEqual(refreshed.returncode, 0, refreshed.stderr)
         self.assertIn("KEEP-THIS", inv_path.read_text())
         cp3 = json.loads((repo / "docs" / "deep-analysis" / ".checkpoint.json").read_text())
-        self.assertEqual(cp3["files"]["package.json"]["status"], "Fully Analyzed")
+        # The registry stores no content hash, so a status it carries forward cannot be proven unchanged.
+        # Fail safe: it becomes Requires Further Investigation instead of Fully Analyzed.
+        self.assertEqual(cp3["files"]["package.json"]["status"], "Requires Further Investigation")
+
+    def test_ac4_resume_across_runs_and_large_repository(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp) / "large-repo"
+            (repo / "src" / "modules").mkdir(parents=True)
+            (repo / "frontend" / "pages").mkdir(parents=True)
+            (repo / "database" / "procs").mkdir(parents=True)
+            (repo / "node_modules" / "pkg").mkdir(parents=True)
+            (repo / "node_modules" / "pkg" / "index.js").write_text("ignored\n")
+
+            for i in range(120):
+                (repo / "src" / "modules" / f"svc_{i:03d}.cs").write_text(f"public class Svc{i} {{}}\n")
+                (repo / "frontend" / "pages" / f"page_{i:03d}.vue").write_text(f"<template>{i}</template>\n")
+            for i in range(80):
+                (repo / "database" / "procs" / f"usp_{i:03d}.sql").write_text(f"CREATE PROCEDURE usp_{i} AS SELECT {i};\n")
+
+            res1 = run_inventory(repo, "--batch-size", "25")
+            self.assertEqual(res1.returncode, 0, res1.stderr)
+            out = repo / "docs" / "deep-analysis"
+            cp1 = json.loads((out / ".checkpoint.json").read_text())
+            self.assertEqual(cp1["counts"]["total"], 320)
+            self.assertEqual(cp1["counts"]["pending"], 320)
+            self.assertFalse(any("node_modules" in p for p in cp1["files"]))
+
+            inv_text = (out / "source-inventory.md").read_text()
+            next_batch_section = inv_text.split("## Next Batch to Analyze", 1)[1]
+            batch_items = [line for line in next_batch_section.splitlines() if line.startswith("- `")]
+            self.assertEqual(len(batch_items), 25)
+
+            # Complete first 25 files, then simulate interruption and resume
+            reg_path = out / "file-analysis-registry.md"
+            first_25 = sorted(cp1["files"].keys())[:25]
+            updates = {p: ("Yes", "Yes", "sym", "none", "Fully Analyzed", "none") for p in first_25}
+            update_registry_rows(reg_path, updates)
+
+            res2 = run_inventory(repo, "--batch-size", "25")
+            self.assertEqual(res2.returncode, 0, res2.stderr)
+            cp2 = json.loads((out / ".checkpoint.json").read_text())
+            self.assertEqual(cp2["counts"]["pending"], 295)
+            self.assertEqual(cp2["counts"]["byStatus"]["Fully Analyzed"], 25)
+            inv2_next = (out / "source-inventory.md").read_text().split("## Next Batch to Analyze", 1)[1]
+            for done_path in first_25:
+                self.assertNotIn(f"- `{done_path}`", inv2_next)
+
+    def test_ac4_corrupted_checkpoint_fails_closed_and_refresh_resets(self) -> None:
+        repo = self.copy_fixture("react-node")
+        first = run_inventory(repo)
+        self.assertEqual(first.returncode, 0, first.stderr)
+        out = repo / "docs" / "deep-analysis"
+        reg_path = out / "file-analysis-registry.md"
+        update_registry_rows(
+            reg_path,
+            {"package.json": ("Yes", "Yes", "scripts", "none", "Fully Analyzed", "none")},
+        )
+        (repo / "package.json").write_text('{"name": "changed-after-analysis"}\n')
+        cp_path = out / ".checkpoint.json"
+
+        # Truncated JSON: must refuse, must not carry Fully Analyzed forward
+        cp_path.write_text("{corrupt-truncated-json")
+        refused = run_inventory(repo)
+        self.assertNotEqual(refused.returncode, 0)
+        self.assertIn("corrupted", refused.stderr)
+        self.assertIn("--refresh", refused.stderr)
+        self.assertEqual(cp_path.read_text(), "{corrupt-truncated-json")
+
+        # Non-UTF-8 corruption: same fail-closed behavior, no traceback
+        cp_path.write_bytes(b'{"x": \xff\xfe garbage')
+        refused_bytes = run_inventory(repo)
+        self.assertNotEqual(refused_bytes.returncode, 0)
+        self.assertNotIn("Traceback", refused_bytes.stderr)
+        self.assertIn("--refresh", refused_bytes.stderr)
+
+        # --refresh rebuilds: the changed file is Discovered, not Fully Analyzed
+        rebuilt = run_inventory(repo, "--refresh")
+        self.assertEqual(rebuilt.returncode, 0, rebuilt.stderr)
+        self.assertIn("corrupted checkpoint", rebuilt.stderr)
+        cp = json.loads(cp_path.read_text())
+        self.assertEqual(cp["files"]["package.json"]["status"], "Discovered")
+
+        # Valid JSON from another tool is refused without --refresh
+        foreign_dir = repo / "custom-data"
+        foreign_dir.mkdir()
+        (foreign_dir / ".checkpoint.json").write_text('{"other": 1}\n')
+        refused_foreign = run_inventory(repo, "--output", "custom-data")
+        self.assertNotEqual(refused_foreign.returncode, 0)
+        self.assertIn("Refusing to overwrite", refused_foreign.stderr)
+
+    def test_ac3_saved_doc_source_outside_allowed_roots_is_not_read(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            workspace = base / "workspace"
+            repo = workspace / "app"
+            shutil.copytree(FIXTURES / "flutter-app", repo)
+            private = base / "private"
+            private.mkdir()
+            (private / "notes.txt").write_text("PRIVATE-NOTES\n")
+            self.assertEqual(run_inventory(repo).returncode, 0)
+            cp_path = repo / "docs" / "deep-analysis" / ".checkpoint.json"
+            cp = json.loads(cp_path.read_text())
+            cp["docSources"] = [{"label": "Crafted", "path": str(private), "origin": "external", "count": 0}]
+            cp_path.write_text(json.dumps(cp))
+            res = run_inventory(repo)
+            self.assertEqual(res.returncode, 0, res.stderr)
+            after = json.loads(cp_path.read_text())
+            self.assertEqual(after["docSources"], [])
+            self.assertNotIn("PRIVATE-NOTES", (repo / "docs" / "deep-analysis" / "source-inventory.md").read_text())
+
+    def test_ac3_symlink_into_git_and_secret_named_root_file(self) -> None:
+        repo = self.copy_fixture("react-node")
+        (repo / ".git").mkdir()
+        (repo / ".git" / "config").write_text("[remote]\nurl = https://user:TOKEN@host\n")
+        os.symlink(repo / ".git" / "config", repo / "git-config-link.txt")
+        (repo / "credentials").write_text("password=HIDDEN-VALUE\n")
+        res = run_inventory(repo)
+        self.assertEqual(res.returncode, 0, res.stderr)
+        cp = json.loads((repo / "docs" / "deep-analysis" / ".checkpoint.json").read_text())
+        self.assertNotIn("git-config-link.txt", {k for k, v in cp["files"].items() if v["status"] == "Discovered"})
+        self.assertEqual(cp["files"]["git-config-link.txt"]["status"], "Excluded With Reason")
+        self.assertEqual(cp["files"]["credentials"]["sha256"], "NOT_READ_SECRET")
+        all_text = (repo / "docs" / "deep-analysis" / "file-analysis-registry.md").read_text() + json.dumps(cp)
+        self.assertNotIn("TOKEN", all_text)
+        self.assertNotIn("HIDDEN-VALUE", all_text)
+
+    def test_ac4_atomic_write_leaves_no_temp_files_on_failure(self) -> None:
+        import importlib.util
+        from unittest import mock
+
+        spec = importlib.util.spec_from_file_location("inventory_under_test", INVENTORY)
+        module = importlib.util.module_from_spec(spec)
+        assert spec.loader is not None
+        spec.loader.exec_module(module)
+        with tempfile.TemporaryDirectory() as tmp:
+            target = Path(tmp) / "registry.md"
+            target.write_text("old\n")
+            with mock.patch.object(module.os, "replace", side_effect=OSError("simulated failure")):
+                with self.assertRaises(OSError):
+                    module.write_atomic(target, "new\n")
+            self.assertEqual(target.read_text(), "old\n")
+            self.assertEqual([p.name for p in Path(tmp).iterdir() if p.name.endswith(".tmp")], [])
+
+    def test_ac4_missing_hash_counts_as_changed(self) -> None:
+        repo = self.copy_fixture("react-node")
+        self.assertEqual(run_inventory(repo).returncode, 0)
+        out = repo / "docs" / "deep-analysis"
+        update_registry_rows(
+            out / "file-analysis-registry.md",
+            {"package.json": ("Yes", "Yes", "scripts", "none", "Fully Analyzed", "none")},
+        )
+        cp_path = out / ".checkpoint.json"
+        cp = json.loads(cp_path.read_text())
+        cp["files"]["package.json"].pop("sha256", None)
+        cp["files"]["package.json"].pop("seen_sha256", None)
+        cp_path.write_text(json.dumps(cp))
+        res = run_inventory(repo)
+        self.assertEqual(res.returncode, 0, res.stderr)
+        after = json.loads(cp_path.read_text())
+        self.assertEqual(after["files"]["package.json"]["status"], "Requires Further Investigation")
+
+    def test_ac4_manual_registry_drift_is_not_hidden_on_next_run(self) -> None:
+        repo = self.copy_fixture("react-node")
+        self.assertEqual(run_inventory(repo).returncode, 0)
+        out = repo / "docs" / "deep-analysis"
+        reg_path = out / "file-analysis-registry.md"
+        original = (repo / "package.json").read_bytes()
+        reg_path.write_text("<!-- deep-analysis:manual -->\n" + reg_path.read_text())
+        update_registry_rows(
+            reg_path,
+            {"package.json": ("Yes", "Yes", "scripts", "none", "Fully Analyzed", "none")},
+        )
+        self.assertEqual(run_inventory(repo).returncode, 0)  # acknowledges the analyzed hash
+        (repo / "package.json").write_text('{"name": "changed"}\n')
+        self.assertEqual(run_inventory(repo).returncode, 0)  # drift detected
+        cp_path = out / ".checkpoint.json"
+        self.assertEqual(json.loads(cp_path.read_text())["files"]["package.json"]["status"], "Requires Further Investigation")
+        self.assertEqual(run_inventory(repo).returncode, 0)  # second run must still show the drift
+        self.assertEqual(json.loads(cp_path.read_text())["files"]["package.json"]["status"], "Requires Further Investigation")
+        self.assertIn("Fully Analyzed", reg_path.read_text())  # manual registry is never rewritten
+        (repo / "package.json").write_bytes(original)
+        self.assertEqual(run_inventory(repo).returncode, 0)  # content matches the analyzed hash again
+        self.assertEqual(json.loads(cp_path.read_text())["files"]["package.json"]["status"], "Fully Analyzed")
+
+    def test_ac4_non_manual_drift_then_reanalysis_is_accepted(self) -> None:
+        repo = self.copy_fixture("react-node")
+        self.assertEqual(run_inventory(repo).returncode, 0)
+        out = repo / "docs" / "deep-analysis"
+        reg_path = out / "file-analysis-registry.md"
+        update_registry_rows(
+            reg_path,
+            {"package.json": ("Yes", "Yes", "scripts", "none", "Fully Analyzed", "none")},
+        )
+        self.assertEqual(run_inventory(repo).returncode, 0)
+        (repo / "package.json").write_text('{"name": "changed"}\n')
+        self.assertEqual(run_inventory(repo).returncode, 0)
+        cp_path = out / ".checkpoint.json"
+        self.assertEqual(json.loads(cp_path.read_text())["files"]["package.json"]["status"], "Requires Further Investigation")
+        self.assertEqual(run_inventory(repo).returncode, 0)
+        self.assertEqual(json.loads(cp_path.read_text())["files"]["package.json"]["status"], "Requires Further Investigation")
+        # Agent re-analyzes the current content and records Fully Analyzed in the registry
+        update_registry_rows(
+            reg_path,
+            {"package.json": ("Yes", "Yes", "name", "none", "Fully Analyzed", "none")},
+        )
+        self.assertEqual(run_inventory(repo).returncode, 0)
+        self.assertEqual(json.loads(cp_path.read_text())["files"]["package.json"]["status"], "Fully Analyzed")
+
+    def test_ac4_file_that_became_binary_is_excluded_not_fully_analyzed(self) -> None:
+        repo = self.copy_fixture("react-node")
+        self.assertEqual(run_inventory(repo).returncode, 0)
+        out = repo / "docs" / "deep-analysis"
+        update_registry_rows(
+            out / "file-analysis-registry.md",
+            {"package.json": ("Yes", "Yes", "scripts", "none", "Fully Analyzed", "none")},
+        )
+        (repo / "package.json").write_bytes(b"\x00\x01binary\x00")
+        self.assertEqual(run_inventory(repo).returncode, 0)
+        cp = json.loads((out / ".checkpoint.json").read_text())
+        self.assertEqual(cp["files"]["package.json"]["status"], "Excluded With Reason")
+
+    def test_ac4_checkpoint_without_file_list_is_corrupt_and_refresh_only(self) -> None:
+        repo = self.copy_fixture("react-node")
+        self.assertEqual(run_inventory(repo).returncode, 0)
+        out = repo / "docs" / "deep-analysis"
+        cp_path = out / ".checkpoint.json"
+        cp = json.loads(cp_path.read_text())
+        cp.pop("files")
+        cp_path.write_text(json.dumps(cp))
+        refused = run_inventory(repo)
+        self.assertNotEqual(refused.returncode, 0)
+        self.assertIn("--refresh", refused.stderr)
+        self.assertEqual(json.loads(cp_path.read_text()), cp)
+        self.assertEqual(run_inventory(repo, "--refresh").returncode, 0)
+
+    def test_ac4_refresh_never_overwrites_foreign_checkpoint(self) -> None:
+        repo = self.copy_fixture("react-node")
+        self.assertEqual(run_inventory(repo).returncode, 0)
+        cp_path = repo / "docs" / "deep-analysis" / ".checkpoint.json"
+        cp_path.write_text('{"other": "tool"}\n')
+        res = run_inventory(repo, "--refresh")
+        self.assertNotEqual(res.returncode, 0)
+        self.assertIn("Refusing to overwrite", res.stderr)
+        self.assertEqual(cp_path.read_text(), '{"other": "tool"}\n')
+
+    def test_ac3_saved_doc_sources_reject_hidden_and_parent_root(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            repo = base / "app"
+            shutil.copytree(FIXTURES / "flutter-app", repo)
+            (repo / ".git").mkdir(exist_ok=True)
+            (repo / ".git" / "config").write_text("[remote]\nurl = TOKEN-IN-GIT\n")
+            (base / ".zsh_history").write_text("SECRET-HISTORY\n")
+            (base / "sibling").mkdir()
+            (base / "sibling" / "notes.md").write_text("# sibling notes\n")
+            self.assertEqual(run_inventory(repo).returncode, 0)
+            cp_path = repo / "docs" / "deep-analysis" / ".checkpoint.json"
+            cp = json.loads(cp_path.read_text())
+            cp["docSources"] = [
+                {"label": "A", "path": str(repo / ".git" / "config"), "origin": "in-repo", "count": 0},
+                {"label": "B", "path": str(base), "origin": "external", "count": 0},
+                {"label": "C", "path": str(base / ".zsh_history"), "origin": "external", "count": 0},
+                {"label": "D", "path": str(base / "sibling"), "origin": "external", "count": 0},
+            ]
+            cp_path.write_text(json.dumps(cp))
+            res = run_inventory(repo)
+            self.assertEqual(res.returncode, 0, res.stderr)
+            after = json.loads(cp_path.read_text())
+            self.assertEqual([d["label"] for d in after["docSources"]], ["D"])
+            text = (repo / "docs" / "deep-analysis" / "source-inventory.md").read_text()
+            self.assertNotIn("TOKEN-IN-GIT", text)
+            self.assertNotIn("SECRET-HISTORY", text)
+
+    def test_ac3_symlink_into_output_folder_is_not_listed(self) -> None:
+        repo = self.copy_fixture("react-node")
+        self.assertEqual(run_inventory(repo).returncode, 0)
+        os.symlink(repo / "docs" / "deep-analysis" / ".checkpoint.json", repo / "cp-link.json")
+        res = run_inventory(repo)
+        self.assertEqual(res.returncode, 0, res.stderr)
+        cp = json.loads((repo / "docs" / "deep-analysis" / ".checkpoint.json").read_text())
+        self.assertEqual(cp["files"]["cp-link.json"]["status"], "Excluded With Reason")
+
+    def test_ac4_manual_requires_investigation_row_acknowledges_current_content(self) -> None:
+        repo = self.copy_fixture("react-node")
+        self.assertEqual(run_inventory(repo).returncode, 0)
+        out = repo / "docs" / "deep-analysis"
+        reg_path = out / "file-analysis-registry.md"
+        cp_path = out / ".checkpoint.json"
+        reg_path.write_text("<!-- deep-analysis:manual -->\n" + reg_path.read_text())
+        update_registry_rows(reg_path, {"package.json": ("Yes", "Yes", "scripts", "none", "Fully Analyzed", "none")})
+        self.assertEqual(run_inventory(repo).returncode, 0)
+        (repo / "package.json").write_text('{"name": "v2"}\n')
+        self.assertEqual(run_inventory(repo).returncode, 0)
+        self.assertEqual(json.loads(cp_path.read_text())["files"]["package.json"]["status"], "Requires Further Investigation")
+        # Owner resets the row to Requires Further Investigation, the tool acknowledges v2, then the owner analyzes v2
+        update_registry_rows(reg_path, {"package.json": ("Yes", "No", "-", "-", "Requires Further Investigation", "investigating v2")})
+        self.assertEqual(run_inventory(repo).returncode, 0)
+        update_registry_rows(reg_path, {"package.json": ("Yes", "Yes", "name", "none", "Fully Analyzed", "none")})
+        self.assertEqual(run_inventory(repo).returncode, 0)
+        self.assertEqual(json.loads(cp_path.read_text())["files"]["package.json"]["status"], "Fully Analyzed")
+
+    def test_ac4_agent_exclusion_survives_unchanged_reruns(self) -> None:
+        repo = self.copy_fixture("react-node")
+        (repo / "generated.txt").write_text("generated\n")
+        self.assertEqual(run_inventory(repo).returncode, 0)
+        out = repo / "docs" / "deep-analysis"
+        reg_path = out / "file-analysis-registry.md"
+        cp_path = out / ".checkpoint.json"
+        update_registry_rows(reg_path, {"generated.txt": ("No", "Excluded", "-", "-", "Excluded With Reason", "generated file, out of scope")})
+        for _ in range(2):
+            self.assertEqual(run_inventory(repo).returncode, 0)
+            cp = json.loads(cp_path.read_text())
+            self.assertEqual(cp["files"]["generated.txt"]["status"], "Excluded With Reason")
+            self.assertEqual(cp["files"]["generated.txt"]["remaining_work"], "generated file, out of scope")
+        (repo / "generated.txt").write_text("changed generated\n")
+        self.assertEqual(run_inventory(repo).returncode, 0)
+        self.assertEqual(json.loads(cp_path.read_text())["files"]["generated.txt"]["status"], "Discovered")
+
+    def test_ac4_opened_row_counts_as_pending_for_unified_gate(self) -> None:
+        repo = self.copy_fixture("react-node")
+        self.assertEqual(run_inventory(repo).returncode, 0)
+        out = repo / "docs" / "deep-analysis"
+        reg_path = out / "file-analysis-registry.md"
+        cp_path = out / ".checkpoint.json"
+        update_registry_rows(reg_path, {"package.json": ("Yes", "No", "scripts", "none", "Opened", "finish")})
+        self.assertEqual(run_inventory(repo).returncode, 0)
+        opened_pending = json.loads(cp_path.read_text())["counts"]["pending"]
+        self.assertEqual(json.loads(cp_path.read_text())["files"]["package.json"]["status"], "Opened")
+        update_registry_rows(reg_path, {"package.json": ("Yes", "Yes", "scripts", "none", "Fully Analyzed", "none")})
+        self.assertEqual(run_inventory(repo).returncode, 0)
+        fully_pending = json.loads(cp_path.read_text())["counts"]["pending"]
+        self.assertEqual(opened_pending - fully_pending, 1)
+
+    def test_ac3_non_file_at_output_name_is_refused_before_writing(self) -> None:
+        repo = self.copy_fixture("react-node")
+        out = repo / "docs" / "deep-analysis"
+        (out / "file-analysis-registry.md").mkdir(parents=True)
+        res = run_inventory(repo)
+        self.assertNotEqual(res.returncode, 0)
+        self.assertIn("non-file", res.stderr)
+        self.assertFalse((out / "source-inventory.md").exists())
+
+    def test_ac4_excluded_row_restored_as_text_is_discovered_not_requires_investigation(self) -> None:
+        repo = self.copy_fixture("react-node")
+        (repo / "notes.txt").write_text("first\n")
+        self.assertEqual(run_inventory(repo).returncode, 0)
+        out = repo / "docs" / "deep-analysis"
+        cp_path = out / ".checkpoint.json"
+        (repo / "notes.txt").write_bytes(b"\x00bin\x00")
+        self.assertEqual(run_inventory(repo).returncode, 0)
+        self.assertEqual(json.loads(cp_path.read_text())["files"]["notes.txt"]["status"], "Excluded With Reason")
+        (repo / "notes.txt").write_text("new text\n")
+        self.assertEqual(run_inventory(repo).returncode, 0)
+        self.assertEqual(json.loads(cp_path.read_text())["files"]["notes.txt"]["status"], "Discovered")
+
+    def test_ac3_root_parent_saved_source_does_not_crash(self) -> None:
+        import importlib.util
+
+        spec = importlib.util.spec_from_file_location("inventory_under_test2", INVENTORY)
+        module = importlib.util.module_from_spec(spec)
+        assert spec.loader is not None
+        spec.loader.exec_module(module)
+        # Repo whose parent is the filesystem root: an outside path must be refused, not raise ValueError
+        self.assertFalse(module.is_allowed_saved_source(Path("/etc").resolve(), Path("/kit-test-missing-repo")))
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp) / "app"
+            (repo / "docs").mkdir(parents=True)
+            self.assertTrue(module.is_allowed_saved_source((repo / "docs").resolve(), repo.resolve()))
+            self.assertFalse(module.is_allowed_saved_source(repo.parent.resolve(), repo.resolve()))
 
 
 if __name__ == "__main__":

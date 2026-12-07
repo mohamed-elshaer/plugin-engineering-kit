@@ -14,6 +14,7 @@ import json
 import os
 import re
 import sys
+import tempfile
 from collections import Counter
 from datetime import datetime, timezone
 from pathlib import Path
@@ -35,8 +36,6 @@ PRESERVED_STATUSES = {
     "Opened",
     "Partially Analyzed",
     "Fully Analyzed",
-    "Requires Further Investigation",
-    "Excluded With Reason",
 }
 
 IGNORE_DIRS = {
@@ -335,7 +334,14 @@ def walk_tree(root: Path, skip_roots: list[Path]) -> tuple[list[Path], list[tupl
                     skipped_links.append((path, "Dangling symlink"))
                     continue
                 if not inside(target, root):
-                    skipped_links.append((path, "Symlink target outside repository root"))
+                    skipped_links.append((path, "Symlink target outside scanned root"))
+                    continue
+                if any(target == s or inside(target, s) for s in resolved_skips):
+                    skipped_links.append((path, "Symlink target inside an excluded output folder"))
+                    continue
+                target_parts = target.relative_to(root.resolve()).parts[:-1]
+                if any(part in IGNORE_DIRS or (part.startswith(".") and part not in ALLOWED_HIDDEN_DIRS) for part in target_parts):
+                    skipped_links.append((path, "Symlink target inside an ignored or hidden directory"))
                     continue
                 if target.is_file():
                     found.append(path)
@@ -425,7 +431,7 @@ def parse_existing_registry(registry_path: Path) -> dict[str, dict]:
     if not registry_path.is_file():
         return {}
     rows: dict[str, dict] = {}
-    for line in registry_path.read_text(errors="replace").splitlines():
+    for line in read_or_fail(registry_path).splitlines():
         if not line.startswith("|"):
             continue
         raw_inner = line.strip().strip("|")
@@ -449,36 +455,105 @@ def parse_existing_registry(registry_path: Path) -> dict[str, dict]:
     return rows
 
 
+def is_allowed_saved_source(path: Path, repo: Path) -> bool:
+    """Accept a checkpoint-saved doc source only if it is a real path under the repo or a sibling of the repo."""
+    repo_root = repo.resolve()
+    parent = repo_root.parent
+    if inside(path, repo_root):
+        anchor = repo_root
+    elif parent != Path(parent.anchor) and inside(path, parent):
+        anchor = parent
+    else:
+        return False
+    try:
+        path = path.resolve(strict=True)
+    except OSError:
+        return False
+    if path == anchor:
+        return False
+    parts = path.relative_to(anchor).parts
+    return not any(part.startswith(".") or part in IGNORE_DIRS for part in parts)
+
+
+def read_or_fail(path: Path) -> str:
+    try:
+        return path.read_text(errors="replace")
+    except OSError as exc:
+        fail(f"Cannot read {path}: {exc.strerror or exc}")
+        raise AssertionError("unreachable")
+
+
 def load_checkpoint(path: Path) -> dict:
     if not path.is_file():
         return {}
     try:
-        data = json.loads(path.read_text())
-    except json.JSONDecodeError:
+        data = json.loads(path.read_text(errors="replace"))
+    except (json.JSONDecodeError, OSError):
         return {}
     return data if isinstance(data, dict) else {}
 
 
-def ensure_safe_output(output: Path, repo: Path) -> None:
+def write_atomic(path: Path, text: str) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fd, tmp_name = tempfile.mkstemp(prefix=f".{path.name}.", suffix=".tmp", dir=path.parent)
+    tmp_path = Path(tmp_name)
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as handle:
+            handle.write(text)
+            handle.flush()
+            os.fsync(handle.fileno())
+        if path.exists():
+            mode = (path.stat().st_mode & 0o777) | 0o600
+        else:
+            current_umask = os.umask(0)
+            os.umask(current_umask)
+            mode = 0o666 & ~current_umask
+        os.chmod(tmp_path, mode)
+        os.replace(tmp_path, path)
+    except BaseException:
+        if tmp_path.exists():
+            tmp_path.unlink(missing_ok=True)
+        raise
+
+
+def ensure_safe_output(output: Path, repo: Path, refresh: bool) -> None:
     if not inside(output, repo) or output == repo:
         fail(f"Refusing to write outside the repository: {output}")
     git_dir = repo / ".git"
     if git_dir.exists() and (output == git_dir.resolve() or inside(output, git_dir)):
         fail(f"Refusing to write inside .git: {output}")
+    for entry_name in ("source-inventory.md", "file-analysis-registry.md", ".checkpoint.json"):
+        entry = output / entry_name
+        if entry.exists() and not entry.is_file():
+            fail(f"Refusing to write over a non-file: {entry}")
+    has_kit_md = False
     for md_name in ("source-inventory.md", "file-analysis-registry.md"):
         candidate = output / md_name
         if candidate.is_file():
-            text = candidate.read_text(errors="replace")
+            text = read_or_fail(candidate)
             if GENERATED_MARKER not in text and MANUAL_MARKER not in text:
                 fail(f"Refusing to overwrite existing non-kit file: {candidate}")
+            has_kit_md = True
     cp_path = output / ".checkpoint.json"
     if cp_path.is_file():
         try:
-            data = json.loads(cp_path.read_text())
-        except json.JSONDecodeError:
-            fail(f"Refusing to overwrite existing non-kit file: {cp_path}")
-        if not isinstance(data, dict) or "toolkitVersion" not in data:
-            fail(f"Refusing to overwrite existing non-kit file: {cp_path}")
+            data = json.loads(cp_path.read_text(errors="replace"))
+        except (json.JSONDecodeError, OSError):
+            data = None
+            corrupt = True
+        else:
+            corrupt = isinstance(data, dict) and "toolkitVersion" in data and not isinstance(data.get("files"), dict)
+            if not isinstance(data, dict) or "toolkitVersion" not in data:
+                fail(f"Refusing to overwrite existing non-kit file: {cp_path}")
+        if corrupt:
+            if not has_kit_md:
+                fail(f"Refusing to overwrite existing non-kit file: {cp_path}")
+            if not refresh:
+                fail(
+                    f"Checkpoint {cp_path} is corrupted or incomplete. Statuses cannot be trusted, "
+                    "so no analysis was carried forward. Rerun with --refresh to rebuild every non-manual row as Discovered."
+                )
+            print(f"Warning: corrupted checkpoint {cp_path} ignored because --refresh was given.", file=sys.stderr)
 
 
 def escape_cell(value: object) -> str:
@@ -498,7 +573,7 @@ def build_inventory(
     if not repo.is_dir():
         fail(f"Repository does not exist: {repo}")
     output = output.resolve()
-    ensure_safe_output(output, repo)
+    ensure_safe_output(output, repo, refresh)
     if batch_size < 1:
         fail("--batch-size must be >= 1")
 
@@ -508,8 +583,9 @@ def build_inventory(
     inventory_path = output / "source-inventory.md"
 
     prior_checkpoint = load_checkpoint(checkpoint_path) if checkpoint_path.is_file() else {}
-    prior_files = {} if refresh else (prior_checkpoint.get("files") if isinstance(prior_checkpoint.get("files"), dict) else {})
-    registry_has_manual = registry_path.is_file() and MANUAL_MARKER in registry_path.read_text(errors="replace")
+    raw_prior_files = prior_checkpoint.get("files") if isinstance(prior_checkpoint.get("files"), dict) else {}
+    prior_files = {} if refresh else {k: v for k, v in raw_prior_files.items() if isinstance(v, dict)}
+    registry_has_manual = registry_path.is_file() and MANUAL_MARKER in read_or_fail(registry_path)
     prior_table = parse_existing_registry(registry_path) if (not refresh or registry_has_manual) else {}
 
     # Preserve prior explicit doc sources & sibling setting on incremental re-runs when flags are omitted
@@ -526,11 +602,15 @@ def build_inventory(
         for saved in prior_checkpoint["docSources"]:
             if not isinstance(saved, dict):
                 continue
-            if saved.get("label") == "In-Repository Docs":
+            saved_label = saved.get("label")
+            raw_saved_path = saved.get("path")
+            if not isinstance(saved_label, str) or not saved_label.strip() or saved_label == "In-Repository Docs":
                 continue
-            saved_path = Path(str(saved.get("path", "")))
-            if saved.get("label") and saved_path.exists():
-                doc_sources.append((str(saved["label"]), saved_path.resolve()))
+            if not isinstance(raw_saved_path, str) or not raw_saved_path.strip():
+                continue
+            saved_path = Path(raw_saved_path).resolve()
+            if is_allowed_saved_source(saved_path, repo):
+                doc_sources.append((saved_label, saved_path))
 
     if not include_siblings and not refresh and prior_checkpoint.get("includeSiblings") is True:
         include_siblings = True
@@ -573,9 +653,12 @@ def build_inventory(
         prev_cp = prior_files.get(display_path) if isinstance(prior_files.get(display_path), dict) else {}
         prev_row = prior_table.get(display_path) or {}
         prev_status = prev_row.get("status") or prev_cp.get("status")
-        prev_hash = prev_cp.get("sha256")
+        # seen_sha256: the content hash the tool last acknowledged for this row. An analyzed status is
+        # accepted only while content still matches it, because the registry itself stores no hash.
+        seen_hash = prev_cp["seen_sha256"] if "seen_sha256" in prev_cp else prev_cp.get("sha256")
+        seen_out = digest
 
-        if exclusion_reason and (is_secret_file or prev_status not in {"Opened", "Partially Analyzed", "Fully Analyzed"}):
+        if exclusion_reason:
             status = "Excluded With Reason"
             remaining = exclusion_reason
             opened = "No"
@@ -591,20 +674,47 @@ def build_inventory(
             dependencies = "-"
 
             if prev_status in PRESERVED_STATUSES and (not refresh or registry_has_manual):
-                if prev_hash and prev_hash != digest and not exclusion_reason:
-                    status = "Requires Further Investigation"
-                    opened = prev_row.get("opened") or prev_cp.get("opened") or "Yes"
-                    fully_processed = "No"
-                    symbols = prev_row.get("symbols") or prev_cp.get("symbols") or "-"
-                    dependencies = prev_row.get("dependencies") or prev_cp.get("dependencies") or "-"
-                    remaining = "Source content changed since previous checkpoint; re-analyze."
-                else:
+                if seen_hash is not None and seen_hash == digest and not exclusion_reason:
                     status = prev_status
                     opened = prev_row.get("opened") or prev_cp.get("opened") or ("Yes" if status != "Discovered" else "No")
                     fully_processed = prev_row.get("fully_processed") or prev_cp.get("fully_processed") or ("Yes" if status == "Fully Analyzed" else "No")
                     symbols = prev_row.get("symbols") or prev_cp.get("symbols") or "-"
                     dependencies = prev_row.get("dependencies") or prev_cp.get("dependencies") or "-"
                     remaining = prev_row.get("remaining_work") or prev_cp.get("remaining_work") or ("none" if status == "Fully Analyzed" else remaining)
+                else:
+                    status = "Requires Further Investigation"
+                    opened = prev_row.get("opened") or prev_cp.get("opened") or "Yes"
+                    fully_processed = "No"
+                    symbols = prev_row.get("symbols") or prev_cp.get("symbols") or "-"
+                    dependencies = prev_row.get("dependencies") or prev_cp.get("dependencies") or "-"
+                    remaining = (
+                        "Source content changed since the last analysis; re-analyze."
+                        if seen_hash is not None
+                        else "No stored hash for this analyzed row; re-analyze before accepting it."
+                    )
+                    if registry_has_manual:
+                        # A manual registry is not rewritten, so keep the old hash: the drift stays visible
+                        # until the owner resets the row and the content matches again.
+                        seen_out = seen_hash
+            elif (
+                prev_status == "Excluded With Reason"
+                and not exclusion_reason
+                and seen_hash is not None
+                and seen_hash == digest
+                and prev_cp.get("sha256") != "REMOVED"
+            ):
+                # An exclusion the agent recorded stays while the content is unchanged. Removed files are not kept.
+                status = "Excluded With Reason"
+                remaining = prev_row.get("remaining_work") or prev_cp.get("remaining_work") or remaining
+                opened = "No"
+                fully_processed = "Excluded"
+            elif prev_status == "Requires Further Investigation" and not exclusion_reason:
+                status = "Requires Further Investigation"
+                opened = prev_row.get("opened") or prev_cp.get("opened") or "Yes"
+                fully_processed = "No"
+                symbols = prev_row.get("symbols") or prev_cp.get("symbols") or "-"
+                dependencies = prev_row.get("dependencies") or prev_cp.get("dependencies") or "-"
+                remaining = prev_row.get("remaining_work") or prev_cp.get("remaining_work") or remaining
 
         records[display_path] = {
             "path": display_path,
@@ -619,6 +729,7 @@ def build_inventory(
             "dependencies": dependencies,
             "status": status,
             "remaining_work": remaining,
+            "seen_sha256": seen_out,
         }
 
     def register_skipped_link(display_path: str, project_label: str, reason: str) -> None:
@@ -629,6 +740,7 @@ def build_inventory(
             "lines": "-",
             "size": 0,
             "sha256": "SYMLINK_EXCLUDED",
+            "seen_sha256": None,
             "opened": "No",
             "fully_processed": "Excluded",
             "symbols": "-",
@@ -728,6 +840,7 @@ def build_inventory(
                 "lines": old_meta.get("lines", "-"),
                 "size": old_meta.get("size", 0),
                 "sha256": "REMOVED",
+                "seen_sha256": old_meta["seen_sha256"] if "seen_sha256" in old_meta else old_meta.get("sha256"),
                 "opened": old_meta.get("opened", "No"),
                 "fully_processed": "Excluded",
                 "symbols": old_meta.get("symbols", "-"),
@@ -753,7 +866,7 @@ def build_inventory(
             category_excluded[cat] += 1
         else:
             category_in_scope[cat] += 1
-        if st in {"Not Started", "Discovered", "Partially Analyzed", "Requires Further Investigation"}:
+        if st in {"Not Started", "Discovered", "Opened", "Partially Analyzed", "Requires Further Investigation"}:
             pending_paths.append(path_key)
 
     output.mkdir(parents=True, exist_ok=True)
@@ -876,14 +989,14 @@ def build_inventory(
     def should_write_md(path: Path) -> bool:
         if not path.exists():
             return True
-        text = path.read_text(errors="replace")
+        text = read_or_fail(path)
         return MANUAL_MARKER not in text
 
     written: list[str] = []
     preserved: list[str] = []
     for path, content in ((inventory_path, inventory_md), (registry_path, registry_md)):
         if should_write_md(path):
-            path.write_text(content)
+            write_atomic(path, content)
             written.append(path.relative_to(repo).as_posix())
         else:
             preserved.append(path.relative_to(repo).as_posix())
@@ -904,7 +1017,7 @@ def build_inventory(
         },
         "files": {k: records[k] for k in ordered_paths},
     }
-    checkpoint_path.write_text(json.dumps(checkpoint_payload, indent=2) + "\n")
+    write_atomic(checkpoint_path, json.dumps(checkpoint_payload, indent=2) + "\n")
 
     print(f"Deep inventory written to {output}")
     print(f"Total files: {len(ordered_paths)}, Pending: {len(pending_paths)}, Doc sources: {len(doc_source_summaries)}")
