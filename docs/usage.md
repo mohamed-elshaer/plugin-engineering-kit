@@ -43,6 +43,8 @@ It writes only under `docs/project-context/`. It records manifests, framework ve
 
 ## Deep investigation and documentation reconciliation
 
+Both skills now instruct agents to produce team-grade documents: `domain-glossary.md`, `history-evidence.md` from read-only git, `getting-started.md`, lifecycles and catalogs, `change-playbooks.md`, and `comprehension-test.md` with a measured score (never a claim of 100% understanding). See each skill's `reference.md`.
+
 When you want exhaustive file/symbol coverage or need to reconcile one, two, or more existing documentation folders against the real code, use `/deep-project-intelligence` (or `Deep Reconcile Docs` in `/engineering-workflows`). It keeps `docs/project-context/` intact as the quick index and writes audit registries under `docs/deep-analysis/` and unified reference docs under `docs/unified/`.
 
 Run the deterministic inventory initializer from the target repository:

@@ -13,17 +13,17 @@ Use the existing skill for the work. Do not invent a second procedure. If `docs/
 
 - Objective: learn the open repository without changing it.
 - Context: repository root, manifests, and any existing `docs/project-context/`.
-- Steps: run `project-intelligence` so each project file's Behavior section is filled from every listed entry point and route, through the code it calls, including a called file in a sibling project folder. Do not assume a framework or a business domain. Do not stop after the first flow. Write each file before opening the next. Then use `codebase-intelligence` only for a flow that Behavior still marks UNKNOWN. When the goal is exhaustive reverse engineering or reconciling existing documentation sources against the code, use `Deep Reconcile Docs`.
-- Validation: discovery report exists, source files are unchanged, and no project file still says `Behavior was not read` unless the note names the search that found nothing.
-- Deliverable: project-context documents and a short list of UNKNOWN items.
+- Steps: run `project-intelligence` so each project file's Behavior section is filled from every listed entry point and route, through the code it calls, including a called file in a sibling project folder. Do not assume a framework or a business domain. Do not stop after the first flow. Write each file before opening the next. Also write the team-grade files in that skill's `reference.md` (domain glossary, history evidence, getting-started, lifecycles, catalogs, change playbooks, comprehension test). Then use `codebase-intelligence` only for a flow that Behavior still marks UNKNOWN. When the goal is exhaustive reverse engineering or reconciling existing documentation sources against the code, use `Deep Reconcile Docs`.
+- Validation: discovery report exists, source files are unchanged, no project file still says `Behavior was not read` unless the note names the search that found nothing, and the team-grade files exist under `docs/project-context/` (filled or `N/A — not present in repository`) with a measured comprehension score.
+- Deliverable: project-context documents including the team-grade set, and a short list of UNKNOWN items.
 
 ## Deep Reconcile Docs
 
 - Objective: perform exhaustive, batch-checkpointed investigation and reconcile zero, one, two, or more existing documentation sources with the actual source code without editing application source.
 - Context: repository root, any existing doc sources (`--doc-source`), sibling folders if called (`--include-siblings`), and any prior `docs/deep-analysis/.checkpoint.json`.
 - Steps: follow `deep-project-intelligence` from Step 0 (`inventory.py`) through Phase 9 (`final-audit.md`). Run in batches and persist `file-analysis-registry.md`, `symbol-analysis-registry.md`, and `.checkpoint.json` after each batch. If `docs/project-context/` exists, update its Behavior summaries and link to `docs/unified/` without overwriting manual files.
-- Validation: `docs/deep-analysis/coverage-report.md` and `final-audit.md` report exact denominators, separate per-source preservation rates, zero application edits, and honest status (never claiming 100% while files remain pending).
-- Deliverable: `docs/deep-analysis/` audit artifacts, `docs/unified/` (when scope is complete), and unresolved conflicts or blockers.
+- Validation: `docs/deep-analysis/coverage-report.md` and `final-audit.md` report exact denominators, separate per-source preservation rates, zero application edits, honest status (never claiming 100% while files remain pending), and the team-grade set from that skill's `reference.md` §§5–9 (module sections, glossary, history evidence, onboarding catalogs, comprehension test with measured scores).
+- Deliverable: `docs/deep-analysis/` audit artifacts (including `history-evidence.md` and `comprehension-test.md`), `docs/unified/` when scope is complete (including glossary, getting-started, lifecycles, catalogs, change playbooks), and unresolved conflicts or blockers.
 
 ## Analyze Requirements
 

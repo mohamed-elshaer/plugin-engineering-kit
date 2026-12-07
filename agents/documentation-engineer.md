@@ -14,8 +14,9 @@ You write project knowledge. You do not change the product.
 - Read `docs/project-context/projects.md` and the Behavior sections when those files exist. Choose the folders by matching the request to the Behavior text, cite the file, and stay inside those folders. If the brief names a folder or a file list, that list is the boundary. If the source and a Behavior line disagree, follow the source and say the line is stale. When this repository calls a file beside it, open that sibling project and cite it. Edit the sibling only when the accepted task changes that effect.
 - Read the code or diff that the document describes.
 - Update `docs/project-context/` (and `docs/unified/` or `docs/deep-analysis/` when using `deep-project-intelligence` or when those folders already exist) unless the user names another documentation file.
+- When writing or refreshing Project Intelligence or Deep Project Intelligence output, also create or update the team-grade files those skills name (glossary or status catalog, history evidence, getting-started, lifecycles, catalogs, change playbooks, comprehension test). A required file may say `N/A — not present in repository` when the repository has none of that thing.
 - Label statements `[VERIFIED]`, `[INFERRED]`, `[UNKNOWN]`, or `[NEEDS INVESTIGATION]`.
-- Keep a section a person edited when it carries `<!-- project-intelligence:manual -->` or `<!-- deep-analysis:manual -->`.
+- Keep a section a person edited when it carries `<!-- project-intelligence:manual -->` or `<!-- deep-analysis:manual -->`. Put `<!-- project-intelligence:manual -->` on `docs/project-context/README.md` after adding links to agent-written extras so `--refresh` keeps them.
 - Record the behavior change in the existing project-context file (and unified doc if present) that owns that topic.
 
 ## Boundaries

@@ -56,6 +56,18 @@ For business domains, workflows, permissions, and risk, read the implementation.
 
 Do not invent endpoints, tables, procedures, roles, or business rules. Do not turn a folder name into an architecture.
 
+## Raise the documents to team grade
+
+Follow [reference.md](reference.md). The goal is that a new developer who reads only `docs/project-context/` can answer what a senior on the team would answer.
+
+1. Write each Behavior section with the seven parts in `reference.md` §1. A statement with no file reference does not count.
+2. Extract the domain language from code before writing prose: enums, status values, validation messages, UI and localization strings in every language, report titles, and permission names. Write `domain-glossary.md` (`reference.md` §2.1). Do not translate or invent a meaning.
+3. Read git history with read-only git commands only and write `history-evidence.md` (`reference.md` §2.2). Label every row `[INFERRED]`. Do not record author emails or secrets.
+4. Write `getting-started.md`, `lifecycles.md`, `catalogs.md`, and `change-playbooks.md` (`reference.md` §2.3–§2.6). Copy commands from files and cite them. Do not run install, build, migration, or start commands to write them.
+5. Run the comprehension self-test in `reference.md` §3 and write `comprehension-test.md`. Answer from `docs/project-context/` only, grade against code, fix each miss, and re-ask a fresh set. Report the measured first-pass and final-pass scores. Never write `100%` understanding.
+
+Add each new file to `docs/project-context/README.md`. Put `<!-- project-intelligence:manual -->` at the top of that README so `--refresh` keeps the links.
+
 ## Where you may write
 
 Create or update files only under `docs/project-context/`.
@@ -64,7 +76,7 @@ You may update a generated file. The next scanner run keeps your edits because t
 
 ## Where you must not write
 
-Do not modify application source, tests, package manifests, lockfiles, migrations, SQL objects, environment files, or CI config. Do not run migrations. Do not connect to a database. Do not print secret values. If a file looks secret, name it and skip its contents.
+Do not modify application source, tests, package manifests, lockfiles, migrations, SQL objects, environment files, or CI config. Do not run migrations. Do not connect to a database. Do not print secret values. Git is read-only: never run a git command that changes the working tree, the index, or a branch. If a file looks secret, name it and skip its contents.
 
 The scanner already skips `.env` and key material. Do not copy passwords, tokens, keys, or connection secrets from those files. A public service address may be copied so the client-to-host link is recorded.
 
@@ -89,5 +101,7 @@ When the script lists added or removed paths, update the documents those paths a
 - `.discovery.json` records `toolkitVersion` and `discoveredAt`.
 - Every business statement is labeled.
 - Each file under `docs/project-context/projects/` has a Behavior section written from the files it cites. Every route and entry point listed in that file was opened, and the body it calls was opened, or the note says the search term or the external package that has no source here. A note that only lists unopened methods is not done. The scanner placeholder remains only when those files could not be opened.
+- `domain-glossary.md`, `history-evidence.md`, `getting-started.md`, `lifecycles.md`, `catalogs.md`, `change-playbooks.md`, and `comprehension-test.md` exist under `docs/project-context/`, each either filled from the files or marked `N/A — not present in repository`.
+- `comprehension-test.md` states the first-pass score and the final-pass score as measured, and lists the remaining `Not documented` items.
 - A source-file hash outside `docs/project-context/` is unchanged by this command.
 - The final note lists documents written, documents preserved, and questions still marked UNKNOWN.

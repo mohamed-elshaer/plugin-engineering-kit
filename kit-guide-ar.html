@@ -195,6 +195,11 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\installer\install.ps1</pre
 Map this workspace into docs/project-context/.
 Learn every project from its files. Do not assume a business domain or a framework.
 For each project file, read every entry point and route it lists, then write that file's Behavior section before opening the next project.
+Write each Behavior section with the seven parts in reference.md: purpose, entry points, data owned, business rules as implemented, side effects, failure cases, dependents and tests.
+Extract the domain language from enums, statuses, validation messages, UI and localization strings, and permissions into domain-glossary.md. Do not invent meanings.
+Read git history with read-only commands only and write history-evidence.md. Label every row INFERRED. Do not record author emails or secrets.
+Write getting-started.md, lifecycles.md, catalogs.md, and change-playbooks.md. Copy commands from files and cite them. Do not run install, build, migration, or start commands.
+Run the comprehension self-test: answer from docs/project-context/ only, grade against code, fix every miss, re-ask a fresh set, and report the measured scores. Never claim 100% understanding.
 Do not stop after the first flow. A later run continues files that still say "Behavior was not read."
 Follow each call into the file it names, including a file outside that folder, and open the body.
 Record what those files do. Cite each file.
@@ -212,6 +217,10 @@ Do not finish while a listed route, job, or method body is still unopened. Do no
       <li>لو في نسختين، دوّر في الإعدادات والتشغيل والنشر، واكتب مين بينادي مين. عنوان السيرفر العام يتكتب. كلمة السر والتوكن لأ.</li>
       <li>ما تقفلش وفيه مسار أو دالة جسمها لسه ما اتقرأش. ملف واحد من مجلد كبير ما يكفيش.</li>
       <li>مسارات الواجهة: افتح الشاشة اللي المسار بيفتحها، والنداء اللي الشاشة بتعمله.</li>
+      <li>استخرج لغة الدومين من الـ enums والحالات ورسائل التحقق ونصوص الواجهة والصلاحيات في <code>domain-glossary.md</code>.</li>
+      <li>اقرا تاريخ git بأوامر قراءة فقط واكتب <code>history-evidence.md</code>، كل صف <code>INFERRED</code>.</li>
+      <li>اكتب <code>getting-started.md</code> و<code>lifecycles.md</code> و<code>catalogs.md</code> و<code>change-playbooks.md</code>. انسخ الأوامر من الملفات، ومتشغّلهاش.</li>
+      <li>اختبر الفهم: جاوب من الدوك بس، قارن بالكود، صلّح، واسأل أسئلة جديدة. سجّل النتيجة المقاسة. متقولش فهم 100%.</li>
     </ol>
     <p><code>VERIFIED</code> اتكتب من ملف اتفتح. ملف اتندى وما اتفتحش اسمه <code>UNKNOWN</code> ومفيش قاعدة تتقال عنه. كرر الخطوة لما تضيف مشروع أو يقدّم ملف السلوك.</p>
     <h3>تحقيق عميق ومصالحة توثيق قديم (اختياري)</h3>
@@ -221,11 +230,17 @@ Do not finish while a listed route, job, or method body is still unopened. Do no
 Run inventory.py first, then reconcile all existing documentation sources against the actual source code.
 Doc sources (if any): list each folder or label=path here, or omit if none.
 Include sibling folders one parent level up only when called by this repository.
-Process pending files in batches, persist checkpoints after every batch, and update docs/project-context/ links when finished.</pre>
+Process pending files in batches, persist checkpoints after every batch, and update docs/project-context/ links when finished.
+Extract domain language into docs/unified/glossary-and-status-catalog.md.
+Read git history with read-only commands only into docs/deep-analysis/history-evidence.md.
+Write every module document with the nine sections in reference.md, then getting-started, lifecycles, screens, jobs, reports, and change-playbooks.
+Run the comprehension self-test into docs/deep-analysis/comprehension-test.md and report the measured scores. Never claim 100% understanding.</pre>
     <ol class="steps">
       <li><code>inventory.py</code> يحصر الملفات بعدد حقيقي ويسجّل الأسرار والثنائيات كمستبعدة بسبب، من غير ما يقراها.</li>
       <li>الشغل يمشي على دفعات ويتحفظ في <code>docs/deep-analysis/</code> عشان أي جلسة جديدة تكمل من آخر نقطة.</li>
       <li>التعارضات تفضل ظاهرة، ولما التغطية تكتمل يكتب <code>docs/unified/</code> ويربط <code>docs/project-context/</code>.</li>
+      <li>كل موديول يتكتب بتسع أقسام، ومعاه glossary وحالات وتشغيل أول يوم وشاشات وjobs وتقارير وplaybooks.</li>
+      <li>اختبار الفهم في <code>docs/deep-analysis/comprehension-test.md</code> يقيس النتيجة ويصلح اللي ناقص. مفيش ادعاء فهم 100%.</li>
     </ol>
   </section>
 

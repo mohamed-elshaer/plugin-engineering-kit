@@ -142,6 +142,11 @@ Run this once. It writes one card and one behavior file per folder. Later prompt
 Map this workspace into docs/project-context/.
 Learn every project from its files. Do not assume a business domain or a framework.
 For each project file, read every entry point and route it lists, then write that file's Behavior section before opening the next project.
+Write each Behavior section with the seven parts in reference.md: purpose, entry points, data owned, business rules as implemented, side effects, failure cases, dependents and tests.
+Extract the domain language from enums, statuses, validation messages, UI and localization strings, and permissions into domain-glossary.md. Do not invent meanings.
+Read git history with read-only commands only and write history-evidence.md. Label every row INFERRED. Do not record author emails or secrets.
+Write getting-started.md, lifecycles.md, catalogs.md, and change-playbooks.md. Copy commands from files and cite them. Do not run install, build, migration, or start commands.
+Run the comprehension self-test: answer from docs/project-context/ only, grade against code, fix every miss, re-ask a fresh set, and report the measured scores. Never claim 100% understanding.
 Do not stop after the first flow. A later run continues files that still say "Behavior was not read."
 Follow each call into the file it names, including a file outside that folder, and open the body.
 Record what those files do. Cite each file.
@@ -160,6 +165,10 @@ Run inventory.py first, then reconcile all existing documentation sources agains
 Doc sources (if any): list each folder or label=path here, or omit if none.
 Include sibling folders one parent level up only when called by this repository.
 Process pending files in batches, persist checkpoints after every batch, and update docs/project-context/ links when finished.
+Extract domain language into docs/unified/glossary-and-status-catalog.md.
+Read git history with read-only commands only into docs/deep-analysis/history-evidence.md.
+Write every module document with the nine sections in reference.md, then getting-started, lifecycles, screens, jobs, reports, and change-playbooks.
+Run the comprehension self-test into docs/deep-analysis/comprehension-test.md and report the measured scores. Never claim 100% understanding.
 ```
 
 Bug. Replace the bug text only.

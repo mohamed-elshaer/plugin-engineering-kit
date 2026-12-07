@@ -20,6 +20,8 @@ Subagents are separate from skills. Ask for one by name, or mention it with `/pr
 
 ```text
 /deep-project-intelligence
+
+Team-grade deliverables (glossary, history evidence, getting-started, lifecycles, catalogs, change playbooks, comprehension test) are required. See each skill's `reference.md`. Never claim 100% understanding; report the measured score.
 Inventory this repository with inventory.py and reconcile all existing documentation sources against the code.
 List doc sources (if any): SourceA=<path>, SourceB=<path>.
 Work in batches, save file and symbol registries after every batch, keep conflicts visible, and produce docs/deep-analysis/ and docs/unified/.

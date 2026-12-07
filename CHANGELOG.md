@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Raise `/project-intelligence` and `/deep-project-intelligence` to a team-grade documentation bar: required Behavior and module sections, `domain-glossary.md` / glossary-and-status catalog, `history-evidence.md`, onboarding deliverables (`getting-started.md`, lifecycles, screens/jobs/reports catalogs, `change-playbooks.md`), and `comprehension-test.md` with a measured score that never claims 100% understanding.
+- Align `documentation-standards`, `engineering-workflows`, and `documentation-engineer` with the team-grade file set; keep README links across `--refresh` via the manual marker; strengthen safety Hard Rules and AC tests.
+
 ## 1.1.0 - 2026-12-06
 
 - Add Project Intelligence: a read-only scanner and skill that write `docs/project-context/` and leave application source unchanged.

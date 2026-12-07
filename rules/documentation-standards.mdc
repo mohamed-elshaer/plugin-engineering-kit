@@ -13,4 +13,4 @@ globs: "docs/project-context/**/*.md,docs/deep-analysis/**/*.md,docs/unified/**/
 - Do not copy secrets, connection strings, or tokens into documentation.
 - Do not overwrite a file marked `<!-- project-intelligence:manual -->` or `<!-- deep-analysis:manual -->`.
 - When a change alters architecture or a business rule, update the existing project-context file (and `docs/unified/` if present) that owns it and say what is still unknown.
-- Do not create an empty document for a topic the repository does not contain.
+- Do not create an empty document for a topic the repository does not contain, except the required team-grade files named by `project-intelligence` or `deep-project-intelligence`. Those files must exist and may say `N/A — not present in repository` when the repository has none of that thing.
