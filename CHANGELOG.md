@@ -6,6 +6,7 @@
 - Add `docs/project-context/projects.md`, a short card that names each frontend and backend folder so later tasks open only the folders in the request.
 - Add one file per project under `docs/project-context/projects/` listing the entry points and routes in that folder, and require the agent to write the behavior those files show without inventing rules.
 - Plan Implementation follows the superpowers brainstorming skill before any application edit.
+- After the design is accepted, write it to `docs/specs/<task-slug>.md` with numbered acceptance criteria, each naming its check. Implement, Review Code, and Verify check the criteria, and a criterion with no check is a high finding.
 - Implement Feature delegates each specialist through a fresh subagent and orchestrates shared work in order, parallel work only when the tasks do not share files.
 - Show an Engineering Kit by Mo Elshaer banner when the macOS or Windows installer starts.
 - Replace the task and bug samples with shorter, filled prompts for a real invoice change.

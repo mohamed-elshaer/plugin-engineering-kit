@@ -242,18 +242,20 @@ Read docs/project-context/projects.md and each Behavior section.
 Choose the folders this task touches, cite the Behavior file, and open those folders only.
 Ask one question at a time.
 Propose 2 or 3 approaches, then write the plan.
-Name the files, the risks, and what must stay compatible.</pre>
+Name the files, the risks, and what must stay compatible.
+After I accept the design, write it to docs/specs/<task-slug>.md with numbered acceptance criteria, and name the check for each one.</pre>
     <ol class="steps">
       <li>سؤال واحد كل مرة.</li>
       <li>طريقتين أو ثلاث.</li>
       <li>خطة فيها الملفات والمخاطر واللي لازم يفضل متوافق.</li>
+      <li>بعد الموافقة: ملف مواصفات في <code>docs/specs/</code> فيه معايير قبول مرقمة، ولكل معيار اختبار أو فحص يثبته.</li>
     </ol>
     <p>لو Superpowers مش مثبتة، نفس الخطوات دي تمشي.</p>
     <h3>بعد الموافقة على الخطة</h3>
     <p class="label">الصق</p>
     <pre>/engineering-workflows
 Use Implement Feature.
-Apply the approved plan only.
+Apply the approved plan only. Read docs/specs/<task-slug>.md first and implement only what it names.
 Delegate each specialist in a fresh subagent.
 Run them one at a time when they share files, and together when they do not.
 Run the narrowest existing test and paste the command and exit code.

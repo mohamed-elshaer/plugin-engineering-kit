@@ -1,6 +1,6 @@
 ---
 name: engineering-workflows
-description: Runs the kit delivery workflows for understanding, planning, implementation, debugging, review, refactoring, performance, production investigation, and release. Use when the user names one of these workflows or asks for the delivery sequence. Planning follows the superpowers brainstorming skill before any edit. Implementation delegates each specialist through a fresh subagent and orchestrates shared work in order.
+description: Runs the kit delivery workflows for understanding, planning, implementation, debugging, review, refactoring, performance, production investigation, and release. Use when the user names one of these workflows or asks for the delivery sequence. Planning follows the superpowers brainstorming skill before any edit and writes the accepted design to a spec file. Implementation reads that spec, delegates each specialist through a fresh subagent, and orchestrates shared work in order.
 ---
 
 <!-- kit:mohamed-senior-engineering-kit -->
@@ -29,9 +29,19 @@ Use the existing skill for the work. Do not invent a second procedure. If `docs/
 
 - Objective: choose the smallest change before editing.
 - Context: the analyzed requirement and the Behavior sections used to choose the folders.
-- Steps: follow the superpowers `brainstorming` skill before the plan. Read the project context, ask one clarifying question at a time, propose 2 or 3 approaches, and present the design. Do not edit application source and do not commit during brainstorming. After the user accepts the design, follow `senior-engineer-workflow` through the plan. For work that crosses UI, API, and database, hand the plan to `principal-tech-lead`.
-- Validation: the plan names files, risks, and the check that proves it. Stop before a new dependency, a public contract break, or a schema change.
-- Deliverable: an accepted design and a plan with no application edits.
+- Steps: follow the superpowers `brainstorming` skill before the plan. Read the project context, ask one clarifying question at a time, propose 2 or 3 approaches, and present the design. Do not edit application source and do not commit during brainstorming. After the user accepts the design, follow Spec File below, then follow `senior-engineer-workflow` through the plan. For work that crosses UI, API, and database, hand the plan to `principal-tech-lead`.
+- Validation: the spec file exists and every acceptance criterion names its check. The plan names files, risks, and the check that proves it. Stop before a new dependency, a public contract break, or a schema change.
+- Deliverable: a spec file in the repository and a plan with no application edits.
+
+## Spec File
+
+- Objective: keep the accepted design as a file in the repository, so implementation and review check the same text as the user accepted.
+- Context: the design the user accepted in this conversation, and the Behavior sections that were read for it.
+- Location: `docs/specs/<task-slug>.md` in the open repository. If the repository already keeps specs or design notes in another folder, use that folder and do not create a second one. Do not put it in `docs/project-context/`, which holds learned facts about the project.
+- Steps: write these headings in this order: Goal (one sentence), Current behavior (the rule as the code implements it, with paths, or UNKNOWN), Required behavior, Acceptance criteria, Out of scope, Files expected to change, Risks. Number each acceptance criterion `AC-1`, `AC-2`, and so on. Each one is a yes or no statement and names the check that proves it: an existing test, a new test in the framework the repository uses, a build, or a manual step.
+- Rules: write the file after the design is accepted and before the first edit. Do not add to it during implementation. If an acceptance criterion cannot be met as written, stop and ask the user. Do not change a criterion silently. Do not copy secrets, connection strings, or tokens into it.
+- Validation: every criterion has a check, and no criterion says only "works correctly."
+- Deliverable: the spec file path and its criteria list.
 
 ## Task delegation
 
@@ -57,8 +67,8 @@ After the commit exists and Review Code reports no critical or high finding, wri
 
 - Objective: apply an approved plan.
 - Context: the plan and the files it names.
-- Steps: install the terminal push gate first. Use Task delegation for every specialist the plan names. Inside a specialist, use `dotnet-backend-expert`, `vue-erp-frontend`, `nestjs-backend-architect`, `react-nextjs-engineering`, `flutter-clean-architecture`, or `sql-server-expert` only when that stack is in the folder. Otherwise follow the language and libraries already there. Database changes go to `database-engineer`.
-- Validation: run `automated-testing` on the narrowest existing test. When it exits 0, write `.git/engineering-kit-test-command`. Do not push from this step.
+- Steps: install the terminal push gate first. Read `docs/specs/<task-slug>.md` before any edit, and implement only the files and criteria it names. Include the `AC-n` id in each new test name where the repository's test naming allows it. Use Task delegation for every specialist the plan names. Inside a specialist, use `dotnet-backend-expert`, `vue-erp-frontend`, `nestjs-backend-architect`, `react-nextjs-engineering`, `flutter-clean-architecture`, or `sql-server-expert` only when that stack is in the folder. Otherwise follow the language and libraries already there. Database changes go to `database-engineer`.
+- Validation: run `automated-testing` on the narrowest existing test. Each acceptance criterion in the spec has a check that exited 0, or is listed as NOT RUN with the reason. When the narrowest test exits 0, write `.git/engineering-kit-test-command`. Do not push from this step.
 - Deliverable: the code change and the command output.
 
 ## Debug Issue
@@ -73,8 +83,8 @@ After the commit exists and Review Code reports no critical or high finding, wri
 
 - Objective: find defects in the current diff.
 - Context: the diff and the requirement.
-- Steps: run `git-diff-guardian`, then `independent-code-review`. Use `security-reviewer` when the diff touches auth, queries, files, or tenant data.
-- Validation: findings cite the changed lines. Tests you did not run are marked NOT RUN. When the reviewed commit is HEAD and critical and high are both zero, write `.git/engineering-kit-review`. Otherwise do not write a passing review file.
+- Steps: run `git-diff-guardian`, then `independent-code-review`. Use `security-reviewer` when the diff touches auth, queries, files, or tenant data. Check each acceptance criterion in `docs/specs/<task-slug>.md` against the diff. A criterion with no code or check behind it is a high finding.
+- Validation: findings cite the changed lines or the `AC-n` id. Tests you did not run are marked NOT RUN. When the reviewed commit is HEAD and critical and high are both zero, write `.git/engineering-kit-review`. Otherwise do not write a passing review file.
 - Deliverable: findings by severity.
 
 ## Refactor Safely
@@ -105,6 +115,6 @@ After the commit exists and Review Code reports no critical or high finding, wri
 
 - Objective: say whether the change is ready to ship.
 - Context: the diff, the tests that ran, and project-context notes for the area.
-- Steps: `git-diff-guardian`, `automated-testing`, and `database-migration-reviewer` when SQL changed. Update `docs/project-context/` only where behavior changed. Use `engineering-report` for the final note.
+- Steps: `git-diff-guardian`, `automated-testing`, and `database-migration-reviewer` when SQL changed. Commit the spec file with the change so the accepted criteria stay in the repository. Update `docs/project-context/` only where behavior changed. Use `engineering-report` for the final note.
 - Validation: migrations are ordered, secrets are not in the diff, and unrun checks are named. Do not push unless the test exit code passed and Review Code reported no critical or high finding.
 - Deliverable: release note with test evidence and remaining risk.

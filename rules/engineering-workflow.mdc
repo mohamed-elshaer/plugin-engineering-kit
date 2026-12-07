@@ -17,13 +17,15 @@ State the request in one sentence. If `docs/project-context/projects.md` exists,
 
 State the root cause or the implementation approach. List the files you expect to change. List risks and edge cases. Propose the smallest change. Stop and ask before a new dependency, a public-contract break, a schema change, or a cross-cutting refactor.
 
+Once the user accepts the design, write it to `docs/specs/<task-slug>.md` (or the repository's existing specs folder) before the first edit. Give each acceptance criterion an `AC-n` id and the check that proves it. Do not change the criteria during implementation without asking the user.
+
 ## Execute
 
 Implement only the approved approach. Reuse the existing service, component, or procedure. Do not add an abstraction for a single caller. Follow `engineering-practice`: same control flow and names as the file, and Clean Code and SOLID only through the mechanism that file already uses.
 
 ## Verify
 
-Run the relevant tests or the narrowest build. Check the API shape, the SQL or Prisma impact, tenant and authorization filters, and the diff. Inspect `git diff` and drop unrelated hunks.
+Run the relevant tests or the narrowest build. Check the API shape, the SQL or Prisma impact, tenant and authorization filters, and the diff. Inspect `git diff` and drop unrelated hunks. When a spec file exists for the task, check each `AC-n` against the diff and the check that ran for it.
 
 ## Report
 

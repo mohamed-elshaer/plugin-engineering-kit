@@ -175,6 +175,7 @@ Choose the folders this task touches, cite the Behavior file, and open those fol
 Ask one question at a time.
 Propose 2 or 3 approaches, then write the plan.
 Name the files, the risks, and what must stay compatible.
+After I accept the design, write it to docs/specs/<task-slug>.md with numbered acceptance criteria, and name the check for each one.
 ```
 
 After you accept the plan:
@@ -182,7 +183,7 @@ After you accept the plan:
 ```text
 /engineering-workflows
 Use Implement Feature.
-Apply the approved plan only.
+Apply the approved plan only. Read docs/specs/<task-slug>.md first and implement only what it names.
 Delegate each specialist in a fresh subagent.
 Run them one at a time when they share files, and together when they do not.
 Run the narrowest existing test and paste the command and exit code.
