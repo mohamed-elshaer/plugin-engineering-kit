@@ -22,10 +22,10 @@ Not: file count, test count, agent count, or coverage cosmetics.
 
 ## Decisions
 
-1. **Freeze** further kit feature work: no new tools, engines, agents, or mandatory multi-operation validation campaigns.
+1. **Freeze** further kit feature work: no new tools, engines, agents, or mandatory multi-operation validation campaigns — **except** the Incremental Code Intelligence path that extends existing I1/I2 + inventory (`intelligence_index.py`, transitive freshness, metrics). That path must not weaken §21.5 / §21.9 depth.
 2. **`operation_first` is the default** path for Deep Project Intelligence / “understand this project.”
 3. **`full` (Phases 0–11)** is opt-in only when the user explicitly wants a documentation/reconciliation campaign.
-4. **I1/I2 stay optional helpers** for recording claims/evidence and freshness/verification. They are not the product goal and are not required to finish an understanding run.
+4. **I1/I2 + intelligence indexes** record evidence for incremental reuse on subsequent runs. They are not a substitute for the Operation Investigation Loop or Module Pack prose. First-run depth stays mandatory.
 5. **Autonomy:** the agent selects critical operations from source evidence and continues the investigation. It does not block on per-stage user confirmation. The user may interrupt to narrow or defer.
 6. Operation Backlog / traces exist only so a long investigation can **resume** and stay honest about unknowns — not as bureaucracy that replaces understanding.
 

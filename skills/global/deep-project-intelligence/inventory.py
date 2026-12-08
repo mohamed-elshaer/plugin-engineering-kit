@@ -1027,6 +1027,15 @@ def build_inventory(
     if preserved:
         print("Preserved manual files: " + ", ".join(preserved))
 
+    # Incremental intelligence index (best-effort; never fails inventory).
+    try:
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        from intelligence_index import update_indexes
+
+        update_indexes(repo, full=refresh)
+    except Exception as exc:  # noqa: BLE001 — inventory must still succeed
+        print(f"Warning: intelligence index update skipped: {exc}", file=sys.stderr)
+
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Deterministic inventory for Deep Project Intelligence")

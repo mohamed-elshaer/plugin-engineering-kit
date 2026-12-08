@@ -748,7 +748,14 @@ Status may become `investigated` only when:
 17. **Orphan procedures:** for delete/balance/posting areas, search SQL scripts for related procedures; if a procedure reverses stock/dealer and has **no** C# caller, record it as unused-from-API (with script path) — do not imply the UI delete runs it.  
 18. **Validator bugs in opened code:** shadowed locals, empty `if (...);`, or returns that ignore the comparison — record as verified code behavior when seen.  
 19. **Edit after create/delete:** when create and delete for a document family are `investigated` and an edit/update handler exists in evidence, keep edit on the backlog as critical/high until investigated or explicitly deferred with reason.  
-20. **Deployable apps as modules:** Mobile, AI, offline worker, reporting, or similar separate projects get their own Module Pack (or an explicit out-of-scope README) — do not only scatter their routes inside Sales/Purchase notes.
+20. **Deployable apps as modules:** Mobile, AI, offline worker, reporting, or similar separate projects get their own Module Pack (or an explicit out-of-scope README) — do not only scatter their routes inside Sales/Purchase notes.  
+21. **Organization / identity ops:** when branch, user, company, login, password-change, fiscal year, locked period, tickets, favorites, or posting-license flags exist in evidence, open create/edit/delete (or document absence) — login-token alone does not complete the Organization module.  
+22. **Host bootstrap:** when documenting backend architecture or Organization/Integrations, open Program/Startup (or equivalent): CORS, SignalR/backplane, integration HttpClients, hosted/startup tasks, configuration **key names** (never secret values).  
+23. **AI conversation path:** when an AI chat module exists, open the stream/send handler (length reject, capabilities shortcut, stream shape, transcript persist-on-failure, busy/timeout) — capabilities GET alone is not module completion.  
+24. **Document create validation depth:** for investigated create paths, record discount/credit/stock gates and line-cost freeze rules from opened validators; record empty-statement / compare bugs when present (ties to item 18).  
+25. **Finance beyond cash vouchers:** when chart-of-accounts, treasury/bank/payment-method, income/expense items, voucher edit-without-repost, auto account create, purchase-order cash payment, or unpost clearing journal number (without deleting the voucher) exist in evidence, keep them on the backlog until investigated or explicitly `Not opened`.  
+26. **Mobile beyond one transaction type:** when Mobile exposes batch invoices, collections, or customer APIs beside item-invoice create, each family is its own backlog item (or Not opened with reason).  
+27. **Screen map for opened paths:** in Module Pack `API_AND_UI.md`, every investigated write/read path that has a UI cites Vue (or client) route/file, permission name, and controller/action — not route strings alone.
 
 `partially_investigated` when some dimensions remain open. `blocked` when an external blocker stops progress.
 
@@ -764,10 +771,14 @@ Select the full family set, but **investigate in two passes**:
 
 | Pass | Investigate first (when present in evidence) | Then |
 | --- | --- | --- |
-| **1 — Depth spine** | Standard sales create+delete (subtype overrides); purchase create+delete and that type’s `AutomaticPosting` (or equivalent) body; stocktaking close with each save/post boundary and partial-failure outcome; GL post/unpost including source posted-flag / dynamic SQL marking; item and dealer balance path through facade **and** job/`Execute` or the method that writes store columns; orphan reverse-balance procedures with no C# caller; idempotency middleware predicate from **this** tree; Mobile/AI module entry points when those projects exist | Do not start Pass 2 until these are `investigated` or externally `blocked` |
-| **2 — Breadth families** | POS, restaurant, returns, concrete, quotations/orders/contracts/reservations/under-review, safe, ZATCA/QR jobs, other integrations | After Pass 1 |
+| **1 — Depth spine** | Standard sales create+delete (overrides + create validators: discount/credit/stock/line-cost freeze); purchase create+delete + `AutomaticPosting` body; stocktaking close with each save/post boundary; GL post/unpost + source posted-flag; item and dealer balance through facade **and** job/`Execute`; orphan reverse-balance SQL candidates; idempotency predicate from **this** tree only; Organization ops (branch/user/login/company/fiscal/locked-period/license) beyond token issue; host bootstrap (CORS/SignalR/clients/startup/config key names); AI chat **stream** path when present; Mobile entry points beyond a single invoice type when present; finance masters + non-voucher finance ops when present | Do not start Pass 2 until these are `investigated` or externally `blocked` |
+| **2 — Breadth families** | POS, restaurant, returns, concrete, quotations/orders/contracts/reservations/under-review, safe open/close, ZATCA/QR job **bodies**, other integrations, remaining Mobile/AI tools | After Pass 1 |
 
 A run that documents many sibling families while Pass 1 items stay shallow or unopened is **not** complete, even if `Documentation/Modules/` looks populated.
+
+#### Pass 2 parallelism
+
+After Pass 1 depth spine items that exist in evidence are `investigated` or externally `blocked`, investigate independent Pass 2 families **in parallel** when the session can dispatch subagents. Each family must still meet the §21.5 predicate on its own opened path. If parallel dispatch is unavailable, continue sequentially. Do not start Pass 2 work that shares an unopened write path still owed to Pass 1.
 
 ### 21.7 Resume and Investigation Context
 
@@ -836,13 +847,13 @@ When a major business module has investigated (or externally blocked) critical/h
 #### Projection from investigation (not a new pipeline)
 
 - `operation-backlog.md` and `execution-traces.md` remain the investigation/resume store under `docs/deep-analysis/`.
-- After Pass 1 depth spine and other critical/high items for a module are `investigated` or externally `blocked`, **project** verified findings into the five readable files (design §2).
-- I1/I2 remain optional helpers. They do not replace Module Pack prose.
+- Use **compact traces** during the Operation Investigation Loop (§21.10). Expand into Module Pack prose only at **single projection** after critical/high backlog items are `investigated` or externally `blocked`.
+- I1/I2 remain optional helpers. They do not replace Module Pack prose. Claim IDs are not required for `investigated`.
 - If a trace contains a fact the module omits, that is a projection failure.
 
 #### Projection gate (block final Module Pack prose)
 
-Do **not** write final `Documentation/Modules/**` side-effect sentences until this gate passes (interim `docs/deep-analysis/` notes labeled **INCOMPLETE** are allowed):
+Do **not** write final `Documentation/Modules/**` side-effect sentences until this gate passes (interim compact traces under `docs/deep-analysis/` are the mid-run store — do not merge Module Packs early):
 
 1. Pass 1 depth spine items that exist in evidence are `investigated` or externally `blocked` (§21.6).  
 2. Every inventory/dealer/GL claim names whether the opened path **schedules a job**, **writes in-request**, or is **`Not opened`** — never “updates balance” from a schedule-only call site.  
@@ -850,7 +861,10 @@ Do **not** write final `Documentation/Modules/**` side-effect sentences until th
 4. Multi-save workflows list each `SaveChanges`/post boundary and the partial-failure residue.  
 5. Delete claims cite the subtype override (e.g. empty `UpdateItemBalance`) when one exists.  
 6. Orphan reverse-balance SQL searched for that area; unused-from-API procs named or search recorded.  
-7. Idempotency described only from this tree’s middleware predicate.
+7. Idempotency described only from this tree’s middleware predicate (exact protected routes and key rules — never import another checkout’s path list).  
+8. Organization / AI / Mobile packs that exist in evidence are not login-or-capabilities-only: either stream/admin ops are documented from opened handlers or Coverage lists them `Not opened`.  
+9. Investigated paths in `API_AND_UI.md` include screen + permission + controller when a UI exists.  
+10. Sales (or equivalent) create workflows state opened validation gates (discount/credit/stock/cost freeze) or `Not opened` — not “validates then saves” alone.
 
 Failing the gate means return to the Operation Investigation Loop — not a thinner Module Pack that over-claims.
 
@@ -880,5 +894,47 @@ Failing the gate means return to the Operation Investigation Loop — not a thin
 
 #### Practical success gate (example: Sales)
 
-When `Documentation/Modules/Sales/` is in scope, a reader using **only** that folder must be able to answer: responsibility/registration; domain rules affecting invoice create; create/delete routes and screens; **standard create and delete** workflows including stock/dealer/GL/jobs and failure behavior (delete stock behavior from the **sales delete override**, not the shared base alone); whether safe/validator results are enforced or discarded; each other major sales-family type found in evidence (POS, restaurant, returns, concrete, …) either documented from opened overrides or listed Not opened; integration callers/callees; idempotency on those routes if middleware exists; and what remains unopened. Adapt the same gate to other modules.
+When `Documentation/Modules/Sales/` is in scope, a reader using **only** that folder must be able to answer: responsibility/registration; domain rules affecting invoice create (**including** discount/credit/stock/line-cost rules from opened validators); create/delete/edit routes and screens with permission names; **standard create and delete** workflows including stock/dealer/GL/jobs and failure behavior (delete stock from the **sales delete override**; balance writes only where the opened path writes or schedules); whether safe/validator results are enforced or discarded; each other major sales-family type found in evidence (POS, restaurant, returns, concrete, …) either documented from opened overrides or listed Not opened; integration callers/callees; idempotency from **this** tree’s middleware only; and what remains unopened. Adapt the same gate to Organization (admin ops + bootstrap links), AI (stream path), Financial (masters + non-voucher ops), and Mobile (each API family).
+
+### 21.10 Speed of execution (write budget)
+
+Same Pass 1/2 depth and §21.5 predicates. Reduce wall-clock by cutting mid-run ceremony — not by skipping families or softening the projection gate. Design: `docs/architecture/2026-12-08-faster-understanding-execution-design.md`.
+
+**Investigation write budget (Operation Investigation Loop):**
+
+1. Maintain `operation-backlog.md` (statuses + Next action) and append **compact** `execution-traces.md` entries only.  
+2. Do **not** write/merge `Documentation/`, Module Packs, root Architect files, or a done `project-understanding-report.md` mid-run.  
+3. Chat: at most a one-line progress note when continuing — no backlog table dumps or status-only turns.  
+4. **Evidence recording (required for incremental reuse):** `project_state.py init` on first understanding run; `add-evidence` for opened path:symbol; reuse `find-evidence` when validity=`valid`. Claim IDs are not required for the §21.5 `investigated` predicate — they enable later invalidation.  
+5. **`inventory.py`:** run at discovery/resume and when a new path must enter scope. Do not re-run after every operation batch in `operation_first`. Inventory also refreshes `intelligence_index.py`.
+
+**Compact trace contract** (per operation, enough for resume + projection):
+
+- Entry points (UI/API/job as present).  
+- Ordered `file:symbol` hops for the opened path.  
+- Sync vs scheduled job boundary.  
+- Side effects (stock/dealer/GL/jobs) with schedule-vs-write honesty.  
+- Validator/middleware Result checked vs discarded when on the path.  
+- Create and delete/void notes when both exist; subtype overrides named.  
+- Multi-`SaveChanges`/post boundaries when present.  
+- Unknowns / Not opened with search terms.  
+- No essay prose until single projection expands into Module Pack `WORKFLOWS.md`.
+
+**Single projection:** after all critical/high backlog items are `investigated` or externally `blocked`, run the §21.9 projection gate **once**, then write/merge all Module Packs + root `Documentation/` + `project-understanding-report.md` in one pass (merge rules unchanged).
+
+**Pass 2 parallelism:** as in §21.6 — parallel independent families after Pass 1 when subagents are available; each family still meets §21.5 alone; use `project_state.py doc-lock --module <Name>` so Module Pack writers do not clash.
+
+### 21.11 Incremental code intelligence (extend I1/I2)
+
+Design: `docs/architecture/2026-12-08-incremental-code-intelligence-design.md`. Tools: `intelligence_index.py`, extended `project_state.py`. **No second evidence store.**
+
+**First run:** inventory + `intelligence_index.py update` → full Pass 1/2 depth (§21.5) → record evidence/claim_deps while tracing → single Module Pack projection → `record-metrics` with measured counters only.
+
+**Subsequent run:** `intelligence_index.py update` (skip unchanged fingerprints) → `check-freshness` (direct + transitive call/SQL deps) → backlog = invalidated / `needs_revalidation` only → reuse `valid` evidence via `find-evidence` → update impacted Module Packs → metrics vs prior `run_metrics.json` entry. Never invent time savings without measured fields.
+
+**Full audit:** `check-freshness --full-audit` (or user asks for full audit) marks all claims stale / evidence `needs_revalidation` and forces re-open — cache cannot keep `verified`.
+
+**Indexes under `docs/deep-analysis/state/`:** `repo_index.json`, `symbol_index.json`, `call_graph.json` (confirmed vs candidate edges), `sql_index.json` (orphan **candidates** with reflection/dynamic-SQL caveats — never hard “orphaned” from missing direct C# alone), `run_metrics.json`.
+
+**Stale evidence** must never be presented as verified or returned by `find-evidence`.
 

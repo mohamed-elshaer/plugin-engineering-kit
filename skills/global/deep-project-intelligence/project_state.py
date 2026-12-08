@@ -12,6 +12,7 @@ import argparse
 import hashlib
 import json
 import os
+import re
 import sys
 import tempfile
 from datetime import datetime, timezone
@@ -76,6 +77,7 @@ EVIDENCE_PROVENANCE = frozenset({"investigation", "verification", "import", "hum
 EVIDENCE_VALIDITY = frozenset(
     {
         "valid",
+        "needs_revalidation",
         "path_missing",
         "content_changed",
         "symbol_unresolved",
@@ -103,6 +105,15 @@ STORE_FILES = (
     "fingerprints.json",
     "aliases.json",
     "verifications.json",
+)
+
+# Incremental intelligence indexes (additive; created by init / intelligence_index).
+INDEX_STORE_FILES = (
+    "repo_index.json",
+    "symbol_index.json",
+    "call_graph.json",
+    "sql_index.json",
+    "run_metrics.json",
 )
 
 
@@ -658,6 +669,16 @@ def init_state(repo: Path, state: Path) -> None:
         if not readme.exists():
             write_atomic(readme, state_readme())
         set_run_status(state, "idle")
+    # Additive intelligence indexes (outside lock to avoid importing cycles on empty templates).
+    try:
+        from intelligence_index import ensure_index_files  # type: ignore
+
+        ensure_index_files(state)
+    except ImportError:
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        from intelligence_index import ensure_index_files
+
+        ensure_index_files(state)
     print(f"Initialized state at {state}")
 
 
@@ -931,6 +952,7 @@ def check_freshness(
     *,
     write_report: bool = False,
     sync_checkpoint: bool = False,
+    full_audit: bool = False,
 ) -> dict[str, Any]:
     if sync_checkpoint:
         sync_fingerprints(repo, state)
@@ -954,6 +976,8 @@ def check_freshness(
         affected_claim_ids: set[str] = set()
         path_events: dict[str, str] = {}  # path -> missing|changed
         evidence_updates: list[dict[str, Any]] = []
+        transitive_paths: set[str] = set()
+        needs_revalidation_paths: set[str] = set()
 
         for row in evidence_doc.get("evidence", []):
             if not isinstance(row, dict):
@@ -990,7 +1014,45 @@ def check_freshness(
                     if isinstance(cid, str):
                         affected_claim_ids.add(cid)
 
-        # claim_deps path intersection
+        # Transitive dependency invalidation via call_graph / sql_index when present.
+        if path_events:
+            try:
+                sys.path.insert(0, str(Path(__file__).resolve().parent))
+                from intelligence_index import dependents_of_path
+
+                transitive_paths = dependents_of_path(state, set(path_events.keys()))
+            except Exception:
+                # Incomplete graph → mark changed paths for revalidation, never silent retain.
+                transitive_paths = set(path_events.keys())
+                needs_revalidation_paths = set(path_events.keys())
+
+            for dep in deps_doc.get("deps", []):
+                if not isinstance(dep, dict):
+                    continue
+                dep_paths = {
+                    normalize_repo_rel(p) for p in (dep.get("paths") or []) if isinstance(p, str)
+                }
+                if dep_paths & transitive_paths:
+                    cid = dep.get("claim_id")
+                    if isinstance(cid, str):
+                        affected_claim_ids.add(cid)
+
+            for row in evidence_doc.get("evidence", []):
+                if not isinstance(row, dict):
+                    continue
+                rel = normalize_repo_rel(str(row.get("path") or ""))
+                if rel in transitive_paths and rel not in path_events:
+                    # Dependent path may still match fingerprint but behavior may have changed.
+                    row["validity"] = "needs_revalidation"
+                    row["notes"] = (row.get("notes") or "") + " transitive dependency changed"
+                    evidence_updates.append(
+                        {"id": row.get("id"), "validity": "needs_revalidation", "path": rel}
+                    )
+                    for cid in row.get("supports_claim_ids") or []:
+                        if isinstance(cid, str):
+                            affected_claim_ids.add(cid)
+
+        # claim_deps path intersection (direct)
         for dep in deps_doc.get("deps", []):
             if not isinstance(dep, dict):
                 continue
@@ -1021,6 +1083,22 @@ def check_freshness(
                 if eid in affected_evidence_ids:
                     affected_claim_ids.add(claim["id"])
 
+        if full_audit:
+            for claim in claims_doc.get("claims", []):
+                if isinstance(claim, dict) and isinstance(claim.get("id"), str):
+                    affected_claim_ids.add(claim["id"])
+            for row in evidence_doc.get("evidence", []):
+                if isinstance(row, dict) and row.get("validity") == "valid":
+                    row["validity"] = "needs_revalidation"
+                    evidence_updates.append(
+                        {
+                            "id": row.get("id"),
+                            "validity": "needs_revalidation",
+                            "path": row.get("path"),
+                            "reason": "full_audit",
+                        }
+                    )
+
         claim_changes: list[dict[str, Any]] = []
         for claim in claims_doc.get("claims", []):
             if not isinstance(claim, dict):
@@ -1046,7 +1124,7 @@ def check_freshness(
                                 linked_missing = True
                                 break
 
-            if before_status in VERIFIED_LIKE:
+            if before_status in VERIFIED_LIKE or full_audit:
                 # Stale means re-verification required — never auto-reject.
                 claim["verification_status"] = "stale"
                 claim["freshness"] = "stale"
@@ -1056,6 +1134,7 @@ def check_freshness(
                 claim["freshness"] = "possibly_stale"
             else:
                 claim["freshness"] = "stale"
+            claim["needs_revalidation"] = True
 
             claim_changes.append(
                 {
@@ -1076,6 +1155,9 @@ def check_freshness(
             "schema_version": SCHEMA_VERSION,
             "checked_at": now,
             "path_events": path_events,
+            "transitive_paths": sorted(transitive_paths),
+            "needs_revalidation_paths": sorted(needs_revalidation_paths),
+            "full_audit": full_audit,
             "evidence_updates": evidence_updates,
             "affected_claim_ids": sorted(affected_claim_ids),
             "claim_changes": claim_changes,
@@ -1084,6 +1166,62 @@ def check_freshness(
         if write_report:
             write_atomic(state / "freshness_report.json", dump_json(report))
         return report
+
+
+def find_valid_evidence(
+    state: Path,
+    *,
+    path: str = "",
+    symbol: str = "",
+) -> list[dict[str, Any]]:
+    """Return evidence rows that are validity=valid for path/symbol reuse."""
+    try:
+        evidence_doc = load_json(state / "evidence.json")
+    except (OSError, json.JSONDecodeError) as exc:
+        fail(f"Cannot read evidence.json: {exc}")
+    rel = normalize_repo_rel(path) if path else ""
+    sym = symbol.strip()
+    matches: list[dict[str, Any]] = []
+    for row in evidence_doc.get("evidence", []):
+        if not isinstance(row, dict):
+            continue
+        if row.get("validity") != "valid":
+            continue
+        if rel and normalize_repo_rel(str(row.get("path") or "")) != rel:
+            continue
+        if sym and str(row.get("symbol") or "") != sym:
+            continue
+        matches.append(row)
+    return matches
+
+
+def record_run_metrics(repo: Path, state: Path, metrics: dict[str, Any]) -> None:
+    ensure_state_path(repo, state, must_exist=True)
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    from intelligence_index import append_run_metrics
+
+    append_run_metrics(repo, metrics)
+
+
+def doc_lock_path(state: Path, module: str) -> Path:
+    safe = re.sub(r"[^\w.-]+", "_", module.strip()) or "module"
+    lock_dir = state / "doc_locks"
+    lock_dir.mkdir(parents=True, exist_ok=True)
+    return lock_dir / f"{safe}.lock"
+
+
+def acquire_doc_lock(state: Path, module: str) -> Path:
+    path = doc_lock_path(state, module)
+    if path.exists():
+        fail(f"Documentation lock held for module {module}: {path}")
+    write_atomic(path, json.dumps({"module": module, "acquired_at": utc_now()}) + "\n")
+    return path
+
+
+def release_doc_lock(state: Path, module: str) -> None:
+    path = doc_lock_path(state, module)
+    if path.exists():
+        path.unlink()
 
 
 def path_is_forbidden(rel: str) -> bool:
@@ -1711,8 +1849,44 @@ def cmd_check_freshness(args: argparse.Namespace) -> None:
         state,
         write_report=args.write_report,
         sync_checkpoint=args.sync_checkpoint,
+        full_audit=getattr(args, "full_audit", False),
     )
     print(dump_json(report), end="")
+
+
+def cmd_find_evidence(args: argparse.Namespace) -> None:
+    repo = resolve_repo(args.repo)
+    state = parse_output_arg(repo, args.output)
+    ensure_state_path(repo, state, must_exist=True)
+    matches = find_valid_evidence(state, path=args.path or "", symbol=args.symbol or "")
+    for row in matches:
+        print(row.get("id"))
+
+
+def cmd_record_metrics(args: argparse.Namespace) -> None:
+    repo = resolve_repo(args.repo)
+    state = parse_output_arg(repo, args.output)
+    ensure_state_path(repo, state, must_exist=True)
+    try:
+        metrics = json.loads(args.json)
+    except json.JSONDecodeError as exc:
+        fail(f"Invalid --json: {exc}")
+    if not isinstance(metrics, dict):
+        fail("--json must be a JSON object")
+    record_run_metrics(repo, state, metrics)
+    print("metrics recorded")
+
+
+def cmd_doc_lock(args: argparse.Namespace) -> None:
+    repo = resolve_repo(args.repo)
+    state = parse_output_arg(repo, args.output)
+    ensure_state_path(repo, state, must_exist=True)
+    if args.release:
+        release_doc_lock(state, args.module)
+        print(f"released {args.module}")
+    else:
+        path = acquire_doc_lock(state, args.module)
+        print(str(path))
 
 
 def cmd_record_verification(args: argparse.Namespace) -> None:
@@ -1824,7 +1998,29 @@ def build_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="Optionally sync fingerprints from checkpoint first (supplement only)",
     )
+    p_fresh.add_argument(
+        "--full-audit",
+        action="store_true",
+        help="Force revalidation of all claims/evidence (bypass incremental reuse)",
+    )
     p_fresh.set_defaults(func=cmd_check_freshness)
+
+    p_find = sub.add_parser("find-evidence", help="List valid evidence IDs for path/symbol reuse")
+    add_repo(p_find)
+    p_find.add_argument("--path", default="")
+    p_find.add_argument("--symbol", default="")
+    p_find.set_defaults(func=cmd_find_evidence)
+
+    p_metrics = sub.add_parser("record-metrics", help="Append investigation run metrics")
+    add_repo(p_metrics)
+    p_metrics.add_argument("--json", required=True, help="JSON object of measured counters")
+    p_metrics.set_defaults(func=cmd_record_metrics)
+
+    p_dlock = sub.add_parser("doc-lock", help="Acquire/release Module Pack write lock")
+    add_repo(p_dlock)
+    p_dlock.add_argument("--module", required=True)
+    p_dlock.add_argument("--release", action="store_true")
+    p_dlock.set_defaults(func=cmd_doc_lock)
 
     p_ver = sub.add_parser("record-verification")
     add_repo(p_ver)

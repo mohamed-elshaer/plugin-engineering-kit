@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Raise Pass 1 / §21.5 for complementary operational coverage: Organization admin ops, host bootstrap, AI chat stream body, sales create validation depth, finance masters and non-voucher finance ops, Mobile families beyond one invoice type, and screen+permission+controller maps — while keeping stock/GL depth and this-tree idempotency/facade honesty.
+- Incremental Code Intelligence Engine (extend I1/I2): `intelligence_index.py` repo/symbol/call/SQL indexes with fingerprint reuse; transitive `check-freshness` + `--full-audit`; `find-evidence` / `doc-lock` / `record-metrics`; first run keeps full §21.5/§21.9 depth; subsequent runs reinvestigate only invalidated work (`reference.md` §21.11).
+- Speed up understanding runs without cutting depth: investigation write budget (compact traces + backlog only mid-run), inventory only at discovery/resume/new scope, Pass 2 parallelism after Pass 1, and a single Documentation projection after the backlog closes (`reference.md` §21.10).
 - Enforce depth-before-breadth (Pass 1 spine before sibling families) and a Module Pack projection gate so side-effect claims cannot ship without opened facade/job/posting bodies.
 - Tighten Operation-First from real ERP doc diffs: facade-vs-job honesty, multi-SaveChanges partial commits, open AutomaticPosting overrides, orphan SQL with no C# caller, validator shadowing bugs, edit after create/delete, Mobile/AI as module packs, and idempotency predicates only from this tree.
 - Raise Operation-First completion bar: open document-type overrides (not base alone), record Result checked vs discarded, cover create and delete, idempotency lifecycle, and every major family in a module before calling understanding done; Module Pack must pass coverage-depth not just five filenames.
