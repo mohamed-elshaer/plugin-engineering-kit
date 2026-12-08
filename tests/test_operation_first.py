@@ -207,6 +207,12 @@ class OperationFirstTests(unittest.TestCase):
         self.assertIn("Module-family rule", ref)
         self.assertIn("Idempotency", ref)
         self.assertIn("create and delete", ref.lower())
+        self.assertIn("Facade / job honesty", ref)
+        self.assertIn("Multi-`SaveChanges`", ref)
+        self.assertIn("Orphan procedures", ref)
+        self.assertIn("Deployable apps as modules", ref)
+        self.assertIn("foreign-tree", ref)
+        self.assertIn("Mobile and AI app entry points", skill)
         self.assertLessEqual(len(skill.splitlines()), 500)
 
     def test_unknown_not_silently_complete(self) -> None:

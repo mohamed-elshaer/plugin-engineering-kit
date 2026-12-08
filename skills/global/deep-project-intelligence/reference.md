@@ -740,8 +740,15 @@ Status may become `investigated` only when:
 9. Backlog dimensions in §21.4 are each `done`, `unknown`, or `blocked` — never silently skipped.  
 10. **Subtype / override bodies** that the path calls were opened (or listed `Not opened` with symbol names). Never mark inventory/delete/posting behavior `investigated` from a base class alone when a subtype override exists.  
 11. **Invocation vs enforcement:** if a validator or middleware returns a `Result`/status, record whether the caller checks it or discards it. Awaiting alone is not enforcement.  
-12. **Idempotency / duplicate-submit middleware** on the path: protected routes and key lifecycle (register, conflict, delete-on-failure) named or explicitly absent-with-search.  
-13. For document modules: **create and delete/void** (or documented absence of delete) both assessed when both entry points exist in evidence.
+12. **Idempotency / duplicate-submit middleware** on the path: protected routes and key lifecycle (register, conflict, delete-on-failure) named or explicitly absent-with-search. Document **only** the predicate in the opened middleware file for **this** tree — do not copy route helpers or path lists from another checkout or older docs.  
+13. For document modules: **create and delete/void** (or documented absence of delete) both assessed when both entry points exist in evidence.  
+14. **Facade / job honesty:** if a method only schedules a job, say it schedules; do not write “updates balance/ledger” until the job/`Execute` or the method that writes the store columns is opened.  
+15. **Multi-`SaveChanges` / partial commit:** when a workflow calls save (or posts) more than once, document each boundary and what remains committed if a later step fails (e.g. stocktaking close that marks complete then creates shortage/overflow).  
+16. **Posting overrides:** open `AutomaticPosting` (or equivalent) for that document type before claiming Hangfire vs in-request GL.  
+17. **Orphan procedures:** for delete/balance/posting areas, search SQL scripts for related procedures; if a procedure reverses stock/dealer and has **no** C# caller, record it as unused-from-API (with script path) — do not imply the UI delete runs it.  
+18. **Validator bugs in opened code:** shadowed locals, empty `if (...);`, or returns that ignore the comparison — record as verified code behavior when seen.  
+19. **Edit after create/delete:** when create and delete for a document family are `investigated` and an edit/update handler exists in evidence, keep edit on the backlog as critical/high until investigated or explicitly deferred with reason.  
+20. **Deployable apps as modules:** Mobile, AI, offline worker, reporting, or similar separate projects get their own Module Pack (or an explicit out-of-scope README) — do not only scatter their routes inside Sales/Purchase notes.
 
 `partially_investigated` when some dimensions remain open. `blocked` when an external blocker stops progress.
 
@@ -825,9 +832,10 @@ When a major business module has investigated (or externally blocked) critical/h
 #### Honesty when projecting (avoid over-generalization)
 
 - Document **per document-type / override** behavior. Never generalize a base handler’s virtual method (for example `UpdateItemBalance`) to every subtype without opening that override.
-- Distinguish **in-request** side effects from **scheduled jobs** per caller (do not assume every module posts like every other).
+- Distinguish **in-request** side effects from **scheduled jobs** per caller (do not assume every module posts like every other). Scheduling a job is not the same as writing `ItemStores`/`Dealers` in-process.
 - Posted-delete rules, stock restore on delete, and automatic posting must be stated from the opened path — not from a sibling document type.
 - Never invent rules to close gaps that prior documentation mentioned but code did not confirm; leave `[UNKNOWN]` / `Not opened`.
+- Prior documentation from another machine/path may describe different middleware helpers or balance write order. Re-open **this** repository’s files; mark foreign-tree claims `[NEEDS INVESTIGATION]` until matched here.
 
 #### Anti-duplication
 
