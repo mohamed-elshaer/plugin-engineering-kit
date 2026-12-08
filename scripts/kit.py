@@ -85,6 +85,18 @@ PROFILES = {
 
 EXPECTED_SKILLS = 24
 EXPECTED_AGENTS = 9
+TEXT_ENCODING = "utf-8"
+
+
+def read_kit_text(path: Path, *, errors: str | None = None) -> str:
+    """Read kit text as UTF-8. Windows locale encodings reject curly quotes in skills."""
+    if errors is None:
+        return path.read_text(encoding=TEXT_ENCODING)
+    return path.read_text(encoding=TEXT_ENCODING, errors=errors)
+
+
+def write_kit_text(path: Path, text: str) -> None:
+    path.write_text(text, encoding=TEXT_ENCODING)
 
 
 def split_frontmatter(text: str, path: Path) -> tuple[dict[str, str], str]:
@@ -119,7 +131,7 @@ def kit_version() -> str:
     path = ROOT / "VERSION"
     if not path.is_file():
         fail("VERSION file is missing")
-    version = path.read_text().strip()
+    version = read_kit_text(path).strip()
     if not version:
         fail("VERSION file is empty")
     return version
@@ -137,7 +149,7 @@ def check_name(name: str, path: Path) -> None:
 
 
 def validate() -> None:
-    plugin = json.loads((ROOT / ".cursor-plugin" / "plugin.json").read_text())
+    plugin = json.loads(read_kit_text(ROOT / ".cursor-plugin" / "plugin.json"))
     if plugin.get("name") != KIT_ID:
         fail("plugin.json name mismatch")
     version = kit_version()
@@ -153,7 +165,7 @@ def validate() -> None:
         note(f"expected {EXPECTED_SKILLS} skills, found {len(skills)}")
     for folder in skills:
         skill = folder / "SKILL.md"
-        text = skill.read_text()
+        text = read_kit_text(skill)
         meta, body = split_frontmatter(text, skill)
         name = meta.get("name", "")
         description = meta.get("description", "")
@@ -176,7 +188,7 @@ def validate() -> None:
                 note(f"{skill}: links to missing {token}")
 
     for rule in sorted((ROOT / "rules").glob("*.mdc")):
-        text = rule.read_text()
+        text = read_kit_text(rule)
         meta, body = split_frontmatter(text, rule)
         if "alwaysApply" not in meta:
             note(f"{rule}: alwaysApply is required")
@@ -191,7 +203,7 @@ def validate() -> None:
     if len(agents) != EXPECTED_AGENTS:
         note(f"expected {EXPECTED_AGENTS} agents, found {len(agents)}")
     for agent in agents:
-        text = agent.read_text()
+        text = read_kit_text(agent)
         meta, body = split_frontmatter(text, agent)
         check_name(meta.get("name", ""), agent)
         if meta.get("name") != agent.stem:
@@ -226,7 +238,7 @@ def owned(path: Path) -> bool:
     if not path.exists():
         return False
     marker = path / ".kit-id"
-    return marker.is_file() and marker.read_text().strip() == KIT_ID
+    return marker.is_file() and read_kit_text(marker).strip() == KIT_ID
 
 
 def ensure_owned_destination(path: Path) -> None:
@@ -312,13 +324,13 @@ def install_user(
         write_tree(ROOT / name, plugin_dest / name)
     shutil.copy2(ROOT / "README.md", plugin_dest / "README.md")
     shutil.copy2(ROOT / "VERSION", plugin_dest / "VERSION")
-    (plugin_dest / ".kit-id").write_text(KIT_ID + "\n")
+    write_kit_text(plugin_dest / ".kit-id", KIT_ID + "\n")
 
     if skills_dest.exists():
         shutil.rmtree(skills_dest)
     shutil.copytree(ROOT / "skills", skills_dest, ignore=copy_ignore)
     shutil.copy2(ROOT / "VERSION", skills_dest / "VERSION")
-    (skills_dest / ".kit-id").write_text(KIT_ID + "\n")
+    write_kit_text(skills_dest / ".kit-id", KIT_ID + "\n")
 
     installed: list[str] = []
     for folder in (plugin_dest, skills_dest):
@@ -332,7 +344,7 @@ def install_user(
         print(f"User agents copied or updated: {copied}. Existing non-kit files were left in place.")
         print("If the plugin and the user agents folder both load, disable one copy. Prefer the plugin.")
         for path in agents_dest.glob("*.md"):
-            if MARKER in path.read_text(errors="replace"):
+            if MARKER in read_kit_text(path, errors="replace"):
                 installed.append(path.relative_to(home).as_posix())
 
     manifest = {
@@ -342,10 +354,10 @@ def install_user(
         "files": sorted(installed),
     }
     manifest_path = plugin_dest / "installed-manifest.json"
-    manifest_path.write_text(json.dumps(manifest, indent=2) + "\n")
+    write_kit_text(manifest_path, json.dumps(manifest, indent=2) + "\n")
     manifest["files"].append(manifest_path.relative_to(home).as_posix())
     manifest["files"] = sorted(set(manifest["files"]))
-    manifest_path.write_text(json.dumps(manifest, indent=2) + "\n")
+    write_kit_text(manifest_path, json.dumps(manifest, indent=2) + "\n")
 
     print(f"Plugin installed to {plugin_dest}")
     print(f"Skills installed to {skills_dest}")
@@ -365,7 +377,7 @@ def install_pull_hook(repo: Path | None = None) -> None:
     hooks.mkdir(parents=True, exist_ok=True)
     target = hooks / "post-merge"
     source = ROOT / "installer" / "post-merge"
-    if target.exists() and MARKER not in target.read_text(errors="replace"):
+    if target.exists() and MARKER not in read_kit_text(target, errors="replace"):
         print(f"SKIP {target} (exists and is not a kit hook)")
         return
     shutil.copy2(source, target)
@@ -377,7 +389,7 @@ def remove_pull_hook(repo: Path | None = None) -> None:
     target = (repo or ROOT) / ".git" / "hooks" / "post-merge"
     if not target.is_file():
         return
-    if MARKER not in target.read_text(errors="replace"):
+    if MARKER not in read_kit_text(target, errors="replace"):
         print(f"SKIP {target} (exists and is not a kit hook)")
         return
     target.unlink()
@@ -389,7 +401,7 @@ def install_files(files, destination: Path) -> int:
     copied = 0
     for source in files:
         target = destination / source.name
-        if target.exists() and MARKER not in target.read_text(errors="replace"):
+        if target.exists() and MARKER not in read_kit_text(target, errors="replace"):
             print(f"SKIP {target} (exists and is not a kit file)")
             continue
         shutil.copy2(source, target)
@@ -426,7 +438,7 @@ def install_project(profile: str, target: Path) -> None:
         destination = cursor / "skills" / folder.name
         if destination.exists():
             skill = destination / "SKILL.md"
-            if not skill.exists() or MARKER not in skill.read_text(errors="replace"):
+            if not skill.exists() or MARKER not in read_kit_text(skill, errors="replace"):
                 print(f"SKIP {destination} (exists and is not a kit skill)")
                 continue
             shutil.rmtree(destination)
@@ -454,7 +466,7 @@ def verify_install(cursor_home: Path) -> None:
     if not manifest_path.is_file():
         errors.append("installed-manifest.json is missing")
     else:
-        data = json.loads(manifest_path.read_text())
+        data = json.loads(read_kit_text(manifest_path))
         if data.get("kit") != KIT_ID:
             errors.append("manifest kit id does not match")
         if data.get("version") != kit_version():
@@ -493,7 +505,7 @@ def uninstall_user(cursor_home: Path | None) -> None:
     agents = home / "agents"
     if agents.is_dir():
         for path in agents.glob("*.md"):
-            if MARKER in path.read_text(errors="replace"):
+            if MARKER in read_kit_text(path, errors="replace"):
                 path.unlink()
                 print(f"Removed {path}")
     if os.environ.get("KIT_INSTALL_PULL_HOOK") == "1":

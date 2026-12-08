@@ -28,11 +28,33 @@ def run_kit(*args: str) -> subprocess.CompletedProcess[str]:
     )
 
 
+def load_kit_module():
+    spec = importlib.util.spec_from_file_location("kit", KIT)
+    module = importlib.util.module_from_spec(spec)
+    assert spec.loader is not None
+    spec.loader.exec_module(module)
+    return module
+
+
 class InstallerTests(unittest.TestCase):
     def test_validate(self) -> None:
         result = run_kit("validate")
         self.assertEqual(result.returncode, 0, result.stderr or result.stdout)
         self.assertIn("Validated", result.stdout)
+
+    def test_kit_text_io_uses_utf8_on_cp1252_unsafe_bytes(self) -> None:
+        """Windows locale decode must not break install validate on curly quotes."""
+        skill = ROOT / "skills" / "global" / "deep-project-intelligence" / "SKILL.md"
+        raw = skill.read_bytes()
+        with self.assertRaises(UnicodeDecodeError):
+            raw.decode("cp1252")
+        module = load_kit_module()
+        text = module.read_kit_text(skill)
+        self.assertIn("\u201cglobal\u201d", text)
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / "marker.txt"
+            module.write_kit_text(path, "kit:\u201cprobe\u201d\n")
+            self.assertEqual(path.read_bytes(), "kit:\u201cprobe\u201d\n".encode("utf-8"))
 
     def test_missing_cursor_installation(self) -> None:
         missing = Path(tempfile.mkdtemp()) / "absent-cursor"
