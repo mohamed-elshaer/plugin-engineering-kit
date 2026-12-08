@@ -157,7 +157,7 @@
       <tr><td>القسم 8–9 — مراجعة ودفع</td><td>قبل ما ترفع الكود.</td></tr>
       <tr><td>الملحق (آخر الدليل)</td><td>متقدم فقط. <strong>متستخدمهوش</strong> بدل القسم 4.</td></tr>
     </table>
-    <p class="note">الناتج الأساسي للقراءة: مجلد <code>Documentation/</code> (نفس شكل الـPrincipal Architect: Overview / Map / Backend / Frontend / Database / Modules…). للـresume: <code>docs/deep-analysis/operation-backlog.md</code> + <code>execution-traces.md</code> + تقرير الشات.</p>
+    <p class="note">الناتج الأساسي للقراءة: مجلد <code>Documentation/</code> (الملفات التسعة الجذر + لكل موديول: <code>README</code> / <code>DOMAIN</code> / <code>API_AND_UI</code> / <code>WORKFLOWS</code> / <code>INTEGRATION</code>). للـresume: <code>docs/deep-analysis/operation-backlog.md</code> + <code>execution-traces.md</code> + تقرير الشات.</p>
   </section>
 
   <section>
@@ -262,7 +262,7 @@ Hard stop + auto-continue: Do NOT finish, do NOT ask me to resume, and do NOT en
    Keep resume artifacts in docs/deep-analysis/. Also write docs/deep-analysis/project-understanding-report.md and paste a clear summary in this chat. Useful extras only when helpful: domain-glossary.md, history-evidence.md, getting-started.md, change-playbooks.md, comprehension-test.md.</pre>
     <ol class="steps">
       <li>استنى ملخص التقرير في الشات.</li>
-      <li>افتح مجلد <code>Documentation/</code> أولًا (الملفات التسعة + <code>Modules/</code>).</li>
+      <li>افتح مجلد <code>Documentation/</code> أولًا (الملفات التسعة + لكل موديول الملفات الخمسة تحت <code>Modules/&lt;Name&gt;/</code>).</li>
       <li>لو القائمة لسه فيها عمليات critical/high مفتوحة: مش خلصان — الصق <code>Resume operation_first from operation-backlog.md. Continue every still-open critical/high operation until investigated or externally blocked.</code></li>
     </ol>
     <p class="note">قائمة «Still open» طويلة من مسارات مهمة = الران <strong>ناقص</strong>. كمل بنفس الـresume. متخلطش برومبتات الباج/الفيتشر مع الفهم الأول.</p>

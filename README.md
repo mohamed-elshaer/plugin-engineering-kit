@@ -23,7 +23,7 @@ Compatibility notes for Cursor's loader are in [docs/COMPATIBILITY.md](docs/COMP
 ## Features
 
 - Machine install: rules, skills, and subagents for every project opened in Cursor.
-- **Understand a project with one prompt** (`/deep-project-intelligence`, default `operation_first`): map the repo, select critical operations, trace UI→API→DB/jobs/side effects, then write a Principal-Architect-style pack under `Documentation/` (plus resume files under `docs/deep-analysis/`) without editing application source.
+- **Understand a project with one prompt** (`/deep-project-intelligence`, default `operation_first`): map the repo, select critical operations, trace UI→API→DB/jobs/side effects, then write a Principal-Architect-style pack under `Documentation/` — including a five-file Module Pack per major module (`README`, `DOMAIN`, `API_AND_UI`, `WORKFLOWS`, `INTEGRATION`) — plus resume files under `docs/deep-analysis/`, without editing application source.
 - Optional Project Intelligence quick index into `docs/project-context/`.
 - Optional `Mode: full` documentation campaign (Phases 0–11) when you ask for it explicitly.
 - Engineering workflows for plan → implement → review → terminal push gates.
