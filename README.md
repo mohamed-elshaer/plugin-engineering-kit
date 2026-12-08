@@ -23,12 +23,13 @@ Compatibility notes for Cursor's loader are in [docs/COMPATIBILITY.md](docs/COMP
 ## Features
 
 - Machine install: rules, skills, and subagents for every project opened in Cursor.
-- Project Intelligence: a read-only discovery command that writes `docs/project-context/` for the repository you opened.
-- Deep Project Intelligence: an exhaustive, batch-checkpointed audit and multi-source documentation reconciliation workflow writing `docs/deep-analysis/` and `docs/unified/` without editing source code.
-- Safe upgrades: the installer replaces only directories marked with this kit and writes `installed-manifest.json`.
-- Uninstall removes only those owned files.
+- **Understand a project with one prompt** (`/deep-project-intelligence`, default `operation_first`): map the repo, select critical operations, trace UI→API→DB/jobs/side effects, then write what was understood under `docs/deep-analysis/` without editing application source.
+- Optional Project Intelligence quick index into `docs/project-context/`.
+- Optional `Mode: full` documentation campaign (Phases 0–11) when you ask for it explicitly.
+- Engineering workflows for plan → implement → review → terminal push gates.
+- Safe upgrades and uninstall of kit-owned files only.
 
-The machine install does not document a project. Project Intelligence does not modify application source.
+Success criterion: open a new repository, run the one understanding prompt, and get deep operational understanding without staged confirmations. See [docs/architecture/understanding-first-freeze.md](docs/architecture/understanding-first-freeze.md). The Arabic guide makes this explicit in §4: [kit-guide-ar.html](kit-guide-ar.html) / [docs/kit-guide-ar.pdf](docs/kit-guide-ar.pdf).
 
 ## Architecture
 
@@ -121,55 +122,28 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\installer\install.ps1
 
 Then run **Developer: Reload Window** in Cursor.
 
-## Use the kit for a task or a bug
+## Use the kit
 
-Open the parent folder in Cursor with **File → Open Folder**.
-
-```text
-D:\PluginSoft\
-  pluginPlatform\
-  frontend\
-  crm-frontend\
-  plugin-old-backend\
-  edu-pro-frontend\
-  edu-pro-backend\
-```
-
-Run this once. It writes one card and one behavior file per folder. Later prompts do not name folders. The kit chooses them from those files.
-
-```text
-/project-intelligence
-Map this workspace into docs/project-context/.
-Learn every project from its files. Do not assume a business domain or a framework.
-For each project file, read every entry point and route it lists, then write that file's Behavior section before opening the next project.
-Write each Behavior section with the seven parts in reference.md: purpose, entry points, data owned, business rules as implemented, side effects, failure cases, dependents and tests.
-Extract the domain language from enums, statuses, validation messages, UI and localization strings, and permissions into domain-glossary.md. Do not invent meanings.
-Read git history with read-only commands only and write history-evidence.md. Label every row INFERRED. Do not record author emails or secrets.
-Write getting-started.md, lifecycles.md, catalogs.md, and change-playbooks.md. Copy commands from files and cite them. Do not run install, build, migration, or start commands.
-Run the comprehension self-test: answer from docs/project-context/ only, grade against code, fix every miss, re-ask a fresh set, and report the measured scores. Never claim 100% understanding.
-Do not stop after the first flow. A later run continues files that still say "Behavior was not read."
-Follow each call into the file it names, including a file outside that folder, and open the body.
-Record what those files do. Cite each file.
-Mark each statement VERIFIED or UNKNOWN.
-Before marking a name UNKNOWN, search this repository and then the sibling project folders one parent level up, and open the file.
-When two projects contain the same area, search config, startup, and deployment files, then cite which one calls which. If those files still do not say which copy is running, cite the search terms and both paths.
-Copy a public service address from config or .env. Do not copy passwords, tokens, or connection secrets.
-Do not finish while a listed route, job, or method body is still unopened. Do not stop after one sample file in a folder.
-```
-
-When you also want an exhaustive symbol/file registry and want to reconcile zero, one, two, or more existing documentation folders against the real code:
+1. Install once ([INSTALLATION.md](INSTALLATION.md) or [QUICKSTART.md](QUICKSTART.md)), then **Developer: Reload Window**.
+2. Open the application folder (or the parent folder that holds sibling apps).
+3. Paste **one understanding prompt** (same as Arabic guide §4). Do not use the bug/feature prompts for first understanding.
 
 ```text
 /deep-project-intelligence
-Run Phases 0–11: inventory.py, project profile, architecture, lifecycle/middleware, symbols, runtime traces, data/integrations, business-to-code, security/tests/ops, evidence reconciliation, adaptive docs, independent auditor.
-Doc sources (if any): list each folder or label=path here, or omit if none.
-Include sibling folders one parent level up only when called by this repository.
-Load the matching adapters/ file after stack detection. Persist checkpoints after every batch.
-Extract domain language into docs/unified/glossary-and-status-catalog.md.
-Read git history with read-only commands only into docs/deep-analysis/history-evidence.md.
-Write every module document with the nine sections in reference.md, then getting-started, lifecycles, screens, jobs, reports, and change-playbooks.
-Run the comprehension self-test into docs/deep-analysis/comprehension-test.md and the independent auditor; report measured scores. Never claim 100% understanding.
+
+Understand this repository end-to-end from source evidence only (operation_first).
+Do not invent business rules. Do not modify application source or original docs.
+
+1) Map the repository (solutions, frontend, backend, database, jobs, auth, integrations).
+2) Select the critical business operations from evidence and list them once — then proceed immediately.
+3) For each selected operation, trace: screen → API → auth → services → DB/SPs → jobs → inventory/accounting side effects → errors/rollback → cross-module links. Write docs/deep-analysis/execution-traces.md and operation-backlog.md. Label VERIFIED / INFERRED / UNKNOWN / NEEDS INVESTIGATION.
+4) Consolidate architecture, risks, and important shared services. Write useful docs only (domain-glossary.md, history-evidence.md, getting-started.md, change-playbooks.md, comprehension-test.md when helpful).
+5) Finish with docs/deep-analysis/project-understanding-report.md and paste a clear summary in this chat. Never claim 100% understanding.
 ```
+
+Read `docs/deep-analysis/project-understanding-report.md` (and the chat summary). More prompts: [docs/GUIDE.md](docs/GUIDE.md).
+
+### After understanding — bug or task
 
 Bug. Replace the bug text only.
 

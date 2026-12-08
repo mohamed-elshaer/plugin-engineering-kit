@@ -45,7 +45,9 @@ It writes only under `docs/project-context/`. It records manifests, framework ve
 
 Both skills now instruct agents to produce team-grade documents: `domain-glossary.md`, `history-evidence.md` from read-only git, `getting-started.md`, lifecycles and catalogs, `change-playbooks.md`, and `comprehension-test.md` with a measured score (never a claim of 100% understanding). When the command finishes, they must also write a proof report (`project-intelligence-report.md` or `project-understanding-report.md`) and paste a clear summary into the Cursor chat: what was understood, which docs were written, coverage numbers, evidence, and remaining gaps — not “fully understood” just because files exist. See each skill's `reference.md`.
 
-When you want universal project understanding (architecture, lifecycle, middleware, runtime, business-to-code, security, tests, ops) or need to reconcile one, two, or more existing documentation folders against the real code, use `/deep-project-intelligence` Phases 0–11 (or `Deep Reconcile Docs` in `/engineering-workflows`). It keeps `docs/project-context/` intact as the quick index and writes audit registries under `docs/deep-analysis/` and unified reference docs under `docs/unified/`. Framework adapters under the skill's `adapters/` folder are investigation starting points after stack detection.
+**After kit install, use one prompt** for detailed understanding: `/deep-project-intelligence` (default `operation_first` — auto-select critical operations and proceed). Full text: [INSTALLATION.md](../INSTALLATION.md) Step 6, [GUIDE.md](GUIDE.md), `kit-guide-ar.html` §4. Goal: understand the system; docs are an output. See [understanding-first-freeze.md](architecture/understanding-first-freeze.md).
+
+Opt-in documentation campaign: `/deep-project-intelligence` with `Mode: full` (Phases 0–11). Team-grade files may still include `domain-glossary.md`, `history-evidence.md`, `getting-started.md`, `change-playbooks.md`, and `comprehension-test.md`. I1/I2 are optional helpers only.
 
 Run the deterministic inventory initializer from the target repository:
 

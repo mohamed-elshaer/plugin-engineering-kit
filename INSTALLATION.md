@@ -252,67 +252,60 @@ Quit Cursor completely and open it again only when Customize still does not list
 
 Do this after every install and every update.
 
-## Step 6 — Run Project Intelligence
+## Step 6 — Understand the whole project (one prompt)
 
-Project Intelligence reads the repository you have open and writes documentation. It does not modify application source, package files, environment files, or the database.
+After Reload, open the **application** repository (not the kit). Paste **one** prompt into Agent chat. This activates Deep Project Intelligence in `operation_first`, then continues into full system understanding in the same investigation. It does not modify application source.
 
-1. In Cursor, choose **File → Open Folder** and open the application repository. Do not open the kit repository unless you intend to document the kit.
-2. Open the Agent chat. This is the agent panel, not Cursor Tab autocomplete.
-3. Type `/` and choose `project-intelligence`, or paste the prompt below.
-4. Send the message and let the agent finish. It runs `discover.py`, then reads the code to fill sections the scanner marks `UNKNOWN`.
-5. Open `docs/project-context/discovery-report.md` in that same repository.
-6. The other generated files are in `docs/project-context/`. A hidden file, `.discovery.json`, stores the toolkit version and the time of the run.
+1. **File → Open Folder** → application repository (or the parent folder that holds sibling apps).
+2. Open Agent chat (not Tab autocomplete).
+3. Paste the prompt below and send it.
+4. When it finishes, read the chat summary and `docs/deep-analysis/project-understanding-report.md`. Also check `operation-backlog.md` and `execution-traces.md`.
 
-Copy this prompt:
+**Use this one prompt only** for understanding (same as Arabic guide §4). Bug/feature prompts come later — they do not replace this.
 
 ```text
-Run Project Intelligence on this repository.
+/deep-project-intelligence
+
+Understand this repository end-to-end from source evidence only (operation_first).
+Do not invent business rules. Do not modify application source or original docs.
+
+1) Map the repository (solutions, frontend, backend, database, jobs, auth, integrations).
+2) Select the critical business operations from evidence and list them once — then proceed immediately.
+3) For each selected operation, trace: screen → API → auth → services → DB/SPs → jobs → inventory/accounting side effects → errors/rollback → cross-module links. Write docs/deep-analysis/execution-traces.md and operation-backlog.md. Label VERIFIED / INFERRED / UNKNOWN / NEEDS INVESTIGATION.
+4) Consolidate architecture, risks, and important shared services. Write useful docs only (domain-glossary.md, history-evidence.md, getting-started.md, change-playbooks.md, comprehension-test.md when helpful).
+5) Finish with docs/deep-analysis/project-understanding-report.md and paste a clear summary in this chat. Never claim 100% understanding.
 ```
 
-You can also run the scanner yourself from the application repository.
+Deep inventory (deterministic; the agent also runs this):
 
-macOS or Linux, after the machine install:
+```bash
+python3 "$HOME/.cursor/skills/mohamed-senior-engineering-kit/global/deep-project-intelligence/inventory.py" .
+python3 "$HOME/.cursor/skills/mohamed-senior-engineering-kit/global/deep-project-intelligence/project_state.py" init .
+```
+
+Optional Project Intelligence scanner:
 
 ```bash
 python3 "$HOME/.cursor/skills/mohamed-senior-engineering-kit/global/project-intelligence/discover.py" .
 ```
 
-Windows PowerShell:
+Windows PowerShell uses the same paths under `$env:USERPROFILE\.cursor\skills\...` with `python` instead of `python3`.
 
-```powershell
-python "$env:USERPROFILE\.cursor\skills\mohamed-senior-engineering-kit\global\project-intelligence\discover.py" .
-```
-
-A first run ends with `Project context written to` and `Wrote:` followed by file names, then `Preserved: none`. A second run with no source change prints:
-
-```text
-No structural change. Documentation left as-is.
-Preserved edits: none
-```
-
-These files are written whenever the repository can be read:
-
-```text
-docs/project-context/
-  README.md
-  project-overview.md
-  projects.md
-  technology-stack.md
-  architecture.md
-  module-map.md
-  business-domains.md
-  business-workflows.md
-  discovery-report.md
-  .discovery.json
-```
-
-Backend, frontend, database, API, testing, deployment, and security files are added only when the scanner finds evidence for them. Business files say `[UNKNOWN]` until the agent or a person confirms a rule from the source. That label means the fact was not invented.
+Expected deep outputs include `docs/deep-analysis/operation-backlog.md`, `execution-traces.md`, `project-understanding-report.md`, and when gates allow `docs/unified/`. Project Intelligence (if used) writes `docs/project-context/` with `[UNKNOWN]` until a rule is confirmed from source.
 
 ## Step 7 — Use the engineering kit
 
-Open the application repository. Paste one prompt into Agent chat.
+Open the application repository. The first understanding prompt is Step 6. For later work:
 
-Understand an unfamiliar project:
+Resume understanding:
+
+```text
+/deep-project-intelligence
+Resume operation_first from docs/deep-analysis/operation-backlog.md and .checkpoint.json.
+Continue unfinished operations; do not restart from scratch.
+```
+
+Quick Project Intelligence index:
 
 ```text
 /project-intelligence

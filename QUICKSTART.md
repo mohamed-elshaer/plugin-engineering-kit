@@ -32,32 +32,33 @@ The last line must start with `Verified mohamed-senior-engineering-kit` and incl
 
 Open the Command Palette and run **Developer: Reload Window**.
 
-## 4. Run Project Intelligence
+## 4. Understand the project (this one prompt only)
 
-Open an application repository with **File → Open Folder**. Open Agent chat and paste:
+Open the application folder → Agent chat → paste **only** this (same as Arabic guide §4). Other prompts in the guide are for bugs/features **after** understanding — not instead of this.
 
 ```text
-Run Project Intelligence on this repository.
+/deep-project-intelligence
+
+Understand this repository end-to-end from source evidence only (operation_first).
+Do not invent business rules. Do not modify application source or original docs.
+
+1) Map the repository (solutions, frontend, backend, database, jobs, auth, integrations).
+2) Select the critical business operations from evidence and list them once — then proceed immediately.
+3) For each selected operation, trace: screen → API → auth → services → DB/SPs → jobs → inventory/accounting side effects → errors/rollback → cross-module links. Write docs/deep-analysis/execution-traces.md and operation-backlog.md. Label VERIFIED / INFERRED / UNKNOWN / NEEDS INVESTIGATION.
+4) Consolidate architecture, risks, and important shared services. Write useful docs only (domain-glossary.md, history-evidence.md, getting-started.md, change-playbooks.md, comprehension-test.md when helpful).
+5) Finish with docs/deep-analysis/project-understanding-report.md and paste a clear summary in this chat. Never claim 100% understanding.
 ```
 
 ## 5. Read the result
 
-In that application repository, open `docs/project-context/discovery-report.md`.
+In that application repository, open:
 
-The first run also creates:
+- `docs/deep-analysis/project-understanding-report.md`
+- `docs/deep-analysis/operation-backlog.md`
+- `docs/deep-analysis/execution-traces.md`
 
-```text
-docs/project-context/README.md
-docs/project-context/project-overview.md
-docs/project-context/projects.md
-docs/project-context/technology-stack.md
-docs/project-context/architecture.md
-docs/project-context/module-map.md
-docs/project-context/business-domains.md
-docs/project-context/business-workflows.md
-docs/project-context/.discovery.json
-```
+If you ran Project Intelligence only, open `docs/project-context/discovery-report.md` and the other `docs/project-context/` files instead.
 
-Extra files appear only when the repository contains that kind of evidence. Sections marked `[UNKNOWN]` still need a person or the agent to confirm them from the code.
+Sections marked `[UNKNOWN]` / `[NEEDS INVESTIGATION]` still need evidence from opened source paths. Never treat a finished scan as 100% understanding.
 
-Next: [INSTALLATION.md](INSTALLATION.md) step 7 for feature, debug, review, performance, and refactor prompts. If a command failed, use [TROUBLESHOOTING.md](TROUBLESHOOTING.md).
+Next: [INSTALLATION.md](INSTALLATION.md) step 7 for resume, feature, debug, review, performance, and refactor prompts. If a command failed, use [TROUBLESHOOTING.md](TROUBLESHOOTING.md).

@@ -2,13 +2,30 @@
 
 Install first. Skills and agents are not active until they are in Cursor's directories or in the repository you opened. See the README.
 
-## Learn a repository before editing it
+## After install — one prompt for understanding (use only this)
+
+Paste this once on the application repository (`kit-guide-ar.html` §4). Other prompts below are for bugs/features after understanding.
+
+```text
+/deep-project-intelligence
+
+Understand this repository end-to-end from source evidence only (operation_first).
+Do not invent business rules. Do not modify application source or original docs.
+
+1) Map the repository (solutions, frontend, backend, database, jobs, auth, integrations).
+2) Select the critical business operations from evidence and list them once — then proceed immediately.
+3) For each selected operation, trace: screen → API → auth → services → DB/SPs → jobs → inventory/accounting side effects → errors/rollback → cross-module links. Write docs/deep-analysis/execution-traces.md and operation-backlog.md. Label VERIFIED / INFERRED / UNKNOWN / NEEDS INVESTIGATION.
+4) Consolidate architecture, risks, and important shared services. Write useful docs only (domain-glossary.md, history-evidence.md, getting-started.md, change-playbooks.md, comprehension-test.md when helpful).
+5) Finish with docs/deep-analysis/project-understanding-report.md and paste a clear summary in this chat. Never claim 100% understanding.
+```
+
+## Learn a repository quickly (optional index)
 
 ```text
 Run Project Intelligence on this repository.
 ```
 
-This writes `docs/project-context/` and does not change application source. Ask for a feature only after you have read the discovery report. Details are in [usage.md](usage.md).
+This writes `docs/project-context/` and does not change application source. Prefer the one-prompt deep path above when you need end-to-end operational detail. Details are in [usage.md](usage.md).
 
 Type `/` in Agent chat and search for the skill name. A skill with no `disable-model-invocation` flag can also be selected by the agent when the request matches its description. `engineering-report` runs only when you invoke it.
 
@@ -16,11 +33,12 @@ To keep one skill in context for a whole chat, invoke it and pin it as a mode wi
 
 Subagents are separate from skills. Ask for one by name, or mention it with `/principal-tech-lead` when Cursor shows it. The parent agent may also delegate from the agent's description. The lead, security reviewer, and independent reviewer do not edit files.
 
-## Deeply investigate and reconcile existing documentation
+## Documentation-campaign mode (`full`) without Operation-First
 
 ```text
 /deep-project-intelligence
 
+Mode: full.
 Team-grade deliverables (glossary, history evidence, getting-started, lifecycles, catalogs, change playbooks, comprehension test) are required. Deep runs use Phases 0–11 with project profile, middleware/runtime gates, evidence schema, multi-dimension coverage, framework adapters, and an independent auditor. After either command, write the proof report (`project-intelligence-report.md` or `project-understanding-report.md`) and paste a chat summary of what was understood, docs written, coverage, evidence, and gaps. See each skill's `reference.md`. Never claim 100% understanding or that the project is fully understood just because the scan finished; report the measured score.
 Inventory this repository with inventory.py and reconcile all existing documentation sources against the code.
 List doc sources (if any): SourceA=<path>, SourceB=<path>.

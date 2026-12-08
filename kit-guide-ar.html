@@ -142,27 +142,22 @@
   <header class="cover">
     <div class="kicker">ENGINEERING KIT</div>
     <h1>دليل التشغيل</h1>
-    <p>by Mo Elshaer · الإصدار 1.1.0 · ويندوز وماك ولينكس · محدّث: فهم شامل + تقرير إثبات</p>
+    <p>by Mo Elshaer · الإصدار 1.1.0 · ويندوز وماك ولينكس · محدّث: برومبت فهم واحد فقط</p>
   </header>
 
   <section>
-    <h2><span class="num">1</span> الكيت بيعمل إيه</h2>
-    <p>قواعد ومهارات ووكلاء داخل Cursor. بتشتغل على أي مشروع موجود، وتقرأ السلوك من الكود نفسه — مش من تخمين أسماء المجلدات.</p>
+    <h2><span class="num">1</span> اقرأ دي الأول</h2>
+    <p class="ok"><strong>لو عايز تفهم مشروع جديد: استخدم برومبت القسم 4 فقط.</strong> ده اللي بيعمل كل حاجة الفهم (عمليات + باك اند + فرونت + داتابيز + مخاطر + تقرير).</p>
+    <p>باقي البرومبتات في الدليل <strong>مش بديل للفهم</strong>:</p>
     <table>
-      <tr><th>الأمر</th><th>النتيجة</th></tr>
-      <tr><td><code>/project-intelligence</code></td><td>فهرس سريع في <code>docs/project-context/</code> + Behavior + ملفات team-grade + تقرير إثبات في الشات والملف.</td></tr>
-      <tr><td><code>/deep-project-intelligence</code></td><td>فهم عميق Phases 0–11: تصنيف، دورة حياة، middleware، تتبع تشغيل، أعمال↔كود، مراجع مستقل + توثيق موحّد.</td></tr>
-      <tr><td><code>/engineering-workflows</code></td><td>دورة التسليم: فهم، خطة، تنفيذ، اختبار، مراجعة، ثم الدفع من التيرمنال.</td></tr>
+      <tr><th>إيه؟</th><th>امتى؟</th></tr>
+      <tr><td><strong>القسم 4 — برومبت الفهم</strong></td><td>أول مرة تفتح مشروع. الصقه مرة واحدة.</td></tr>
+      <tr><td>القسم 6 — باج</td><td>بعد ما المشروع اتفهم، وعايز تصلّح عيب.</td></tr>
+      <tr><td>القسم 7 — تاسك</td><td>بعد الفهم، وعايز تعمل فيتشر (خطة ثم تنفيذ).</td></tr>
+      <tr><td>القسم 8–9 — مراجعة ودفع</td><td>قبل ما ترفع الكود.</td></tr>
+      <tr><td>الملحق (آخر الدليل)</td><td>متقدم فقط. <strong>متستخدمهوش</strong> بدل القسم 4.</td></tr>
     </table>
-    <table>
-      <tr><th>الملف</th><th>معناه</th></tr>
-      <tr><td><code>docs/project-context/projects.md</code></td><td>كارت المجلدات.</td></tr>
-      <tr><td><code>docs/project-context/projects/...</code></td><td>Behavior لكل مشروع من الكود.</td></tr>
-      <tr><td><code>docs/project-context/project-intelligence-report.md</code></td><td>تقرير إثبات بعد PI: إيه اتفهم، أنهي docs، التغطية، الأدلة، الناقص.</td></tr>
-      <tr><td><code>docs/deep-analysis/</code> و<code>docs/unified/</code></td><td>التحقيق العميق والتوثيق الموحّد.</td></tr>
-      <tr><td><code>docs/deep-analysis/project-understanding-report.md</code></td><td>تقرير إثبات بعد Deep + ملخص إلزامي في Cursor Chat.</td></tr>
-    </table>
-    <p class="note">انتهاء المسح أو وجود كل ملفات القوالب <strong>مش</strong> معناه «المشروع مفهوم بالكامل». التقرير والأرقام هما الإثبات.</p>
+    <p class="note">ملفات الناتج بعد القسم 4: <code>docs/deep-analysis/project-understanding-report.md</code> + <code>operation-backlog.md</code> + <code>execution-traces.md</code>. التقرير في الشات كمان.</p>
   </section>
 
   <section>
@@ -248,56 +243,25 @@ Get-Content .\VERSION</pre>
   </section>
 
   <section>
-    <h2><span class="num">4</span> افهم المشاريع (سريع) — Project Intelligence</h2>
-    <p>مرة في بداية الشغل على workspace. الناتج: كارت + Behavior + glossary وتشغيل أول يوم + <strong>تقرير إثبات في الشات</strong>.</p>
-    <p class="label">الصق في شات الـ Agent</p>
-    <pre>/project-intelligence
-Map this workspace into docs/project-context/.
-Learn every project from its files. Do not assume a business domain or a framework.
-For each project file, read every entry point and route it lists, then write that file's Behavior section before opening the next project.
-Write each Behavior section with the seven parts in reference.md: purpose, entry points, data owned, business rules as implemented, side effects, failure cases, dependents and tests.
-Extract the domain language from enums, statuses, validation messages, UI and localization strings, and permissions into domain-glossary.md. Do not invent meanings.
-Read git history with read-only commands only and write history-evidence.md. Label every row INFERRED. Do not record author emails or secrets.
-Write getting-started.md, lifecycles.md, catalogs.md, and change-playbooks.md. Copy commands from files and cite them. Do not run install, build, migration, or start commands.
-Run the comprehension self-test: answer from docs/project-context/ only, grade against code, fix every miss, re-ask a fresh set, and report the measured scores. Never claim 100% understanding.
-Write docs/project-context/project-intelligence-report.md with what was understood, docs created/updated, coverage numbers with denominators, evidence, and remaining gaps. Paste a clear summary of that report into this Cursor chat. Never say the project is fully understood just because the scan finished.
-Do not stop after the first flow. A later run continues files that still say "Behavior was not read."
-Follow each call into the file it names, including a file outside that folder, and open the body.
-Record what those files do. Cite each file.
-Mark each statement VERIFIED or UNKNOWN.
-Before marking a name UNKNOWN, search this repository and then the sibling project folders one parent level up, and open the file.
-When two projects contain the same area, search config, startup, and deployment files, then cite which one calls which.
-Copy a public service address from config or .env. Do not copy passwords, tokens, or connection secrets.
-Do not finish while a listed route, job, or method body is still unopened.</pre>
-    <ol class="steps">
-      <li>راجع <code>projects.md</code> وملفات Behavior.</li>
-      <li>اتأكد إن الشات فيه ملخص التقرير (مش الملف بس).</li>
-      <li>افتح <code>project-intelligence-report.md</code>: docs المكتوبة، أرقام التغطية، الأدلة، والناقص.</li>
-      <li><code>VERIFIED</code> = من ملف اتفتح. مسار ما اتفتحش = <code>UNKNOWN</code>.</li>
-    </ol>
-  </section>
-
-  <section>
-    <h2><span class="num">5</span> فهم عميق — Deep Project Intelligence (اختياري)</h2>
-    <p>لما تحتاج فهم شامل: معمارية، إقلاع، middleware بنطاقه الحقيقي، تتبع تشغيل، أعمال↔كود، أمن/اختبارات/تشغيل، ومراجع يقدر يعيد فتح التحليل.</p>
+    <h2><span class="num">4</span> فهم المشروع — الصق البرومبت ده بس</h2>
+    <p><strong>ده البرومبت الوحيد اللي تحتاجه عشان تفهم المشروع.</strong> بعد التثبيت و Reload وفتح مجلد الشغل: انسخ → الصق في شات الـ Agent → ابعت → استنى.</p>
     <p class="label">الصق في شات الـ Agent</p>
     <pre>/deep-project-intelligence
-Run Phases 0–11: inventory.py, project profile, architecture, lifecycle/middleware, symbols, runtime traces, data/integrations, business-to-code, security/tests/ops, evidence reconciliation, adaptive docs, independent auditor.
-Doc sources (if any): list each folder or label=path here, or omit if none.
-Include sibling folders one parent level up only when called by this repository.
-Load the matching adapters/ file after stack detection. Persist checkpoints after every batch.
-Extract domain language into docs/unified/glossary-and-status-catalog.md.
-Read git history with read-only commands only into docs/deep-analysis/history-evidence.md.
-Write every module document with the nine sections in reference.md, then getting-started, lifecycles, screens, jobs, reports, and change-playbooks.
-Run the comprehension self-test into docs/deep-analysis/comprehension-test.md and the independent auditor; report measured scores. Never claim 100% understanding.
-Write docs/deep-analysis/project-understanding-report.md with what was understood, docs created/updated, multi-dimension coverage with denominators, evidence, and remaining gaps. Paste a clear summary into this Cursor chat. Never say the project is fully understood just because the scan finished.</pre>
+
+Understand this repository end-to-end from source evidence only (operation_first).
+Do not invent business rules. Do not modify application source or original docs.
+
+1) Map the repository (solutions, frontend, backend, database, jobs, auth, integrations).
+2) Select the critical business operations from evidence and list them once — then proceed immediately.
+3) For each selected operation, trace: screen → API → auth → services → DB/SPs → jobs → inventory/accounting side effects → errors/rollback → cross-module links. Write docs/deep-analysis/execution-traces.md and operation-backlog.md. Label VERIFIED / INFERRED / UNKNOWN / NEEDS INVESTIGATION.
+4) Consolidate architecture, risks, and important shared services. Write useful docs only (domain-glossary.md, history-evidence.md, getting-started.md, change-playbooks.md, comprehension-test.md when helpful).
+5) Finish with docs/deep-analysis/project-understanding-report.md and paste a clear summary in this chat. Never claim 100% understanding.</pre>
     <ol class="steps">
-      <li><code>inventory.py</code> يجرد الملفات بأمان (أسرار مستبعدة بسبب، من غير قراءة محتواها).</li>
-      <li>Phases 0–11 مع <code>adapters/</code> حسب الـ stack (أو generic).</li>
-      <li>الناتج تحت <code>docs/deep-analysis/</code> و<code>docs/unified/</code> عند اكتمال الشروط.</li>
-      <li>في النهاية: <code>project-understanding-report.md</code> + ملخص في الشات.</li>
+      <li>استنى ملخص التقرير في الشات.</li>
+      <li>افتح <code>docs/deep-analysis/project-understanding-report.md</code>.</li>
+      <li>لو وقف في النص: اكتب <code>Resume operation_first from operation-backlog.md</code>.</li>
     </ol>
-    <p class="note">المدخل غير المتتبَّع أو ملف مش <code>Fully Analyzed</code> يمنع اعتبار التوثيق الموحّد مكتملًا. المراجع قد يخفض حالة مكتملة بالغلط.</p>
+    <p class="note">متخلطش: برومبتات الباج/الفيتشر تحت <strong>بعد</strong> الفهم. مش للفهم الأول.</p>
   </section>
 
   <section>
@@ -366,14 +330,12 @@ Do not push if either file is missing.</pre>
   </section>
 
   <section>
-    <h2><span class="num">10</span> ترتيب اليوم</h2>
+    <h2><span class="num">10</span> الترتيب كله في 4 خطوات</h2>
     <ol class="steps">
-      <li>ثبّت الكيت (القسم 2) ثم <strong>Reload Window</strong>.</li>
-      <li>افتح مجلد الشغل الأب (القسم 3).</li>
-      <li>شغّل <code>/project-intelligence</code> وراجع تقرير الإثبات في الشات.</li>
-      <li>اختياري: <code>/deep-project-intelligence</code> للفهم الشامل.</li>
-      <li>باج، أو خطة → موافقة → تنفيذ → مراجعة.</li>
-      <li>جهّز الدفع ثم <code>git push</code> من التيرمنال.</li>
+      <li>ثبّت الكيت (القسم 2) → <strong>Reload Window</strong>.</li>
+      <li>افتح المشروع (القسم 3).</li>
+      <li>الصق <strong>برومبت القسم 4 فقط</strong> → راجع التقرير في الشات.</li>
+      <li>بعد كده: باج (6) أو تاسك (7) → مراجعة (8) → دفع (9) لو محتاج.</li>
     </ol>
   </section>
 
@@ -381,15 +343,23 @@ Do not push if either file is missing.</pre>
     <h2><span class="num">11</span> لو حصل كده</h2>
     <table>
       <tr><th>اللي ظاهر</th><th>اعمل إيه</th></tr>
-      <tr><td><code>Python was not found</code></td><td>ثبّت Python 3 أو شغّل <code>install.ps1</code> (يثبت 3.12 ثم الكيت).</td></tr>
-      <tr><td>المهارة مش ظاهرة في <code>/</code></td><td>Reload Window. لو لسه: اقفل Cursor وافتحه، وتأكد من مسارات القسم 2-و.</td></tr>
-      <tr><td>الرد راح يدور على الويب</td><td>المهارة مش محمّلة. Reload بعد التثبيت واستخدم البرومبتات من الدليل.</td></tr>
-      <tr><td>مجلد تاني مش ظاهر</td><td>افتح المجلد الأب مش ريبو واحد.</td></tr>
-      <tr><td><code>Behavior was not read</code></td><td>أعد برومبت القسم 4 لحد ما Behavior يتكتب.</td></tr>
-      <tr><td>خلص المسح ومفيش ملخص في الشات</td><td>ناقص تقرير الإثبات. اطلب صراحة: اكتب التقرير والصق الملخص في الشات.</td></tr>
-      <tr><td>قال «مفهوم بالكامل» بدون أرقام</td><td>مرفوض. راجع ملف التقرير وأرقام التغطية والفجوات.</td></tr>
-      <tr><td><code>engineering kit: push blocked</code></td><td>الاختبار فشل أو المراجعة مش على الكوميت. نفّذ القسم 9.</td></tr>
+      <tr><td><code>Python was not found</code></td><td>ثبّت Python 3 أو شغّل <code>install.ps1</code>.</td></tr>
+      <tr><td>المهارة مش ظاهرة في <code>/</code></td><td>Reload Window. لو لسه: اقفل Cursor وافتحه.</td></tr>
+      <tr><td>الرد راح يدور على الويب</td><td>المهارة مش محمّلة. Reload واستخدم برومبت القسم 4.</td></tr>
+      <tr><td>خلص ومفيش ملخص في الشات</td><td>اطلب: اكتب التقرير والصق الملخص في الشات.</td></tr>
+      <tr><td>قال «مفهوم بالكامل» بدون أدلة</td><td>مرفوض. راجع <code>project-understanding-report.md</code>.</td></tr>
+      <tr><td>وقف في النص</td><td><code>Resume operation_first from operation-backlog.md</code></td></tr>
+      <tr><td><code>engineering kit: push blocked</code></td><td>القسم 9.</td></tr>
     </table>
+  </section>
+
+  <section>
+    <h2><span class="num">ملحق</span> متقدم — مش للفهم الأول</h2>
+    <p class="note"><strong>متستخدمش اللي تحت بدل القسم 4.</strong> دول حالات خاصة فقط. التفاصيل الكاملة في <code>docs/GUIDE.md</code>.</p>
+    <ul class="steps">
+      <li><code>/project-intelligence</code> — فهرس سريع لكارت المجلدات فقط (مش فهم عمليات كامل).</li>
+      <li><code>/deep-project-intelligence</code> + <code>Mode: full</code> — حملة توثيق ملفات، مش المسار الافتراضي للفهم.</li>
+    </ul>
   </section>
 </body>
 </html>

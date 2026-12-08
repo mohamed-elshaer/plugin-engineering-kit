@@ -1,6 +1,6 @@
 ---
 name: deep-project-intelligence
-description: Performs exhaustive, multi-phase universal project understanding and multi-source documentation reconciliation into docs/deep-analysis/ and docs/unified/ without modifying application source. Use when the user asks to deeply understand any repository, reconcile documentation with code, reverse engineer architecture runtime and business rules, or run deep project intelligence.
+description: Deeply understands an existing repository as one continuous investigation — map the repo, select critical operations, trace UI→API→DB/jobs/side effects, then document verified findings. Default mode is operation_first. Use when the user asks to understand a project, run deep project intelligence, or reconcile docs with code. Never modify application source.
 ---
 
 <!-- kit:mohamed-senior-engineering-kit -->
@@ -9,7 +9,22 @@ description: Performs exhaustive, multi-phase universal project understanding an
 
 Investigate the open repository as an experienced senior team would: architecture, bootstrap, middleware, runtime, data, integrations, business rules, security, tests, and operations. Reconcile zero or more existing documentation sources against code. Never modify application source or delete original documentation.
 
-Follow [reference.md](reference.md) for schemas, evidence, coverage, templates, and auditor rules. After stack detection, load the matching file under [adapters/](adapters/) (or `adapters/generic.md`). Adapters are investigation starting points, not assumptions.
+Follow [reference.md](reference.md) for schemas, evidence, coverage, templates, auditor rules, and **Operation-First Intelligence** (§21). After stack detection, load the matching file under [adapters/](adapters/) (or `adapters/generic.md`). Adapters are investigation starting points, not assumptions.
+
+## Investigation modes
+
+| Mode | When | Gate |
+| --- | --- | --- |
+| `operation_first` | **Default** for Deep Project Intelligence / “understand this project” / Operation-First | One continuous Investigation Context: discover → critical operations → full-path traces → risks → document what was understood. Phase 10 unified docs may be partial; Operation Backlog + §21.5 predicate gate the proof report |
+| `full` | User explicitly asks for `full` / documentation campaign / Phases 0–11 file coverage | Existing Phases 0–11; Phase 10 requires in-scope files `Fully Analyzed` |
+| `critical_path` | User names a shorter critical-path scope | Prefer the Operation Investigation Loop for that scope; do not wait for staged confirmations |
+| `incremental` | Fingerprint/claim drift refresh (v2) | Optional I2 freshness; update affected claims/traces only |
+
+**Success criterion:** same depth of understanding a senior architect would get from one continuous prompt — without stopping the user at every stage. Documentation volume, test counts, and agent counts are not success metrics.
+
+I1/I2 (`project_state.py`) are **optional helpers** for claims/evidence/freshness/verification. They are not required to complete an understanding run and are not the goal.
+
+`/project-intelligence` is unchanged and does not activate these modes.
 
 ## Hard Execution Rules
 
@@ -52,6 +67,51 @@ python3 .cursor/skills/deep-project-intelligence/inventory.py .
 Flags: `--doc-source "Label=path"` (repeatable), `--include-siblings` (one parent level only), `--batch-size 25`, `--refresh` only when explicitly requested. Manual-registry and checkpoint recovery uses [reference.md](reference.md) §1.1. If the script refuses an output path outside the repository, stop.
 
 Verify the inventory accounts for docs, manifests, code, database artifacts, configs, infra, tests, and build/deploy scripts, and that every exclusion has a reason.
+
+Optional knowledge helpers (I1/I2 — **not required** for understanding):
+
+```bash
+python3 "$HOME/.cursor/skills/mohamed-senior-engineering-kit/global/deep-project-intelligence/project_state.py" init .
+```
+
+State lives under `docs/deep-analysis/state/` when used. See [reference.md](reference.md) §19–§20. Never modify application source. Further kit engines are **frozen** — see [docs/architecture/understanding-first-freeze.md](../../../docs/architecture/understanding-first-freeze.md).
+
+## Operation-First Intelligence (`operation_first`) — default understanding path
+
+Treat this as **one continuous Investigation Context** (Principal Architect investigating a production system), not a checklist of documentation jobs. Prefer Business Impact Prioritization: critical business operations over minor utilities and exhaustive file cosmetics. **Understand first; document what you understood.**
+
+**A — Repository Discovery.** Run Phase 0 inventory. Discover solutions, FE/BE apps, DB scripts/SPs, shared libraries, jobs, integrations, auth, tests, config, build/deploy. Do not confuse file discovery with business understanding.
+
+**B — Domain and layer map.** Sketch modules, main entities, transaction types, shared services, cross-module deps, financial/inventory surfaces; deepen backend/frontend/database architecture enough to follow real calls. Avoid exhaustive file-by-file documentation here.
+
+**C — Auth and lifecycle skim.** Trace enough startup/middleware/auth registration to follow operations; deepen per path in the loop.
+
+**D — Critical Operation Selection.** From source evidence (routes, commands, posting/delete/balance symbols, job registrations, module boundaries), write `docs/deep-analysis/operation-backlog.md` ([reference.md](reference.md) §21). Score by financial impact, inventory impact, transaction complexity, cross-module deps, shared services, background processing, integrations, and business criticality. **Select the critical set and proceed immediately.** List the selected operations once in chat. Do **not** wait for staged user confirmation. If the user interrupts with a shorter/longer set, honor that and continue.
+
+**E — Operation Investigation Loop** (for each selected operation). Follow real callers; never infer from names alone. For each operation, record an Operation Execution Trace in `execution-traces.md`:
+
+1. Frontend screen and user action  
+2. Router, state, and API request  
+3. API endpoint and controller  
+4. Middleware, authentication, and authorization  
+5. Services, facades, repositories, shared logic  
+6. Database tables, stored procedures, triggers, transactions  
+7. Background jobs, queues, scheduled execution  
+8. External integrations  
+9. Inventory and accounting side effects  
+10. Validation and business rules  
+11. Error handling, rollback, retries, recovery  
+12. Related operations and cross-module dependencies  
+
+Label every finding `[VERIFIED]` / `[INFERRED]` / `[UNKNOWN]` / `[NEEDS INVESTIGATION]`. Do not claim runtime behavior from registration alone without tracing the path. Update the Operation Backlog after each batch only to resume honestly. Optional: `project_state.py add-claim` / `add-evidence`. Do not let I1/I2 paperwork replace tracing. Investigation must not self-stamp `verified`.
+
+**Operation completion.** Statuses: `not_started` | `in_progress` | `partially_investigated` | `investigated` | `blocked`. Assess dimensions independently. Unknown stays unknown — never silently complete. An operation is `investigated` only when the §21.5 predicate is met.
+
+**Resume.** On a new session: read `operation-backlog.md` and traces; if I1 state exists optionally run `check-freshness`; continue the in-progress operation. Never fabricate continuity that is not in persisted files.
+
+**F–M after prioritized operations.** Consolidate architecture, DB catalog, risks, conventions; close only operation-dependent file gaps; optional doc reconciliation; proof report + chat summary. Prefer business understanding over documentation volume.
+
+If mode is `full`, ignore this spine and use Phases 0–11 below in order.
 
 ## Phase 1 — Project Classification and Technology Detection
 

@@ -132,6 +132,50 @@ class UniversalUnderstandingTests(unittest.TestCase):
         self.assertIn("working tree, the index, or a branch", skill)
         self.assertIn("Not Started`, `Discovered`, `Opened`, `Partially Analyzed`, or `Requires Further Investigation`", skill)
 
+    def test_i1_knowledge_state_artifacts_exist(self) -> None:
+        self.assertTrue((DEEP / "project_state.py").is_file())
+        self.assertTrue((DEEP / "state-templates" / "README.md").is_file())
+        self.assertTrue((DEEP / "state-templates" / "schemas.md").is_file())
+        self.assertTrue((DEEP / "state-templates" / "empty" / "id_sequences.json").is_file())
+        self.assertTrue((DEEP / "roles" / "README.md").is_file())
+        skill = read(DEEP / "SKILL.md")
+        self.assertIn("project_state.py", skill)
+        self.assertIn("not required", skill.lower())
+        reference = read(DEEP / "reference.md")
+        self.assertIn("## 19. Knowledge State", reference)
+        sequences = read(DEEP / "state-templates" / "empty" / "id_sequences.json")
+        self.assertIn('"sequences"', sequences)
+
+    def test_operation_first_artifacts_exist(self) -> None:
+        skill = read(DEEP / "SKILL.md")
+        self.assertIn("operation_first", skill)
+        self.assertIn("Operation-First Intelligence", skill)
+        self.assertIn("## Phase 0", skill)
+        self.assertIn("## Phase 11", skill)
+        reference = read(DEEP / "reference.md")
+        self.assertIn("## 21. Operation-First Intelligence", reference)
+        self.assertTrue(
+            (DEEP / "state-templates" / "operation-backlog.template.md").is_file()
+        )
+        self.assertNotRegex(skill, r"\bAmany\b")
+        self.assertNotRegex(reference, r"\bAmany\b")
+
+    def test_i2_verification_freshness_artifacts_exist(self) -> None:
+        self.assertTrue((DEEP / "state-templates" / "empty" / "verifications.json").is_file())
+        self.assertTrue((DEEP / "roles" / "verification.md").is_file())
+        reference = read(DEEP / "reference.md")
+        self.assertIn("## 20. Verification & Freshness", reference)
+        self.assertIn("check-freshness", reference)
+        self.assertIn("record-verification", reference)
+        skill = read(DEEP / "SKILL.md")
+        self.assertIn("check-freshness", skill)
+        schemas = read(DEEP / "state-templates" / "schemas.md")
+        self.assertIn("verifications.json", schemas)
+        ps = read(DEEP / "project_state.py")
+        self.assertIn("def check_freshness", ps)
+        self.assertIn("def record_verification", ps)
+        self.assertIn("def write_verifier_pack", ps)
+
 
 if __name__ == "__main__":
     unittest.main()

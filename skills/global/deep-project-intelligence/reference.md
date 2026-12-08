@@ -576,3 +576,191 @@ Use the dimensions from §11. Pull counts from `file-analysis-registry.md`, `sym
 - Never write that the project is fully understood merely because the scan finished or every template file exists.
 - The Cursor chat summary must answer: what entered scope, what was actually analyzed, which docs were written, which evidence supports the main claims, and what remains open.
 
+## 19. Knowledge State (`project_state.py`) — I1
+
+Optional additive machine state for Project Intelligence v2. Compatible full deep runs do **not** require it.
+
+### 19.1 Init
+
+```bash
+python3 …/deep-project-intelligence/project_state.py init .
+```
+
+Creates `<repo>/docs/deep-analysis/state/` with `run.json`, `id_sequences.json` (nested `sequences`), `claims.json`, `evidence.json`, `claim_deps.json`, `fingerprints.json`, `aliases.json`, `verifications.json` (I2), and README. Kit docs: [state-templates/](state-templates/).
+
+### 19.2 Authority and projection
+
+- JSON state is the source of truth when present.
+- `project` always writes `knowledge-claims.md` with `<!-- deep-analysis:projected-from-state -->`.
+- Overwrite `evidence-registry.md` only if absent or already projected; preserve unmarked or `<!-- deep-analysis:manual -->` files and write `evidence-registry.projected.md` instead (with a warning).
+- Never overwrite `knowledge-catalog.md`.
+
+### 19.3 Lock, corrupt, IDs
+
+- Writers take `.write.lock` via exclusive create (`O_CREAT|O_EXCL`).
+- Default behavior waits/retries while a live holder owns the lock (serializes concurrent writers). Set `PROJECT_STATE_LOCK_WAIT=0` for fail-fast contention (tests / explicit probe).
+- Stale locks (dead PID or TTL 6h) require `unlock --force`.
+- Invalid JSON / schema-invalid stores are quarantined as `*.corrupt.<timestamp>.json`; use `repair --store <name> --yes` (quarantines kept).
+- Claim IDs are monotonic `CLM-0001` via `sequences.CLM`. `add-claim` allocates and inserts under the same lock.
+
+### 19.4 Deferred
+
+Supervised investigation queue, gap engine, benchmark engine, and `import-catalog` are **not** I1/I2. Verification & freshness: §20.
+
+## 20. Verification & Freshness (`project_state.py`) — I2
+
+Optional. Compatible full deep runs do **not** require these commands.
+
+### 20.1 Evidence
+
+```bash
+python3 …/project_state.py add-evidence . --path src/Foo.cs --supports CLM-0001 --symbol Foo.Save --layer backend
+```
+
+Records fingerprints (`content_fingerprint`, `path_fingerprint`), links claims, updates `claim_deps.json` under one lock.
+
+### 20.2 Freshness (live hashes)
+
+```bash
+python3 …/project_state.py check-freshness .
+python3 …/project_state.py check-freshness . --write-report   # optional state/freshness_report.json
+```
+
+- Primary check: **live file hashes** of evidence paths. Checkpoint sync (`--sync-checkpoint`) is optional supplement only.
+- Changed → evidence `content_changed`; missing → `path_missing`.
+- Only claims linked via evidence / `claim_deps` are marked; unrelated claims stay fresh.
+- Previously `verified` / `partially_verified` → claim `verification_status=stale` and `freshness=stale` (**not** `rejected`).
+- Rename heuristic (`candidate_moves`) is **off** by default.
+- Never auto-promotes to `verified`.
+
+### 20.3 Independent verification
+
+```bash
+python3 …/project_state.py write-verifier-pack . --claim CLM-0001
+python3 …/project_state.py record-verification . --claim CLM-0001 --result verified \
+  --rationale "…" --reinspected-paths "src/Foo.cs"
+```
+
+- Pack dirs: `state/verifier_packs/VERPACK-CLM-####-<UTC>/` (timestamp; does **not** consume `VER` sequence).
+- Pack includes allowlist + forbidden (benchmark requirements / reconciliation / investigator notes); omits investigator conclusions and expected answers.
+- Only `record-verification` may set `verified` | `partially_verified` | `rejected` | `conflicted`.
+- Role brief: [roles/verification.md](roles/verification.md).
+- **Isolation honesty:** Python enforces pack contents, forbidden-path refusal on `record-verification`, and live/fingerprint gates for `verified`/`partially_verified`. Fresh Task isolation, not opening FORBIDDEN files, and not inheriting investigator chat are **agent/orchestrator responsibilities** (best-effort). See completion report isolation matrix. Design §9 limitations still apply.
+
+### 20.4 Migration
+
+```bash
+python3 …/project_state.py migrate-i2 .
+```
+
+Creates missing `verifications.json`; backfills evidence I2 default fields without deleting rows or wiping claims.
+
+### 20.5 Still deferred
+
+Investigation queue (I3), gap engine (I4), benchmark (I5), scenario harness (I6+). Operation-First Intelligence is an **instructional** DPI mode (§21); it does not add Python tracing engines.
+
+## 21. Operation-First Intelligence
+
+**Default** understanding mode for Deep Project Intelligence. Product terms only: Operation-First Intelligence, Operation Investigation Loop, Operation Backlog, Operation Execution Trace, Investigation Context, Business Impact Prioritization.
+
+Success criterion: same depth as a continuous Principal-Architect investigation prompt — understand first, document second — without staged user gates. See `docs/architecture/understanding-first-freeze.md`.
+
+### 21.1 Activation
+
+- **Default** whenever the user runs Deep Project Intelligence / asks to understand the project / names `operation_first` or Operation-First Intelligence.
+- **`full`** only when the user explicitly asks for `full`, a Phases 0–11 documentation campaign, or file-coverage reconciliation.
+- `/project-intelligence` is unaffected.
+
+### 21.2 How it differs from `full`
+
+| | `operation_first` (default) | `full` (opt-in) |
+| --- | --- | --- |
+| Primary driver | Selected critical operations + Operation Investigation Loop | Phase order + file/symbol coverage |
+| Phase 10 gate | Selected operations meet §21.5 predicate; list out-of-scope areas; unified docs may be partial | In-scope files `Fully Analyzed` |
+| File batches | After operations; only close gaps for operation dependencies | Large middle phase |
+| Continuity | Operation Backlog + checkpoints; I1/I2 optional helpers | Checkpoint + registries |
+
+### 21.3 Operation Backlog (`docs/deep-analysis/operation-backlog.md`)
+
+Create under the **target** repository. Kit ships the empty template at [state-templates/operation-backlog.template.md](state-templates/operation-backlog.template.md). Preserve `<!-- deep-analysis:manual -->` if present; otherwise the agent maintains the file as generated investigation state.
+
+Required columns / fields:
+
+| Field | Content |
+| --- | --- |
+| Operation ID | Stable id, e.g. `OP-SALES-POST` |
+| Name | Business operation name |
+| Business domain | Module/domain |
+| Priority | critical / high / medium / low |
+| Selection status | candidate / selected / deferred / rejected (`selected` = in the active investigation set; agent may auto-select) |
+| Investigation status | `not_started` \| `in_progress` \| `partially_investigated` \| `investigated` \| `blocked` |
+| Scope | Current investigation scope notes |
+| Dimensions done | Subset of §21.4 dimensions completed |
+| Unresolved questions | Open links |
+| Claim IDs | I1 `CLM-####` references only (no duplicated claim bodies) |
+| Evidence IDs | I1 `EVD-####` references only |
+| Related operations | Other `OP-*` ids |
+| Last checkpoint | UTC timestamp + summary |
+| Next action | Concrete next investigation step |
+| Blockers | Limitations (live DB, missing source, etc.) |
+
+Do not store full claim/evidence/fingerprint/verification payloads in the backlog — reference I1/I2 state IDs.
+
+### 21.4 Investigation dimensions (Operation Investigation Loop)
+
+For each selected operation, assess independently:
+
+1. Frontend path (screen, action, client call)  
+2. API path (route, controller)  
+3. Authorization path (middleware/authn/authz on the path)  
+4. Backend execution path (services, facades, repositories, shared logic)  
+5. Database reads/writes (tables, SPs, triggers, transactions)  
+6. Background processing (jobs, queues, schedules)  
+7. Integration effects  
+8. Inventory effects  
+9. Accounting / financial effects  
+10. Error and recovery behavior  
+11. Cross-module dependencies  
+12. Validation / business rules on the path  
+
+Never mark a dimension complete from filenames or class names alone. Never treat static registration as verified runtime without path evidence. Unknown stays unknown.
+
+### 21.5 Operation completion predicate
+
+Status may become `investigated` only when:
+
+1. An Operation Execution Trace exists in `execution-traces.md` with file:symbol evidence and no invented hops (§13).  
+2. Sync vs async/job boundary is explicit (or UNKNOWN with search terms).  
+3. DB writes/SPs named or UNKNOWN with search terms.  
+4. Authz/tenancy on path named or absent-with-search.  
+5. Error/rollback/retry/recovery at least partially traced or documented absence.  
+6. Related modules listed.  
+7. High-risk checklist considered: financial calculations, transactions, authentication, authorization, multi-tenancy, data deletion, inventory and balances, integrations, offline synchronization, backward compatibility.  
+8. Unresolved segments listed in `unresolved-investigation-register.md` when applicable.  
+9. Backlog dimensions in §21.4 are each `done`, `unknown`, or `blocked` — never silently skipped.
+
+`partially_investigated` when some dimensions remain open. `blocked` when an external blocker stops progress.
+
+### 21.6 Candidate selection and Business Impact Prioritization
+
+Generate candidates from repository evidence (entry points, posting/delete/balance symbols, job registrations, module boundaries, adapters). Prioritize by financial impact, inventory impact, transaction complexity, cross-module dependencies, shared services, background processing, external integrations, and business criticality. **Auto-select the critical set and proceed** — list selections once in chat; do not block waiting for staged confirmation. Honor a user interrupt that narrows or expands the set. Prefer critical operations over minor utilities.
+
+### 21.7 Resume and Investigation Context
+
+Before continuing in a new session:
+
+1. Read `operation-backlog.md` and the in-progress operation’s trace.  
+2. Load referenced claim/evidence IDs from `docs/deep-analysis/state/` when present.  
+3. Run `project_state.py check-freshness` when state exists; do not auto-reject claims.  
+4. Confirm cited paths still exist; mark drift in backlog.  
+5. Continue from **Next action** — do not invent prior chat memory.
+
+### 21.8 I1/I2 integrity (optional helpers; unchanged contracts)
+
+- I1/I2 are **helpers**, not the understanding goal. An understanding run may finish without initializing state.  
+- When used: investigation discovers; I1 captures claims/evidence/deps; I2 freshness and independent verification.  
+- Freshness never auto-rejects. Only `record-verification` sets verified/partial/rejected/conflicted.  
+- Append-only verification history. Verifier isolation rules in §20 unchanged.  
+- No parallel claim store inside the Operation Backlog.  
+- Further kit engines beyond this are frozen (`understanding-first-freeze.md`).
+

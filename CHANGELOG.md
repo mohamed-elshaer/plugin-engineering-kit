@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Simplify Arabic guide: one understanding prompt only (§4); other prompts marked as post-understanding (bug/feature) or advanced appendix; rebuild PDF.
+- Freeze further kit feature expansion; success = autonomous deep understanding like the original Principal-Architect prompt (`docs/architecture/understanding-first-freeze.md`).
+- Make `operation_first` the **default** Deep Project Intelligence path; `full` Phases 0–11 opt-in only; auto-select critical operations and proceed (no staged confirmation); I1/I2 remain optional helpers.
+- Add a single post-install master prompt as the primary path in `kit-guide-ar.html` §4, `INSTALLATION.md` Step 6, `docs/GUIDE.md`, and `docs/usage.md`; rebuild `docs/kit-guide-ar.pdf`.
 - Refresh `kit-guide-ar.html` / `docs/kit-guide-ar.pdf` with clearer install steps (prerequisites → clone → mac/Windows install → Reload → verify) and the new universal-understanding + proof-report workflow.
 - After `/project-intelligence` and `/deep-project-intelligence`, require a developer proof report on disk (`docs/project-context/project-intelligence-report.md` or `docs/deep-analysis/project-understanding-report.md`) and a Cursor chat summary: docs written, coverage numbers with denominators, evidence, and remaining gaps — never “project fully understood” just because the scan finished.
 - Upgrade `/deep-project-intelligence` into a universal project understanding engine (Phases 0–11): project profile, lifecycle/middleware registries, runtime and business-to-code gates, multi-dimension coverage, evidence claim schema, framework adapters, and an independent auditor that may reopen and downgrade false completions. `inventory.py` / `discover.py` behavior unchanged. Phase map: old Step 0→Phase 0; old 1–2→Phase 0–1; old 3→Phases 2–8; old 4–6→Phase 9; old 7→Phase 10; old 8–9→Phase 11 (see `reference.md` §1.2).
