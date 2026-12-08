@@ -33,6 +33,8 @@ Operation-First (instructional mode): copy `operation-backlog.template.md` to th
 
 Architect Module Pack: use templates under `module-pack/` when writing `Documentation/Modules/<Module>/` (five files per module). See `reference.md` §21.9.
 
+Pass 1 topic seed for ERP-like Plugin trees: `benchmark-topic-catalog.md` (§21.12) — seed `operation-backlog.md` from catalog × evidence in one pass.
+
 ## Safety
 
 - Exclusive `.write.lock` (`O_CREAT|O_EXCL`)
