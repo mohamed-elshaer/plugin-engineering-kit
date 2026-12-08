@@ -22,7 +22,9 @@ Numbered steps from opened code:
 
 Side effects after save (stock, dealer, GL, jobs, integrations) — name in-request vs scheduled job.  
 Error / rollback notes (what is swallowed, what returns a named error).  
-Document-type overrides: open the override; do not assume the base virtual method’s behavior.
+Document-type overrides: open the override; do not assume the base virtual method’s behavior.  
+Say whether validator/`Result` returns are checked or discarded.  
+Cover create and delete (or state delete Not opened). Sibling families in this module that were not traced stay in Coverage — do not imply the standard path applies to them.
 
 ```text
 UI -> API -> Handler -> … -> DB / Job

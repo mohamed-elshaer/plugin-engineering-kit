@@ -20,7 +20,7 @@ Follow [reference.md](reference.md) for schemas, evidence, coverage, templates, 
 | `critical_path` | User names a shorter critical-path scope | Prefer the Operation Investigation Loop for that scope; do not wait for staged confirmations |
 | `incremental` | Fingerprint/claim drift refresh (v2) | Optional I2 freshness; update affected claims/traces only |
 
-**Success criterion:** same depth of understanding a senior architect would get from one continuous prompt — without stopping the user at every stage. Documentation volume, test counts, and agent counts are not success metrics.
+**Success criterion:** same depth of understanding a senior architect would get from one continuous prompt — without stopping the user at every stage. A developer who opens any written `Documentation/Modules/<Module>/` folder can work from create/delete (and each major document-type family found in that module) with side effects, errors, and explicit unknowns — without asking a teammate and without reading `docs/deep-analysis/` first. Five empty or pointer-only module files are failure. Documentation volume, test counts, and agent counts are not success metrics.
 
 **Do not stop early — auto-continue.** Treat understanding as one continuous loop until done:
 
@@ -101,19 +101,19 @@ Treat this as **one continuous Investigation Context** (Principal Architect inve
 1. Frontend screen and user action  
 2. Router, state, and API request  
 3. API endpoint and controller  
-4. Middleware, authentication, and authorization  
-5. Services, facades, repositories, shared logic  
+4. Middleware, authentication, and authorization (including whether middleware `Result`/status is **checked** or only awaited/discarded)  
+5. Services, facades, repositories, shared logic — **open each document-type override** (e.g. delete/create subtype methods); never treat the shared base virtual as the subtype behavior  
 6. Database tables, stored procedures, triggers, transactions  
-7. Background jobs, queues, scheduled execution  
+7. Background jobs, queues, scheduled execution vs in-request side effects  
 8. External integrations  
-9. Inventory and accounting side effects  
-10. Validation and business rules  
-11. Error handling, rollback, retries, recovery  
+9. Inventory and accounting side effects (create **and** delete/void paths when both exist)  
+10. Validation and business rules (including empty-statement / always-fail branches when present in opened code)  
+11. Error handling, rollback, retries, recovery, idempotency key lifecycle when middleware exists on the path  
 12. Related operations and cross-module dependencies  
 
 Label every finding `[VERIFIED]` / `[INFERRED]` / `[UNKNOWN]` / `[NEEDS INVESTIGATION]`. Do not claim runtime behavior from registration alone without tracing the path. Update the Operation Backlog after each batch only to resume honestly. Optional: `project_state.py add-claim` / `add-evidence`. Do not let I1/I2 paperwork replace tracing. Investigation must not self-stamp `verified`.
 
-**Operation completion.** Statuses: `not_started` | `in_progress` | `partially_investigated` | `investigated` | `blocked`. Assess dimensions independently. Unknown stays unknown — never silently complete. An operation is `investigated` only when the §21.5 predicate is met.
+**Operation completion.** Statuses: `not_started` | `in_progress` | `partially_investigated` | `investigated` | `blocked`. Assess dimensions independently. Unknown stays unknown — never silently complete. An operation is `investigated` only when the §21.5 predicate is met. Finishing only “happy-path create” while delete, posting, or a sibling document-type family in the same module remains unopened is **not** module completion — keep those items on the backlog as critical/high when evidence showed them.
 
 **Resume.** On a new session: read `operation-backlog.md` and traces; if I1 state exists optionally run `check-freshness`; continue the in-progress operation. Never fabricate continuity that is not in persisted files.
 

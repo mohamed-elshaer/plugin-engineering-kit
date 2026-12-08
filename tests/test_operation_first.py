@@ -195,6 +195,20 @@ class OperationFirstTests(unittest.TestCase):
         self.assertIn("Success criterion", freeze)
         self.assertIn("Freeze", freeze)
 
+    def test_coverage_depth_requires_overrides_and_enforcement(self) -> None:
+        skill = read(DEEP / "SKILL.md")
+        self.assertIn("open each document-type override", skill)
+        self.assertIn("checked", skill.lower())
+        self.assertIn("discarded", skill.lower())
+        self.assertIn("coverage-depth", read(DEEP / "reference.md").lower() or "Coverage-depth")
+        ref = read(DEEP / "reference.md")
+        self.assertIn("Coverage-depth test", ref)
+        self.assertIn("Invocation vs enforcement", ref)
+        self.assertIn("Module-family rule", ref)
+        self.assertIn("Idempotency", ref)
+        self.assertIn("create and delete", ref.lower())
+        self.assertLessEqual(len(skill.splitlines()), 500)
+
     def test_unknown_not_silently_complete(self) -> None:
         skill = read(DEEP / "SKILL.md")
         self.assertIn("never silently complete", skill)

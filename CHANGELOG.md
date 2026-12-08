@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Raise Operation-First completion bar: open document-type overrides (not base alone), record Result checked vs discarded, cover create and delete, idempotency lifecycle, and every major family in a module before calling understanding done; Module Pack must pass coverage-depth not just five filenames.
 - Require a five-file Module Pack under `Documentation/Modules/<Module>/` (`README`, `DOMAIN`, `API_AND_UI`, `WORKFLOWS`, `INTEGRATION`) so each module is a self-contained daily reference; ship templates under `state-templates/module-pack/`; refresh README Features and rebuild `docs/kit-guide-ar.pdf` from the Arabic HTML guide.
 - Auto-continue understanding runs: after each batch immediately start the next critical/high item; do not ask the user to resume or stop on status-only summaries.
 - Make `Documentation/` the primary human-readable deliverable for understanding runs (Principal-Architect pack shape: Overview, maps, architectures, modules); keep resume state in `docs/deep-analysis/`.

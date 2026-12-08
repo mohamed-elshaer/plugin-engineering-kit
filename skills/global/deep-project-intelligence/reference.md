@@ -737,9 +737,15 @@ Status may become `investigated` only when:
 6. Related modules listed.  
 7. High-risk checklist considered: financial calculations, transactions, authentication, authorization, multi-tenancy, data deletion, inventory and balances, integrations, offline synchronization, backward compatibility.  
 8. Unresolved segments listed in `unresolved-investigation-register.md` when applicable.  
-9. Backlog dimensions in §21.4 are each `done`, `unknown`, or `blocked` — never silently skipped.
+9. Backlog dimensions in §21.4 are each `done`, `unknown`, or `blocked` — never silently skipped.  
+10. **Subtype / override bodies** that the path calls were opened (or listed `Not opened` with symbol names). Never mark inventory/delete/posting behavior `investigated` from a base class alone when a subtype override exists.  
+11. **Invocation vs enforcement:** if a validator or middleware returns a `Result`/status, record whether the caller checks it or discards it. Awaiting alone is not enforcement.  
+12. **Idempotency / duplicate-submit middleware** on the path: protected routes and key lifecycle (register, conflict, delete-on-failure) named or explicitly absent-with-search.  
+13. For document modules: **create and delete/void** (or documented absence of delete) both assessed when both entry points exist in evidence.
 
 `partially_investigated` when some dimensions remain open. `blocked` when an external blocker stops progress.
+
+**Module-family rule:** when evidence shows multiple document-type handlers in one module (for example separate POS, restaurant, return, or concrete commands beside standard sales), each family is its own backlog item (or an explicit deferred/blocked row with reason). Tracing only the standard create path does **not** complete the module.
 
 ### 21.6 Candidate selection and Business Impact Prioritization
 
@@ -803,9 +809,11 @@ When a major business module has investigated (or externally blocked) critical/h
 
 **Self-containment test:** a new developer who opens only that module folder can answer responsibility, main rules, main screens/APIs, main workflows and side effects, and critical relationships — without reading `docs/deep-analysis/` first. Optional footer link to a trace id is allowed; it is never a substitute for prose.
 
+**Coverage-depth test (not file-count):** for every critical/high operation family of that module that reached `investigated`, `WORKFLOWS.md` states numbered steps, side effects (stock/dealer/GL/jobs), and error/rollback notes from opened overrides. Families still `not_started` / `partially_investigated` appear in Coverage as `Not opened` — never summarized as if the standard path applies to them.
+
 **Empty headings fail.** Every required section holds code-backed content or an explicit `Not opened in this pass` / `[UNKNOWN]` / `[NEEDS INVESTIGATION]`.
 
-**Partial packs are preferred to fake completeness.** If only sales create/delete were investigated, write the five files with honest Coverage and fill WORKFLOWS for those operations only. Modules with no selected operations: omit the folder, or a README that states out-of-scope — never five empty shells.
+**Partial packs are preferred to fake completeness.** If only some families were investigated, write the five files with honest Coverage and fill WORKFLOWS for those operations only — then **return to the Operation Investigation Loop** for remaining critical/high families before calling the module or run done. Modules with no selected operations: omit the folder, or a README that states out-of-scope — never five empty shells.
 
 #### Projection from investigation (not a new pipeline)
 
@@ -839,5 +847,5 @@ When a major business module has investigated (or externally blocked) critical/h
 
 #### Practical success gate (example: Sales)
 
-When `Documentation/Modules/Sales/` is in scope, a reader using **only** that folder must be able to answer: responsibility/registration; domain rules affecting invoice create; create/delete routes and screens; create and delete workflows including stock/dealer/GL/jobs and failure behavior; integration callers/callees; and what remains unopened. Adapt the same gate to other modules.
+When `Documentation/Modules/Sales/` is in scope, a reader using **only** that folder must be able to answer: responsibility/registration; domain rules affecting invoice create; create/delete routes and screens; **standard create and delete** workflows including stock/dealer/GL/jobs and failure behavior (delete stock behavior from the **sales delete override**, not the shared base alone); whether safe/validator results are enforced or discarded; each other major sales-family type found in evidence (POS, restaurant, returns, concrete, …) either documented from opened overrides or listed Not opened; integration callers/callees; idempotency on those routes if middleware exists; and what remains unopened. Adapt the same gate to other modules.
 
