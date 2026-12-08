@@ -48,8 +48,9 @@ Numbered steps from **Body-traced** code only (cite lines). If reading stopped m
 | Other (serials, source consumed qty, …) | … | … |
 
 Error / rollback notes — **named** result/error identifiers; discarded `Result` checks; try/catch that still returns success after save when present.  
+When a balance/stock validator is Body-traced: list **every opened branch in source order** (do not collapse to one outcome). Say whether the caller checks or discards the result (cite line).  
 Document-type overrides: open the override; do not assume the base virtual.  
-Sibling families not traced stay in Coverage — do not imply the standard path applies.
+Sibling families not traced stay in Coverage — do not imply the standard path applies. Do not add POS/restaurant/returns prose in this module until the standard sales create+delete §21.12 checklist is complete.
 
 ```text
 UI -> API -> Handler -> … -> DB / Job

@@ -561,12 +561,20 @@ Use the dimensions from §11. Pull counts from `file-analysis-registry.md`, `sym
 | Item | Why | Label |
 | --- | --- | --- |
 
+## Fact checklist (§21.12)
+| Fact row (sales / root / finance / org / AI) | Status | Citation or Not opened |
+| --- | --- | --- |
+| … | Body-traced / Not opened | `path:symbol:lines` or search note |
+
+Sibling Module Pack volume does **not** clear empty rows. File/word count is not the metric.
+
 ## Consistency check
 - [ ] Every path in the documentation table exists on disk (or is explicitly `N/A — not present in repository`).
 - [ ] No row claims Traced/Verified without matching registry or trace evidence.
 - [ ] Coverage denominators match the cited sources (do not invent totals).
 - [ ] This report does **not** say the project is fully understood, 100% understood, or that finishing the scan equals complete understanding.
 - [ ] Independent auditor reopen/downgrade actions (if any) are reflected in the coverage and gaps sections.
+- [ ] §21.12 Fact checklist table is present; Pass 2 siblings were not projected while sales/root checklist rows that exist in evidence stayed empty.
 ```
 
 ### 18.2 Rules
@@ -574,7 +582,8 @@ Use the dimensions from §11. Pull counts from `file-analysis-registry.md`, `sym
 - Count only what this run actually did.
 - Creating every template file is not proof of understanding.
 - Never write that the project is fully understood merely because the scan finished or every template file exists.
-- The Cursor chat summary must answer: what entered scope, what was actually analyzed, which docs were written, which evidence supports the main claims, and what remains open.
+- Fact completeness (§21.12) beats Module Pack file count and word count from extra families.
+- The Cursor chat summary must answer: what entered scope, what was actually analyzed, which docs were written, which evidence supports the main claims, what remains open, and how many §21.12 checklist rows are Body-traced vs Not opened.
 
 ## 19. Knowledge State (`project_state.py`) — I1
 
@@ -785,18 +794,18 @@ Generate candidates from repository evidence (entry points, posting/delete/balan
 
 #### Depth before breadth
 
-Select the full family set, but **investigate in two passes**:
+Select the full family set, but **investigate in two passes**. **Sibling volume does not replace spine depth:** writing POS/restaurant/returns while standard sales create+delete still lacks the §21.12 fact checklist is a **failed** run — even if Module Pack file count or word count looks high.
 
 | Pass | Investigate first (when present in evidence) | Then |
 | --- | --- | --- |
-| **1 — Depth spine** | Standard sales create+delete (overrides + create validators: discount/credit/stock/line-cost freeze); purchase create+delete + `AutomaticPosting` body; stocktaking close with each save/post boundary; GL post/unpost + source posted-flag; item and dealer balance through facade **and** job/`Execute`; orphan reverse-balance SQL candidates; idempotency predicate from **this** tree only; Organization ops (branch/user/login/company/fiscal/locked-period/license) beyond token issue; host bootstrap (CORS/SignalR/clients/startup/config key names); AI chat **stream** path when present; Mobile entry points beyond a single invoice type when present; finance masters + non-voucher finance ops when present | Do not start Pass 2 until these are `investigated` or externally `blocked` |
-| **2 — Breadth families** | POS, restaurant, returns, concrete, quotations/orders/contracts/reservations/under-review, safe open/close, ZATCA/QR job **bodies**, other integrations, remaining Mobile/AI tools | After Pass 1 |
+| **1 — Depth spine** | **Standard sales create+delete to §21.12 checklist completeness** (not a short summary); purchase create+delete + `AutomaticPosting` body; stocktaking close; GL post/unpost + dual posting-query / dynamic SQL when present; item and dealer balance through facade **and** job/`Execute`; orphan reverse-balance SQL candidates; idempotency from **this** tree only; Organization admin including **password-change steps**; host bootstrap including **connection-string key names**, facade **Register* order** (and which modules lack Register*), second-product/host DB switch when present; **FRONTEND stack facts** (state, HTTP client, router mode, UI kit, validation, i18n); **DATABASE map** (DB projects + procedure inventory); finance masters + allowance/transfer/settlement/cost-center/account-group when present; AI **SendStream**/provider + tool loop + busy/timeout when present; Mobile families beyond one invoice type | Do **not** Body-trace or project Pass 2 sibling families until Pass 1 checklist rows that exist in evidence are `investigated` or externally `blocked` |
+| **2 — Breadth families** | POS, restaurant, returns, concrete, quotations/orders/contracts/reservations/under-review, safe open/close, ZATCA/QR job **bodies**, other integrations, remaining Mobile/AI tools | **Only after** Pass 1 |
 
-A run that documents many sibling families while Pass 1 items stay shallow or unopened is **not** complete, even if `Documentation/Modules/` looks populated.
+A run that documents many sibling families while Pass 1 items stay shallow or unopened is **not** complete, even if `Documentation/Modules/` looks populated or total words rise from extra families.
 
 #### Pass 2 parallelism
 
-After Pass 1 depth spine items that exist in evidence are `investigated` or externally `blocked`, investigate independent Pass 2 families **in parallel** when the session can dispatch subagents. Each family must still meet the §21.5 predicate on its own opened path. If parallel dispatch is unavailable, continue sequentially. Do not start Pass 2 work that shares an unopened write path still owed to Pass 1.
+After Pass 1 depth spine items that exist in evidence are `investigated` or externally `blocked` **and** the §21.12 standard-sales fact checklist is complete (or each missing row is `Not opened` with search), investigate independent Pass 2 families **in parallel** when the session can dispatch subagents. Each family must still meet the §21.5 predicate on its own opened path. If parallel dispatch is unavailable, continue sequentially. Do not start Pass 2 work that shares an unopened write path still owed to Pass 1 or an incomplete sales checklist row.
 
 ### 21.7 Resume and Investigation Context
 
@@ -889,7 +898,10 @@ Do **not** write final `Documentation/Modules/**` side-effect sentences until th
 14. Stock/dealer-moving create **and** delete satisfy the §21.5 item 35 effect contract (four-way answers for ItemStores, dealer, GL, and delete-specific outcomes) — reliability of these sentences is the Module Pack trust bar.  
 15. Each such family has a Document-type card (§21.5 item 36) above the long steps.  
 16. `Documentation/Modules/README.md` document-type index is present and does not generalize across types (§21.5 item 38).  
-17. Stock/posting modules include DOMAIN flags + named errors tables and INTEGRATION “If you change X” when shared facades/jobs were Body-traced.
+17. Stock/posting modules include DOMAIN flags + named errors tables and INTEGRATION “If you change X” when shared facades/jobs were Body-traced.  
+18. §21.12 standard-sales checklist and root/cross-cutting checklist rows that exist in evidence are Body-traced or `Not opened` — Pass 2 sibling Module Pack prose is forbidden until the sales checklist clears.  
+19. Opened balance validators document **all** opened branches in order (not a single collapsed outcome).  
+20. Proof report contains the §21.12 Fact checklist table.
 
 Failing the gate means return to the Operation Investigation Loop — not a thinner Module Pack that over-claims.
 
@@ -965,4 +977,45 @@ Design: `docs/architecture/2026-12-08-incremental-code-intelligence-design.md`. 
 **Stale evidence** must never be presented as verified or returned by `find-evidence`.
 
 **Impacted Module Pack refresh:** after invalidation, update only Module Packs whose operations were reinvestigated (Document-type cards + Effect contracts + index rows). Do not rewrite unrelated modules. Merge rules in §21.9 still apply.
+
+### 21.12 Fact-completeness bar (spine over sibling volume)
+
+**Metric that matters:** required facts Body-traced or explicitly `Not opened` with search — **not** Module Pack file count, **not** word count from extra families.
+
+#### Standard sales create+delete checklist (block Pass 2)
+
+When standard sales create/delete exist in evidence, do **not** start POS/restaurant/returns/concrete (or project their WORKFLOWS) until each row is Body-traced or `Not opened`:
+
+1. Discount calculation + user max-discount gate + named errors.  
+2. Credit-sale permission gate.  
+3. **Full** stock/balance validator branch order when `ValidateBalance` (or equivalent) is opened — including earlier branches (e.g. store item / PerfectlyMade / empty components → insufficient item balance) **before** empty-`if` / components-balance paths; never collapse to “always components insufficient.” Record whether the caller checks or discards the result (cite line).  
+4. `GetItem` (or equivalent) bugs when opened (e.g. shadowed local / returns outer instance).  
+5. Line cost freeze at save + how the edit screen reads that cost.  
+6. History-line / immediate-update flag gating.  
+7. Effect contract: ItemStores / dealer / GL for create **and** delete (schedule vs write vs no-op).  
+8. After-save: QR job schedule, ZATCA schedule flags, source consumed-quantity update, agent/visit hooks when present.  
+9. Delete: posted guard; delete stock override; dealer job on delete.  
+10. Document-type card at top of Sales WORKFLOWS.
+
+#### Root / cross-cutting checklist (block “architecture done”)
+
+When evidence exists, root Architect files must state or mark `Not opened`:
+
+1. **ConnectionStrings key names** (e.g. Application, administration, Hangfire, SignalR, audit — exact names from opened config; never values).  
+2. **Second product/host DB switch** when present (alternate connection selection).  
+3. **Solution/repo map deltas:** projects outside main solution, duplicate references, Framework-era reporting hosts, missing test projects when verified absent.  
+4. **Facade `Register*` order** in Program/Startup; which business modules have **no** Register* call.  
+5. **Frontend stack:** client state library, HTTP client, router mode, UI kit, form validation library, i18n/locale files.  
+6. **Database projects map** + stored-procedure inventory (counts/paths; bodies as traced).  
+7. **Posting:** multiple copies of the same posting query/helper when present; dynamic SQL in posting path.
+
+#### Finance / Organization / AI checklist extras
+
+- Organization: **password-change steps** (not only “errors are checked”).  
+- Financial: customer/supplier **allowance** movements; **transfers/settlements**; **cost centers** and **account groups** when present.  
+- AI: provider/client used by stream; **SendStream** (or equivalent) path; **tool loop** including sales-summary tool when present; **busy limit** and **timeout**.
+
+#### Proof report
+
+`project-understanding-report.md` must include a **Fact checklist** table: each §21.12 row → Body-traced citation or `Not opened`. Sibling families completed while checklist rows are empty ⇒ run **not** done.
 

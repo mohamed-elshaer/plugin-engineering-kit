@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Lock fact-completeness over sibling volume (§21.12): mandatory standard-sales create+delete checklist (full ValidateBalance branch order, discount/credit, GetItem bugs, line-cost, Effect contract, QR/source-consumed), root/cross-cutting facts (connection key names, Register* order, frontend stack, DB/proc map, dual posting queries), finance/org/AI extras; forbid Pass 2 POS/restaurant/returns prose until the sales checklist clears; proof report Fact checklist table; hard-stop + projection gate updated.
 - Daily-trust Module Pack upgrades (ordered): Document-type cards; `investigated` requires card+Effect contract for create/delete; Modules README per-type index; INTEGRATION “If you change X”; DOMAIN flags + named errors; impacted-pack-only refresh on incremental runs; GUIDE daily prompt before stock/balance/delete changes (§21.5 items 36–40).
 - Make stock/dealer/GL create+delete effect reliability the Module Pack trust bar (§21.5 item 35 + effect-contract table in WORKFLOWS template): in-request vs job vs no-op vs Not opened, with delete overrides cited separately from create.
 - Require Module Pack methodology depth: Body-traced vs Call-site only vs Not opened with line ranges, numbered steps that stop where reading stopped, named error codes, and post-save try/catch outcomes (§21.5 items 28–34).
