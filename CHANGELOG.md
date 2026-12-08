@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Make `Documentation/` the primary human-readable deliverable for understanding runs (Principal-Architect pack shape: Overview, maps, architectures, modules); keep resume state in `docs/deep-analysis/`.
+- Strengthen understanding prompt/skill: do not stop early; cover all major operation families; finish only when critical/high backlog items are investigated or externally blocked.
 - Simplify Arabic guide: one understanding prompt only (§4); other prompts marked as post-understanding (bug/feature) or advanced appendix; rebuild PDF.
 - Freeze further kit feature expansion; success = autonomous deep understanding like the original Principal-Architect prompt (`docs/architecture/understanding-first-freeze.md`).
 - Make `operation_first` the **default** Deep Project Intelligence path; `full` Phases 0–11 opt-in only; auto-select critical operations and proceed (no staged confirmation); I1/I2 remain optional helpers.

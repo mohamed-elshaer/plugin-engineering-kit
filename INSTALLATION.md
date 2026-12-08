@@ -259,21 +259,25 @@ After Reload, open the **application** repository (not the kit). Paste **one** p
 1. **File → Open Folder** → application repository (or the parent folder that holds sibling apps).
 2. Open Agent chat (not Tab autocomplete).
 3. Paste the prompt below and send it.
-4. When it finishes, read the chat summary and `docs/deep-analysis/project-understanding-report.md`. Also check `operation-backlog.md` and `execution-traces.md`.
+4. When it finishes, open `Documentation/` (architect pack). Also check the chat summary and `docs/deep-analysis/operation-backlog.md` / `execution-traces.md`.
 
 **Use this one prompt only** for understanding (same as Arabic guide §4). Bug/feature prompts come later — they do not replace this.
 
 ```text
 /deep-project-intelligence
 
-Understand this repository end-to-end from source evidence only (operation_first).
+Understand this repository as completely as source evidence allows (operation_first).
 Do not invent business rules. Do not modify application source or original docs.
 
-1) Map the repository (solutions, frontend, backend, database, jobs, auth, integrations).
-2) Select the critical business operations from evidence and list them once — then proceed immediately.
-3) For each selected operation, trace: screen → API → auth → services → DB/SPs → jobs → inventory/accounting side effects → errors/rollback → cross-module links. Write docs/deep-analysis/execution-traces.md and operation-backlog.md. Label VERIFIED / INFERRED / UNKNOWN / NEEDS INVESTIGATION.
-4) Consolidate architecture, risks, and important shared services. Write useful docs only (domain-glossary.md, history-evidence.md, getting-started.md, change-playbooks.md, comprehension-test.md when helpful).
-5) Finish with docs/deep-analysis/project-understanding-report.md and paste a clear summary in this chat. Never claim 100% understanding.
+Hard stop rule: Do NOT finish and do NOT declare the understanding run complete while any critical/high operation in docs/deep-analysis/operation-backlog.md is still not_started, in_progress, or partially_investigated — unless it is blocked by a real external limit (live database only, missing source/binary). Keep going. Cover every major operation family found in evidence (including separate POS/restaurant/concrete handlers, purchase, returns, stocktaking, posting/unpost, balances, delete/void, manufacturing, integrations, offline paths when present) — not a small sample. If the session must pause, checkpoint with an exact resume line; then continue. Never claim 100% when true blockers remain.
+
+1) Map the repository (solutions, frontend, backend, database, jobs, auth, integrations, existing docs).
+2) Select all major business operations from evidence, write docs/deep-analysis/operation-backlog.md, list them once, proceed immediately.
+3) For each selected operation, trace: screen → API → auth → services → DB/SPs → jobs → inventory/accounting side effects → errors/rollback → cross-module links. Write docs/deep-analysis/execution-traces.md. Label VERIFIED / INFERRED / UNKNOWN / NEEDS INVESTIGATION.
+4) Reconcile existing documentation when present. Consolidate architecture, risks, and shared services.
+5) Only when critical/high backlog items are investigated or externally blocked, write the Architect Documentation Pack at Documentation/ (same shape as a Principal-Architect pack):
+   PROJECT_OVERVIEW.md, REPOSITORY_MAP.md, BACKEND_ARCHITECTURE.md, FRONTEND_ARCHITECTURE.md, DATABASE_ARCHITECTURE.md, BUSINESS_MODULES.md, CROSS_MODULE_FLOWS.md, TECHNICAL_RISKS.md, DEVELOPMENT_GUIDELINES.md, and Documentation/Modules/ for major modules.
+   Keep resume artifacts in docs/deep-analysis/. Also write docs/deep-analysis/project-understanding-report.md and paste a clear summary in this chat. Useful extras only when helpful: domain-glossary.md, history-evidence.md, getting-started.md, change-playbooks.md, comprehension-test.md.
 ```
 
 Deep inventory (deterministic; the agent also runs this):
@@ -291,7 +295,7 @@ python3 "$HOME/.cursor/skills/mohamed-senior-engineering-kit/global/project-inte
 
 Windows PowerShell uses the same paths under `$env:USERPROFILE\.cursor\skills\...` with `python` instead of `python3`.
 
-Expected deep outputs include `docs/deep-analysis/operation-backlog.md`, `execution-traces.md`, `project-understanding-report.md`, and when gates allow `docs/unified/`. Project Intelligence (if used) writes `docs/project-context/` with `[UNKNOWN]` until a rule is confirmed from source.
+Expected outputs: `Documentation/` architect pack (Overview, maps, architectures, modules…), plus `docs/deep-analysis/operation-backlog.md`, `execution-traces.md`, and `project-understanding-report.md`. Project Intelligence (if used) writes `docs/project-context/`.
 
 ## Step 7 — Use the engineering kit
 

@@ -743,7 +743,7 @@ Status may become `investigated` only when:
 
 ### 21.6 Candidate selection and Business Impact Prioritization
 
-Generate candidates from repository evidence (entry points, posting/delete/balance symbols, job registrations, module boundaries, adapters). Prioritize by financial impact, inventory impact, transaction complexity, cross-module dependencies, shared services, background processing, external integrations, and business criticality. **Auto-select the critical set and proceed** — list selections once in chat; do not block waiting for staged confirmation. Honor a user interrupt that narrows or expands the set. Prefer critical operations over minor utilities.
+Generate candidates from repository evidence (entry points, posting/delete/balance symbols, job registrations, module boundaries, adapters). Prioritize by financial impact, inventory impact, transaction complexity, cross-module dependencies, shared services, background processing, external integrations, and business criticality. **Auto-select every major operation family found in evidence and proceed** — not a thin sample; list selections once in chat; do not block waiting for staged confirmation. Honor a user interrupt that narrows or expands the set. Prefer critical operations over minor utilities. Do not declare the run complete while critical/high backlog items remain `not_started` / `in_progress` / `partially_investigated` unless externally blocked.
 
 ### 21.7 Resume and Investigation Context
 
@@ -763,4 +763,34 @@ Before continuing in a new session:
 - Append-only verification history. Verifier isolation rules in §20 unchanged.  
 - No parallel claim store inside the Operation Backlog.  
 - Further kit engines beyond this are frozen (`understanding-first-freeze.md`).
+
+### 21.9 Architect Documentation Pack (`Documentation/`)
+
+Primary **human-readable** deliverable for `operation_first` (and recommended when the user asks to understand a project). Write under the **target repository root**:
+
+```text
+Documentation/
+  PROJECT_OVERVIEW.md
+  REPOSITORY_MAP.md
+  BACKEND_ARCHITECTURE.md
+  FRONTEND_ARCHITECTURE.md
+  DATABASE_ARCHITECTURE.md
+  BUSINESS_MODULES.md
+  CROSS_MODULE_FLOWS.md
+  TECHNICAL_RISKS.md
+  DEVELOPMENT_GUIDELINES.md
+  Modules/
+    README.md
+    <ModuleName>/   # one folder or .md per major module when evidence supports it
+```
+
+Rules:
+
+- Same honesty labels as the investigation: Verified / Inferred / Unknown / Needs investigation (or the kit’s `[VERIFIED]` / `[INFERRED]` / `[UNKNOWN]` / `[NEEDS INVESTIGATION]`).
+- Cite real paths, types, and methods. Do not invent rules. Do not copy secrets.
+- `CROSS_MODULE_FLOWS.md` should include the important end-to-end flows that were traced (sequence diagrams allowed when helpful).
+- `Modules/` deepens module-specific behavior after the top-level pack exists.
+- Keep machine/resume artifacts in `docs/deep-analysis/` (`operation-backlog.md`, `execution-traces.md`, optional state). Do not replace `Documentation/` with registry-only output.
+- Also write `docs/deep-analysis/project-understanding-report.md` and paste a chat summary.
+- If `Documentation/` already exists with `<!-- deep-analysis:manual -->` (or user forbids overwrite), write beside it as `Documentation.generated/` and say so in the chat summary.
 

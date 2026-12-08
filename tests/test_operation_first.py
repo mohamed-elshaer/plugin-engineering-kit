@@ -81,6 +81,14 @@ class OperationFirstTests(unittest.TestCase):
         self.assertIn("## 21. Operation-First Intelligence", ref)
         self.assertIn("operation-backlog.md", ref)
         self.assertIn("### 21.5 Operation completion predicate", ref)
+        self.assertIn("### 21.9 Architect Documentation Pack", ref)
+        self.assertIn("PROJECT_OVERVIEW.md", ref)
+        self.assertIn("CROSS_MODULE_FLOWS.md", ref)
+        self.assertIn("Modules/", ref)
+        self.assertIn("`Documentation/`", ref)
+        skill = read(DEEP / "SKILL.md")
+        self.assertIn("Architect Documentation Pack", skill)
+        self.assertIn("Documentation/", skill)
         for dim in (
             "Frontend path",
             "API path",
@@ -176,10 +184,11 @@ class OperationFirstTests(unittest.TestCase):
 
     def test_auto_select_critical_operations_without_staged_confirmation(self) -> None:
         skill = read(DEEP / "SKILL.md")
-        self.assertIn("Select the critical set and proceed immediately", skill)
+        self.assertIn("Select every major operation family found in evidence", skill)
+        self.assertIn("Do not stop early", skill)
         self.assertNotIn("Present candidates to the user for confirmation", skill)
         ref = read(DEEP / "reference.md")
-        self.assertIn("Auto-select the critical set and proceed", ref)
+        self.assertIn("Auto-select every major operation family found in evidence and proceed", ref)
         self.assertNotIn("User confirmation required", ref)
         freeze = read(ROOT / "docs" / "architecture" / "understanding-first-freeze.md")
         self.assertIn("Success criterion", freeze)

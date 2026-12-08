@@ -22,6 +22,8 @@ Follow [reference.md](reference.md) for schemas, evidence, coverage, templates, 
 
 **Success criterion:** same depth of understanding a senior architect would get from one continuous prompt — without stopping the user at every stage. Documentation volume, test counts, and agent counts are not success metrics.
 
+**Do not stop early.** Do not treat a partial sample of operations as done. Keep investigating until every **critical/high** item in `operation-backlog.md` is `investigated` or `blocked` by a real external limit (live DB only, missing source/binary, inaccessible sibling). Do **not** write a final “done” proof report while critical/high items remain `not_started`, `in_progress`, or `partially_investigated`. If the chat/session limit forces a pause, checkpoint the backlog with an exact resume line — then continue; do not declare full understanding. Still never claim `100%` when true blockers remain.
+
 I1/I2 (`project_state.py`) are **optional helpers** for claims/evidence/freshness/verification. They are not required to complete an understanding run and are not the goal.
 
 `/project-intelligence` is unchanged and does not activate these modes.
@@ -86,7 +88,7 @@ Treat this as **one continuous Investigation Context** (Principal Architect inve
 
 **C — Auth and lifecycle skim.** Trace enough startup/middleware/auth registration to follow operations; deepen per path in the loop.
 
-**D — Critical Operation Selection.** From source evidence (routes, commands, posting/delete/balance symbols, job registrations, module boundaries), write `docs/deep-analysis/operation-backlog.md` ([reference.md](reference.md) §21). Score by financial impact, inventory impact, transaction complexity, cross-module deps, shared services, background processing, integrations, and business criticality. **Select the critical set and proceed immediately.** List the selected operations once in chat. Do **not** wait for staged user confirmation. If the user interrupts with a shorter/longer set, honor that and continue.
+**D — Critical Operation Selection.** From source evidence (routes, commands, posting/delete/balance symbols, job registrations, module boundaries), write `docs/deep-analysis/operation-backlog.md` ([reference.md](reference.md) §21). Score by financial impact, inventory impact, transaction complexity, cross-module deps, shared services, background processing, integrations, and business criticality. **Select every major operation family found in evidence** (e.g. standard sales **and** distinct POS/restaurant/concrete handlers if separate, purchase/returns, stocktaking, posting/unpost, balances, delete/void, manufacturing, key integrations, offline paths when present) — not a thin sample. Mark them `selected`, list once in chat, and **proceed immediately**. Do **not** wait for staged user confirmation. If the user interrupts with a shorter/longer set, honor that and continue.
 
 **E — Operation Investigation Loop** (for each selected operation). Follow real callers; never infer from names alone. For each operation, record an Operation Execution Trace in `execution-traces.md`:
 
@@ -109,7 +111,7 @@ Label every finding `[VERIFIED]` / `[INFERRED]` / `[UNKNOWN]` / `[NEEDS INVESTIG
 
 **Resume.** On a new session: read `operation-backlog.md` and traces; if I1 state exists optionally run `check-freshness`; continue the in-progress operation. Never fabricate continuity that is not in persisted files.
 
-**F–M after prioritized operations.** Consolidate architecture, DB catalog, risks, conventions; close only operation-dependent file gaps; optional doc reconciliation; proof report + chat summary. Prefer business understanding over documentation volume.
+**F–M after prioritized operations.** Only after critical/high backlog items are `investigated` or externally `blocked`: consolidate architecture, risks, and module notes; then write the **Architect Documentation Pack** under the target repo’s `Documentation/` ([reference.md](reference.md) §21.9) — same shape as a Principal-Architect pack (`PROJECT_OVERVIEW.md`, `REPOSITORY_MAP.md`, `BACKEND_ARCHITECTURE.md`, `FRONTEND_ARCHITECTURE.md`, `DATABASE_ARCHITECTURE.md`, `BUSINESS_MODULES.md`, `CROSS_MODULE_FLOWS.md`, `TECHNICAL_RISKS.md`, `DEVELOPMENT_GUIDELINES.md`, plus `Documentation/Modules/<Module>/` as needed). Keep resume state in `docs/deep-analysis/` (`operation-backlog.md`, `execution-traces.md`). Also write `docs/deep-analysis/project-understanding-report.md` and paste a chat summary. Prefer business understanding over registry volume. A long “Still open” list of untraced major handlers means the run is **not finished** — return to the Operation Investigation Loop.
 
 If mode is `full`, ignore this spine and use Phases 0–11 below in order.
 
