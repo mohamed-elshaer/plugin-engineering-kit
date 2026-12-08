@@ -758,6 +758,17 @@ Status may become `investigated` only when:
 
 Generate candidates from repository evidence (entry points, posting/delete/balance symbols, job registrations, module boundaries, adapters). Prioritize by financial impact, inventory impact, transaction complexity, cross-module dependencies, shared services, background processing, external integrations, and business criticality. **Auto-select every major operation family found in evidence and proceed** — not a thin sample; list selections once in chat; do not block waiting for staged confirmation. Honor a user interrupt that narrows or expands the set. Prefer critical operations over minor utilities. **Auto-continue:** after each batch, immediately start the next critical/high item; do not ask the user to resume; do not end with a status-only reply while work remains. Do not declare the run complete or write final `Documentation/` while critical/high backlog items remain `not_started` / `in_progress` / `partially_investigated` unless externally blocked.
 
+#### Depth before breadth
+
+Select the full family set, but **investigate in two passes**:
+
+| Pass | Investigate first (when present in evidence) | Then |
+| --- | --- | --- |
+| **1 — Depth spine** | Standard sales create+delete (subtype overrides); purchase create+delete and that type’s `AutomaticPosting` (or equivalent) body; stocktaking close with each save/post boundary and partial-failure outcome; GL post/unpost including source posted-flag / dynamic SQL marking; item and dealer balance path through facade **and** job/`Execute` or the method that writes store columns; orphan reverse-balance procedures with no C# caller; idempotency middleware predicate from **this** tree; Mobile/AI module entry points when those projects exist | Do not start Pass 2 until these are `investigated` or externally `blocked` |
+| **2 — Breadth families** | POS, restaurant, returns, concrete, quotations/orders/contracts/reservations/under-review, safe, ZATCA/QR jobs, other integrations | After Pass 1 |
+
+A run that documents many sibling families while Pass 1 items stay shallow or unopened is **not** complete, even if `Documentation/Modules/` looks populated.
+
 ### 21.7 Resume and Investigation Context
 
 Before continuing in a new session:
@@ -825,9 +836,23 @@ When a major business module has investigated (or externally blocked) critical/h
 #### Projection from investigation (not a new pipeline)
 
 - `operation-backlog.md` and `execution-traces.md` remain the investigation/resume store under `docs/deep-analysis/`.
-- After critical/high items for a module are `investigated` or externally `blocked`, **project** verified findings into the five readable files (design §2).
+- After Pass 1 depth spine and other critical/high items for a module are `investigated` or externally `blocked`, **project** verified findings into the five readable files (design §2).
 - I1/I2 remain optional helpers. They do not replace Module Pack prose.
 - If a trace contains a fact the module omits, that is a projection failure.
+
+#### Projection gate (block final Module Pack prose)
+
+Do **not** write final `Documentation/Modules/**` side-effect sentences until this gate passes (interim `docs/deep-analysis/` notes labeled **INCOMPLETE** are allowed):
+
+1. Pass 1 depth spine items that exist in evidence are `investigated` or externally `blocked` (§21.6).  
+2. Every inventory/dealer/GL claim names whether the opened path **schedules a job**, **writes in-request**, or is **`Not opened`** — never “updates balance” from a schedule-only call site.  
+3. Every posting claim cites the opened `AutomaticPosting` (or equivalent) override or states Not opened.  
+4. Multi-save workflows list each `SaveChanges`/post boundary and the partial-failure residue.  
+5. Delete claims cite the subtype override (e.g. empty `UpdateItemBalance`) when one exists.  
+6. Orphan reverse-balance SQL searched for that area; unused-from-API procs named or search recorded.  
+7. Idempotency described only from this tree’s middleware predicate.
+
+Failing the gate means return to the Operation Investigation Loop — not a thinner Module Pack that over-claims.
 
 #### Honesty when projecting (avoid over-generalization)
 

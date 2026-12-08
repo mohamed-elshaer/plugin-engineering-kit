@@ -213,6 +213,12 @@ class OperationFirstTests(unittest.TestCase):
         self.assertIn("Deployable apps as modules", ref)
         self.assertIn("foreign-tree", ref)
         self.assertIn("Mobile and AI app entry points", skill)
+        self.assertIn("Depth before breadth", skill)
+        self.assertIn("Pass 1 depth spine", skill)
+        ref = read(DEEP / "reference.md")
+        self.assertIn("#### Depth before breadth", ref)
+        self.assertIn("#### Projection gate", ref)
+        self.assertIn("schedules a job", ref)
         self.assertLessEqual(len(skill.splitlines()), 500)
 
     def test_unknown_not_silently_complete(self) -> None:
