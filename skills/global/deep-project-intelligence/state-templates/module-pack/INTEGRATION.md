@@ -26,6 +26,16 @@ Which facades/jobs/procedures were opened in this pass.
 | --- | --- |
 | | |
 
+## If you change X (daily blast radius)
+
+For Body-traced shared facades/jobs this module owns or calls, list who breaks if the signature or write behavior changes. Cite opened callers only.
+
+| If you change… | Likely callers / dependents (opened) | Notes |
+| --- | --- | --- |
+| e.g. item balance facade / job | | |
+| e.g. dealer balance job | | |
+| e.g. posting entry | | |
+
 ## Jobs
 
 | Job | What `Execute` does (if opened) |

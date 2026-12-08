@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Daily-trust Module Pack upgrades (ordered): Document-type cards; `investigated` requires card+Effect contract for create/delete; Modules README per-type index; INTEGRATION “If you change X”; DOMAIN flags + named errors; impacted-pack-only refresh on incremental runs; GUIDE daily prompt before stock/balance/delete changes (§21.5 items 36–40).
+- Make stock/dealer/GL create+delete effect reliability the Module Pack trust bar (§21.5 item 35 + effect-contract table in WORKFLOWS template): in-request vs job vs no-op vs Not opened, with delete overrides cited separately from create.
+- Require Module Pack methodology depth: Body-traced vs Call-site only vs Not opened with line ranges, numbered steps that stop where reading stopped, named error codes, and post-save try/catch outcomes (§21.5 items 28–34).
 - Raise Pass 1 / §21.5 for complementary operational coverage: Organization admin ops, host bootstrap, AI chat stream body, sales create validation depth, finance masters and non-voucher finance ops, Mobile families beyond one invoice type, and screen+permission+controller maps — while keeping stock/GL depth and this-tree idempotency/facade honesty.
 - Incremental Code Intelligence Engine (extend I1/I2): `intelligence_index.py` repo/symbol/call/SQL indexes with fingerprint reuse; transitive `check-freshness` + `--full-audit`; `find-evidence` / `doc-lock` / `record-metrics`; first run keeps full §21.5/§21.9 depth; subsequent runs reinvestigate only invalidated work (`reference.md` §21.11).
 - Speed up understanding runs without cutting depth: investigation write budget (compact traces + backlog only mid-run), inventory only at discovery/resume/new scope, Pass 2 parallelism after Pass 1, and a single Documentation projection after the backlog closes (`reference.md` §21.10).

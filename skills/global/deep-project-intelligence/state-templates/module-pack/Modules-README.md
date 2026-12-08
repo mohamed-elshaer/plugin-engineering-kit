@@ -12,6 +12,17 @@ Each module folder records what was opened. It is not a claim that the module wa
 | --- | --- | --- | --- |
 | | | `Documentation/Modules/<Name>/` | Written / partial — see that folder’s Coverage |
 
+## Document-type index (do not generalize across rows)
+
+List every major document / operation family found in evidence. Status is per type — a Body-traced sales create does **not** describe POS/return/restaurant.
+
+| Module | Document / family type | Create | Delete | Edit | Effect card? | Link |
+| --- | --- | --- | --- | --- | --- | --- |
+| Sales | Standard sales | Body-traced / Not opened | … | … | yes/no | `Sales/WORKFLOWS.md#card-…` |
+| Sales | POS / restaurant / return / … | | | | | |
+| Purchase | Purchase / return / order | | | | | |
+| Inventory | Stocktaking / damage / … | | | | | |
+
 ## Files in a module folder
 
 `README.md`, `DOMAIN.md`, `API_AND_UI.md`, `WORKFLOWS.md`, `INTEGRATION.md` — see [module-pack templates](./) and `reference.md` §21.9.

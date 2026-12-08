@@ -10,10 +10,10 @@ This file is a quick entry point, not a pointer to `docs/deep-analysis/`.
 
 | Item | Status |
 | --- | --- |
-| Controllers / entry points | |
-| Body-traced | |
-| Call-site only | |
-| Not opened | |
+| Controllers / entry points | Count or list; say which action bodies were opened |
+| Body-traced | `path` + symbol + line range |
+| Call-site only | Invocation seen; callee body not opened |
+| Not opened | Named types/files still unopened |
 
 ## Responsibility
 

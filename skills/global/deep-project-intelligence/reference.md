@@ -755,7 +755,25 @@ Status may become `investigated` only when:
 24. **Document create validation depth:** for investigated create paths, record discount/credit/stock gates and line-cost freeze rules from opened validators; record empty-statement / compare bugs when present (ties to item 18).  
 25. **Finance beyond cash vouchers:** when chart-of-accounts, treasury/bank/payment-method, income/expense items, voucher edit-without-repost, auto account create, purchase-order cash payment, or unpost clearing journal number (without deleting the voucher) exist in evidence, keep them on the backlog until investigated or explicitly `Not opened`.  
 26. **Mobile beyond one transaction type:** when Mobile exposes batch invoices, collections, or customer APIs beside item-invoice create, each family is its own backlog item (or Not opened with reason).  
-27. **Screen map for opened paths:** in Module Pack `API_AND_UI.md`, every investigated write/read path that has a UI cites Vue (or client) route/file, permission name, and controller/action — not route strings alone.
+27. **Screen map for opened paths:** in Module Pack `API_AND_UI.md`, every investigated write/read path that has a UI cites Vue (or client) route/file, permission name, and controller/action — not route strings alone.  
+28. **Three-tier evidence labels (mandatory in Coverage):** every Module Pack `README` and `WORKFLOWS` Coverage block uses exactly **Body-traced** (method body opened; cite `path` + symbol + line range), **Call-site only** (invocation seen; callee body not opened — never narrate the callee’s writes), and **Not opened** (named symbols/files that exist in evidence). Collapsing call-site into body-traced is a failed projection.  
+29. **Numbered handler steps with citations:** for each Body-traced create/delete/edit, `WORKFLOWS.md` lists ordered steps from the opened `Handle`/override, each step tied to opened lines or an explicit “body after line N not opened.”  
+30. **Partial-read honesty:** if a method was only grepped, declared, or read through line N, say so and leave the unread remainder `Not opened` — do not invent the rest of the method.  
+31. **Named results/errors:** record concrete error/result identifiers returned by opened validators (e.g. insufficient balance, credit denied, no open safe) — not “validation fails.”  
+32. **Post-save outcome:** when a try/catch after `Add`/`SaveChanges` logs and still returns success, or rolls back, document that outcome from the opened lines.  
+33. **Sibling types stay unnamed as behavior:** files for other document types that were not opened are listed under Not opened; never describe them using a sibling override’s steps.  
+34. **Legend on root architecture files:** `PROJECT_OVERVIEW` / architecture notes use Verified (opened this pass) / Unknown (not opened); config cited by **key name** only — never secret values.  
+35. **Balance / inventory / delete effect contract (trust surface):** for every Body-traced create **and** delete (or void) of a stock- or dealer-moving document type, `WORKFLOWS.md` must answer explicitly — with Body-traced citations or `Not opened` — each of:  
+    - **ItemStores / stock:** writes in-request / schedules job / no-op override (`Task.CompletedTask` or empty) / not on this path; include branch flags that gate history lines (e.g. immediate-update flags) and quantity sign when opened.  
+    - **Dealer / customer-supplier balance:** same four-way answer; open job/`Execute` before claiming column writes.  
+    - **GL / posting:** in-request post / scheduled posting job / not posted on this path; cite override.  
+    - **Delete-specific:** posted-document guard; whether delete restores stock; whether dealer job still runs; source-line consumed-qty revert; serial cleanup — each from **this** type’s delete override, never from create or a sibling type.  
+    A vague “updates balance on save/delete” without the four-way answer fails the predicate for that operation.  
+36. **Document-type card before long prose:** each investigated stock/dealer family gets a short card at the top of `WORKFLOWS.md` (entry + effect grid for create/delete/edit) so a daily reader does not dig through numbered steps first.  
+37. **Investigated gate = card + effect contract:** do **not** mark a stock/dealer operation `investigated` until the Document-type card and Effect contract for **create and delete** (or documented absence of delete) are filled from Body-traced code or explicit `Not opened` cells. Numbered steps alone are insufficient.  
+38. **Document-type index:** `Documentation/Modules/README.md` includes a per-type index (module, family, create/delete/edit status, effect-card yes/no, link). Rows must not imply sibling types share behavior.  
+39. **Change blast radius:** Module `INTEGRATION.md` includes an “If you change X” table for Body-traced shared facades/jobs with opened dependents.  
+40. **Flags + named errors in DOMAIN:** Module `DOMAIN.md` tables for branch/tenant flags that gate stock/posting and named validation outcomes with file:lines.
 
 `partially_investigated` when some dimensions remain open. `blocked` when an external blocker stops progress.
 
@@ -833,12 +851,12 @@ When a major business module has investigated (or externally blocked) critical/h
 | `README.md` | Coverage; responsibility from opened handlers; registration/facades/jobs; path; short pointers to WORKFLOWS sections | Full workflow steps; full API tables |
 | `DOMAIN.md` | Entities/tables seen in opened code; business rules; quantity signs; branch flags; states; named validation errors | Full create/delete sequences; inventing unopened tables |
 | `API_AND_UI.md` | HTTP/route/action/permission/Vue; “behavior → WORKFLOWS §…”; explicit not-opened routes | Stock/posting step narratives |
-| `WORKFLOWS.md` | End-to-end operations (numbered steps, side effects, errors/rollback notes, short sequence diagram when useful) | Replacing steps with “see OP-*”; inventing missing steps |
-| `INTEGRATION.md` | Facades implemented; outbound/inbound calls; jobs; procedures; relationship gaps | Full UI catalogs; full internal create narratives |
+| `WORKFLOWS.md` | Document-type cards; Effect contracts; numbered Body-traced steps; errors/rollback; short sequence diagram when useful | Replacing steps with “see OP-*”; inventing missing steps; investigated without card |
+| `INTEGRATION.md` | Facades; outbound/inbound; jobs; procedures; **If you change X** blast radius | Full UI catalogs; full internal create narratives |
 
 **Self-containment test:** a new developer who opens only that module folder can answer responsibility, main rules, main screens/APIs, main workflows and side effects, and critical relationships — without reading `docs/deep-analysis/` first. Optional footer link to a trace id is allowed; it is never a substitute for prose.
 
-**Coverage-depth test (not file-count):** for every critical/high operation family of that module that reached `investigated`, `WORKFLOWS.md` states numbered steps, side effects (stock/dealer/GL/jobs), and error/rollback notes from opened overrides. Families still `not_started` / `partially_investigated` appear in Coverage as `Not opened` — never summarized as if the standard path applies to them.
+**Coverage-depth test (not file-count):** for every critical/high operation family of that module that reached `investigated`, `WORKFLOWS.md` has a three-tier Coverage block (§21.5 item 28), numbered Body-traced steps with path/symbol/line citations, named error codes from opened validators, side effects with in-request vs job honesty, and post-save try/catch outcomes when present. Call-site-only callees are never given write narratives. Families still `not_started` / `partially_investigated` appear in Coverage as `Not opened` — never summarized as if the standard path applies to them.
 
 **Empty headings fail.** Every required section holds code-backed content or an explicit `Not opened in this pass` / `[UNKNOWN]` / `[NEEDS INVESTIGATION]`.
 
@@ -864,7 +882,14 @@ Do **not** write final `Documentation/Modules/**` side-effect sentences until th
 7. Idempotency described only from this tree’s middleware predicate (exact protected routes and key rules — never import another checkout’s path list).  
 8. Organization / AI / Mobile packs that exist in evidence are not login-or-capabilities-only: either stream/admin ops are documented from opened handlers or Coverage lists them `Not opened`.  
 9. Investigated paths in `API_AND_UI.md` include screen + permission + controller when a UI exists.  
-10. Sales (or equivalent) create workflows state opened validation gates (discount/credit/stock/cost freeze) or `Not opened` — not “validates then saves” alone.
+10. Sales (or equivalent) create workflows state opened validation gates (discount/credit/stock/cost freeze) or `Not opened` — not “validates then saves” alone.  
+11. Module `README` + `WORKFLOWS` include Body-traced / Call-site only / Not opened with symbols; Body-traced entries cite line ranges.  
+12. No write narrative for a Call-site-only symbol (job/`Execute`/facade body) until that body is Body-traced or listed Not opened.  
+13. Numbered steps stop where reading stopped; unread tails are explicit.  
+14. Stock/dealer-moving create **and** delete satisfy the §21.5 item 35 effect contract (four-way answers for ItemStores, dealer, GL, and delete-specific outcomes) — reliability of these sentences is the Module Pack trust bar.  
+15. Each such family has a Document-type card (§21.5 item 36) above the long steps.  
+16. `Documentation/Modules/README.md` document-type index is present and does not generalize across types (§21.5 item 38).  
+17. Stock/posting modules include DOMAIN flags + named errors tables and INTEGRATION “If you change X” when shared facades/jobs were Body-traced.
 
 Failing the gate means return to the Operation Investigation Loop — not a thinner Module Pack that over-claims.
 
@@ -875,6 +900,7 @@ Failing the gate means return to the Operation Investigation Loop — not a thin
 - Posted-delete rules, stock restore on delete, and automatic posting must be stated from the opened path — not from a sibling document type.
 - Never invent rules to close gaps that prior documentation mentioned but code did not confirm; leave `[UNKNOWN]` / `Not opened`.
 - Prior documentation from another machine/path may describe different middleware helpers or balance write order. Re-open **this** repository’s files; mark foreign-tree claims `[NEEDS INVESTIGATION]` until matched here.
+- Prefer the benchmark Module Pack style: Coverage tiers first, then numbered Body-traced steps, then a short sequence diagram when it clarifies job vs in-request boundaries. Volume without citations fails.
 
 #### Anti-duplication
 
@@ -937,4 +963,6 @@ Design: `docs/architecture/2026-12-08-incremental-code-intelligence-design.md`. 
 **Indexes under `docs/deep-analysis/state/`:** `repo_index.json`, `symbol_index.json`, `call_graph.json` (confirmed vs candidate edges), `sql_index.json` (orphan **candidates** with reflection/dynamic-SQL caveats — never hard “orphaned” from missing direct C# alone), `run_metrics.json`.
 
 **Stale evidence** must never be presented as verified or returned by `find-evidence`.
+
+**Impacted Module Pack refresh:** after invalidation, update only Module Packs whose operations were reinvestigated (Document-type cards + Effect contracts + index rows). Do not rewrite unrelated modules. Merge rules in §21.9 still apply.
 

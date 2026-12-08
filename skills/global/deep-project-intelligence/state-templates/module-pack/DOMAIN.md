@@ -15,13 +15,24 @@ State which configurations, SQL strings, or entity files were opened. Name what 
 | --- | --- | --- |
 | | | |
 
+## Branch / tenant flags that change behavior
+
+| Flag / setting (name in code) | Effect when true / false | Who reads it (file) |
+| --- | --- | --- |
+| e.g. immediate stock update on sales | history lines + balance path gated | |
+| e.g. enable automatic posting | schedules or calls GL | |
+
+Do not invent flags. Empty table with `None opened` is allowed.
+
 ## Business rules
 
-State rules as the code implements them (quantity signs, balances, posted/complete/opening/acceptance, branch flags). Cite file and lines for sensitive claims. Use `[VERIFIED]` sparingly on high-risk rules.
+State rules as the code implements them (quantity signs, balances, posted/complete/opening/acceptance). Cite file and lines for sensitive claims. Use `[VERIFIED]` sparingly on high-risk rules.
 
-## Validation outcomes
+## Validation outcomes (named)
 
-Named errors/results tied to a rule (when seen in opened code).
+| Result / error id | When (opened condition) | File:lines |
+| --- | --- | --- |
+| | | |
 
 ## Unknown
 
