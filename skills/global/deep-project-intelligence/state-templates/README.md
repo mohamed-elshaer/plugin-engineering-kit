@@ -31,6 +31,8 @@ I2: `add-evidence`, `check-freshness`, `record-verification`, `write-verifier-pa
 
 Operation-First (instructional mode): copy `operation-backlog.template.md` to the target repo as `docs/deep-analysis/operation-backlog.md` when running `operation_first`.
 
+Architect Module Pack: use templates under `module-pack/` when writing `Documentation/Modules/<Module>/` (five files per module). See `reference.md` §21.9.
+
 ## Safety
 
 - Exclusive `.write.lock` (`O_CREAT|O_EXCL`)

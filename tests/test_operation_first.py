@@ -185,7 +185,8 @@ class OperationFirstTests(unittest.TestCase):
     def test_auto_select_critical_operations_without_staged_confirmation(self) -> None:
         skill = read(DEEP / "SKILL.md")
         self.assertIn("Select every major operation family found in evidence", skill)
-        self.assertIn("Do not stop early", skill)
+        self.assertIn("Do not stop early — auto-continue", skill)
+        self.assertIn("do not ask “should I continue?”", skill)
         self.assertNotIn("Present candidates to the user for confirmation", skill)
         ref = read(DEEP / "reference.md")
         self.assertIn("Auto-select every major operation family found in evidence and proceed", ref)

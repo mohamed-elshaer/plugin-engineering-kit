@@ -743,7 +743,7 @@ Status may become `investigated` only when:
 
 ### 21.6 Candidate selection and Business Impact Prioritization
 
-Generate candidates from repository evidence (entry points, posting/delete/balance symbols, job registrations, module boundaries, adapters). Prioritize by financial impact, inventory impact, transaction complexity, cross-module dependencies, shared services, background processing, external integrations, and business criticality. **Auto-select every major operation family found in evidence and proceed** — not a thin sample; list selections once in chat; do not block waiting for staged confirmation. Honor a user interrupt that narrows or expands the set. Prefer critical operations over minor utilities. Do not declare the run complete while critical/high backlog items remain `not_started` / `in_progress` / `partially_investigated` unless externally blocked.
+Generate candidates from repository evidence (entry points, posting/delete/balance symbols, job registrations, module boundaries, adapters). Prioritize by financial impact, inventory impact, transaction complexity, cross-module dependencies, shared services, background processing, external integrations, and business criticality. **Auto-select every major operation family found in evidence and proceed** — not a thin sample; list selections once in chat; do not block waiting for staged confirmation. Honor a user interrupt that narrows or expands the set. Prefer critical operations over minor utilities. **Auto-continue:** after each batch, immediately start the next critical/high item; do not ask the user to resume; do not end with a status-only reply while work remains. Do not declare the run complete or write final `Documentation/` while critical/high backlog items remain `not_started` / `in_progress` / `partially_investigated` unless externally blocked.
 
 ### 21.7 Resume and Investigation Context
 
@@ -766,7 +766,7 @@ Before continuing in a new session:
 
 ### 21.9 Architect Documentation Pack (`Documentation/`)
 
-Primary **human-readable** deliverable for `operation_first` (and recommended when the user asks to understand a project). Write under the **target repository root**:
+Primary **human-readable** deliverable for `operation_first` (and recommended when the user asks to understand a project). Write under the **target repository root**. Design: `docs/architecture/2026-12-08-module-pack-documentation-design.md`. Structural templates: [state-templates/module-pack/](state-templates/module-pack/).
 
 ```text
 Documentation/
@@ -775,22 +775,69 @@ Documentation/
   BACKEND_ARCHITECTURE.md
   FRONTEND_ARCHITECTURE.md
   DATABASE_ARCHITECTURE.md
-  BUSINESS_MODULES.md
-  CROSS_MODULE_FLOWS.md
+  BUSINESS_MODULES.md          # index into Modules/ — not the knowledge base
+  CROSS_MODULE_FLOWS.md        # cross-module flows only
   TECHNICAL_RISKS.md
   DEVELOPMENT_GUIDELINES.md
   Modules/
     README.md
-    <ModuleName>/   # one folder or .md per major module when evidence supports it
+    <ModuleName>/
+      README.md
+      DOMAIN.md
+      API_AND_UI.md
+      WORKFLOWS.md
+      INTEGRATION.md
 ```
 
-Rules:
+#### Module Pack (required shape)
 
-- Same honesty labels as the investigation: Verified / Inferred / Unknown / Needs investigation (or the kit’s `[VERIFIED]` / `[INFERRED]` / `[UNKNOWN]` / `[NEEDS INVESTIGATION]`).
+When a major business module has investigated (or externally blocked) critical/high operations, write **all five** files under `Documentation/Modules/<ModuleName>/`. Do not ship a pointer-only `README.md` that defers understanding to `docs/deep-analysis/execution-traces.md`.
+
+| File | Owns | Must not own |
+| --- | --- | --- |
+| `README.md` | Coverage; responsibility from opened handlers; registration/facades/jobs; path; short pointers to WORKFLOWS sections | Full workflow steps; full API tables |
+| `DOMAIN.md` | Entities/tables seen in opened code; business rules; quantity signs; branch flags; states; named validation errors | Full create/delete sequences; inventing unopened tables |
+| `API_AND_UI.md` | HTTP/route/action/permission/Vue; “behavior → WORKFLOWS §…”; explicit not-opened routes | Stock/posting step narratives |
+| `WORKFLOWS.md` | End-to-end operations (numbered steps, side effects, errors/rollback notes, short sequence diagram when useful) | Replacing steps with “see OP-*”; inventing missing steps |
+| `INTEGRATION.md` | Facades implemented; outbound/inbound calls; jobs; procedures; relationship gaps | Full UI catalogs; full internal create narratives |
+
+**Self-containment test:** a new developer who opens only that module folder can answer responsibility, main rules, main screens/APIs, main workflows and side effects, and critical relationships — without reading `docs/deep-analysis/` first. Optional footer link to a trace id is allowed; it is never a substitute for prose.
+
+**Empty headings fail.** Every required section holds code-backed content or an explicit `Not opened in this pass` / `[UNKNOWN]` / `[NEEDS INVESTIGATION]`.
+
+**Partial packs are preferred to fake completeness.** If only sales create/delete were investigated, write the five files with honest Coverage and fill WORKFLOWS for those operations only. Modules with no selected operations: omit the folder, or a README that states out-of-scope — never five empty shells.
+
+#### Projection from investigation (not a new pipeline)
+
+- `operation-backlog.md` and `execution-traces.md` remain the investigation/resume store under `docs/deep-analysis/`.
+- After critical/high items for a module are `investigated` or externally `blocked`, **project** verified findings into the five readable files (design §2).
+- I1/I2 remain optional helpers. They do not replace Module Pack prose.
+- If a trace contains a fact the module omits, that is a projection failure.
+
+#### Honesty when projecting (avoid over-generalization)
+
+- Document **per document-type / override** behavior. Never generalize a base handler’s virtual method (for example `UpdateItemBalance`) to every subtype without opening that override.
+- Distinguish **in-request** side effects from **scheduled jobs** per caller (do not assume every module posts like every other).
+- Posted-delete rules, stock restore on delete, and automatic posting must be stated from the opened path — not from a sibling document type.
+- Never invent rules to close gaps that prior documentation mentioned but code did not confirm; leave `[UNKNOWN]` / `Not opened`.
+
+#### Anti-duplication
+
+- One operation’s steps live in `WORKFLOWS.md`. Other files may point in one line; they must not re-list every step.
+- Root `BUSINESS_MODULES.md` indexes module folders; it is not a substitute for the five files.
+
+#### Merge and manual preservation
+
+- Same honesty labels: `[VERIFIED]` / `[INFERRED]` / `[UNKNOWN]` / `[NEEDS INVESTIGATION]` (or Verified / Inferred / Unknown / Needs investigation). Use labels on sensitive claims; do not turn Module Pack files into auditor scorecards.
 - Cite real paths, types, and methods. Do not invent rules. Do not copy secrets.
-- `CROSS_MODULE_FLOWS.md` should include the important end-to-end flows that were traced (sequence diagrams allowed when helpful).
-- `Modules/` deepens module-specific behavior after the top-level pack exists.
-- Keep machine/resume artifacts in `docs/deep-analysis/` (`operation-backlog.md`, `execution-traces.md`, optional state). Do not replace `Documentation/` with registry-only output.
-- Also write `docs/deep-analysis/project-understanding-report.md` and paste a chat summary.
-- If `Documentation/` already exists with `<!-- deep-analysis:manual -->` (or user forbids overwrite), write beside it as `Documentation.generated/` and say so in the chat summary.
+- `CROSS_MODULE_FLOWS.md` records important end-to-end flows that were traced (sequence diagrams allowed when helpful).
+- Keep machine/resume artifacts in `docs/deep-analysis/`. Do not replace `Documentation/` with registry-only output.
+- Also write `docs/deep-analysis/project-understanding-report.md` and paste a chat summary. Note a one-line Module Pack self-containment result per written module.
+- If `Documentation/` (or a module file) already has `<!-- deep-analysis:manual -->`, or the user forbids overwrite, write beside it as `Documentation.generated/` and say so in the chat summary.
+- Otherwise **merge**: read the existing file; keep still-correct facts; update sections the new investigation changed or completed; on contradiction, correct with citation or mark `[NEEDS INVESTIGATION]` — never silently drop the conflict.
+- Do not overwrite `docs/project-context/` files marked `<!-- project-intelligence:manual -->`.
+
+#### Practical success gate (example: Sales)
+
+When `Documentation/Modules/Sales/` is in scope, a reader using **only** that folder must be able to answer: responsibility/registration; domain rules affecting invoice create; create/delete routes and screens; create and delete workflows including stock/dealer/GL/jobs and failure behavior; integration callers/callees; and what remains unopened. Adapt the same gate to other modules.
 
