@@ -35,6 +35,11 @@ Not: file count, test count, agent count, or coverage cosmetics.
 - New verification engines, gap engines, or benchmark harnesses
 - Expanding phase theater for its own sake
 - Treating “docs written” as proof the project was understood
+- Further expansion of the Pass 1 `benchmark-topic-catalog.md` from successive external gap reports — the catalog already encodes document ops **and** the daily developer map (screens, read/settings routes, SQL catalog, root stack). Fix bugs in enforcement; do not grow the kit by chasing the next comparison table.
+
+## Pass 1 catalog (frozen complete)
+
+`skills/global/deep-project-intelligence/state-templates/benchmark-topic-catalog.md` is the single seed for ERP-like understanding runs. Done = layers **A** (document ops) + **B** (daily map) + **C** (root stack). Document-ops-only runs fail even when WORKFLOWS section counts match a prior pack.
 
 ## Original prompt spine (preserved as intent)
 

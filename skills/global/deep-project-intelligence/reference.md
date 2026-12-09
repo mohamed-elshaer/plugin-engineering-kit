@@ -566,12 +566,14 @@ Use the dimensions from §11. Pull counts from `file-analysis-registry.md`, `sym
 | --- | --- | --- |
 | … | Body-traced / Not opened | `path:symbol:lines` or search note |
 
-## Topic coverage (§21.12)
-| Bucket | Covered | Partial | Missing | Notes |
+## Topic coverage (§21.12 Done bar)
+| Layer | Covered | Partial | Missing | Notes |
 | --- | --- | --- | --- | --- |
-| Pass 1 topics present in evidence | n | n | n | Partial = named without full steps/effects |
+| A — Document ops | n | n | n | Partial = named without full steps/effects |
+| B — Daily map (screens / read routes / SQL catalog / tool names) | n | n | n | |
+| C — Root stack | n | n | n | |
 
-Pass 2 sales-sibling volume does **not** clear empty Pass 1 rows. File/word count is not the metric.
+Pass 2 sales-sibling volume does **not** clear empty Pass 1 rows. Layer A alone is not done. File/word count is not the metric.
 
 ## Consistency check
 - [ ] Every path in the documentation table exists on disk (or is explicitly `N/A — not present in repository`).
@@ -904,10 +906,11 @@ Do **not** write final `Documentation/Modules/**` side-effect sentences until th
 15. Each such family has a Document-type card (§21.5 item 36) above the long steps.  
 16. `Documentation/Modules/README.md` document-type index is present and does not generalize across types (§21.5 item 38).  
 17. Stock/posting modules include DOMAIN flags + named errors tables and INTEGRATION “If you change X” when shared facades/jobs were Body-traced.  
-18. §21.12 checklists that apply to evidence (sales, purchase/inventory-beyond-stocktaking, finance edits, org auth, Mobile, AI, root) are Body-traced or `Not opened` — Pass 2 sales-sibling prose is forbidden until those Pass 1 rows clear.  
+18. §21.12 checklists that apply to evidence (sales, purchase/inventory-beyond-stocktaking, finance edits, org auth, Mobile, AI, root, **daily developer map**) are Body-traced or `Not opened` — Pass 2 sales-sibling prose is forbidden until those Pass 1 rows clear.  
 19. Opened balance validators document **all** opened branches in order (not a single collapsed outcome).  
 20. Proof report contains the §21.12 Fact checklist **and** Topic coverage (covered/partial/missing) tables.  
-21. Inventory add/issue/scrap/transfer and purchase return/PO are not left unopened while Pass 2 POS/restaurant/sales-return packs are written.
+21. Inventory add/issue/scrap/transfer and purchase return/PO are not left unopened while Pass 2 POS/restaurant/sales-return packs are written.  
+22. **Daily map bar:** investigated modules’ `API_AND_UI.md` link Vue file+route for write ops; root FRONTEND/DATABASE cover stack keys, build modes, and SQL catalog names beyond create-path scripts — document-ops-only packs with thin org/frontend fail even at 49/49 workflow sections.
 
 Failing the gate means return to the Operation Investigation Loop — not a thinner Module Pack that over-claims.
 
@@ -1063,8 +1066,8 @@ When present:
 
 `project-understanding-report.md` must include:
 
-1. **Fact checklist** — each §21.12 row → Body-traced citation or `Not opened`.  
-2. **Topic coverage** — counts of covered / partial / missing for Pass 1 topics that exist in evidence (partial = operation named but steps/effects incomplete).  
+1. **Fact checklist** — each §21.12 / catalog row → Body-traced citation or `Not opened`.  
+2. **Topic coverage** — covered / partial / missing for catalog rows present in evidence, split by **Done bar** layers A (document ops), B (daily map: screens/read routes/SQL catalog/tool names), C (root stack).  
 
-Pass 2 sales siblings completed while Pass 1 inventory/finance-edit/auth rows are empty ⇒ run **not** done. File/word count is not the metric.
+Pass 2 sales siblings completed while Pass 1 catalog rows (including B/C) are empty ⇒ run **not** done. Full WORKFLOWS section counts without screen↔route / SQL catalog / frontend stack tables still fail. File/word count is not the metric.
 
