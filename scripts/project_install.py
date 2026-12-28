@@ -42,19 +42,21 @@ def safe_path(project: Path, rel: str) -> Path:
     path = project / rel
     if Path(rel).is_absolute() or ".." in Path(rel).parts:
         kit.fail(f"Unsafe path: {rel}")
-    if project not in path.resolve().parents:
-        kit.fail(f"{rel} resolves outside the project: {path.resolve()}")
     step = project
     for part in Path(rel).parts:
         step = step / part
-        if step.is_symlink():
-            kit.fail(f"{step.relative_to(project).as_posix()} is a symlink. Refusing to write through it.")
+        # Junctions are Windows' other kind of link; Python reports them from 3.12.
+        if step.is_symlink() or getattr(os.path, "isjunction", lambda _: False)(step):
+            name = step.relative_to(project).as_posix()
+            kit.fail(f"{name} is a symlink and could lead outside the project. Refusing to write through it.")
+    if project not in path.resolve().parents:
+        kit.fail(f"{rel} resolves outside the project: {path.resolve()}")
     return path
 
 
-def require_owned(rel: str, source: str) -> None:
+def require_owned(rel: str, source: str, *, block: bool = False) -> None:
     parts = rel.split("/")
-    if rel != BLOCK_KEY and (
+    if not (block and rel == BLOCK_KEY) and (
         not rel.startswith(OWNED_ROOTS) or ".." in parts or ".git" in parts or "\\" in rel
     ):
         kit.fail(f"{source} names a file the kit never writes: {rel}")
@@ -207,8 +209,11 @@ def plan_block(project: Path, block: str | None, manifest: dict, overwrite: bool
             remaining = before + recorded["original"] + after
         else:
             glue = (recorded or {}).get("glue", "")
-            if glue and not after and before.endswith(glue):
-                before = before[: -len(glue)]
+            if glue and not after:
+                for form in (glue.replace("\n", "\r\n"), glue):
+                    if before.endswith(form):
+                        before = before[: -len(form)]
+                        break
             remaining = before + after
             if recorded and recorded.get("created_file") and not remaining:
                 return Change("remove", BLOCK_KEY)
@@ -230,7 +235,7 @@ def glue_for(text: str) -> str:
 def block_record(project: Path, block: str, previous: dict | None) -> dict:
     text = read_agents(project)
     current = split_block(text)[1]
-    if previous:
+    if previous and current:
         row = dict(previous)
         if row.pop("adopted", False) and block_hash(current) != block_hash(block):
             row["original"] = current
@@ -339,7 +344,7 @@ def install(project: Path, tools: list[str], profile: str, *, dry_run: bool, ove
             elif change.action == "keep" and (previous is None or previous.get("adopted")):
                 row["adopted"] = True
             files_after[change.rel] = row
-        elif change.action in {"update", "skip"} and previous:
+        elif previous and (change.action == "skip" or (change.action == "update" and change.rel in desired)):
             files_after[change.rel] = previous
     block_after = manifest.get("block")
     if block_change and block_change.action != "skip":
@@ -378,13 +383,13 @@ def uninstall(project: Path, tools: list[str] | None, *, dry_run: bool) -> None:
     gone = {**manifest, "files": {r: v for r, v in manifest["files"].items() if r not in keep_files}}
     changes = plan_files(project, {}, gone, overwrite=False)
     block_after = manifest.get("block")
-    if "codex" in removing and manifest.get("block"):
+    remaining = [t for t in manifest["tools"] if t not in removing]
+    if "codex" not in remaining and manifest.get("block"):
         block_change = plan_block(project, None, manifest, overwrite=False)
         if block_change:
             changes.append(block_change)
         if not block_change or block_change.action != "skip":
             block_after = None
-    remaining = [t for t in manifest["tools"] if t not in removing]
     report(changes, dry_run)
     if dry_run:
         return
@@ -403,14 +408,14 @@ def rollback(project: Path) -> None:
     journal = read_json(latest / "journal.json")
     changed, undo = [], []
     for rel in journal["created"] + journal["saved"]:
-        require_owned(rel, "The rollback journal")
+        require_owned(rel, "The rollback journal", block=True)
         path = safe_path(project, rel)
         current = sha(path.read_bytes()) if path.is_file() else None
         kept = latest / "files" / rel
         before = sha(kept.read_bytes()) if rel in journal["saved"] else None
         if current == before:
             continue  # never written, or already undone
-        if current != journal["after"][rel]:
+        if current is not None and current != journal["after"][rel]:
             changed.append(rel)
         undo.append((rel, path, kept if before else None))
     if changed:

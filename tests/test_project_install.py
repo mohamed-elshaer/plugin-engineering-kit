@@ -188,6 +188,67 @@ class ProjectInstallTests(unittest.TestCase):
         self.assertEqual(run("project-rollback", self.project).returncode, 0)
         self.assertEqual(snapshot(self.project), self.original)
 
+    def test_leaving_a_profile_releases_a_restored_file(self) -> None:
+        own = self.project / ".claude" / "skills" / "vue-erp-frontend" / "SKILL.md"
+        own.parent.mkdir(parents=True)
+        own.write_bytes(b"ours kit:mohamed-senior-engineering-kit\n")
+        self.install("--overwrite", tool="claude")
+        self.install("--profile", "core", tool="claude")
+        self.assertEqual(own.read_bytes(), b"ours kit:mohamed-senior-engineering-kit\n")
+        self.assertEqual(run("project-verify", self.project).returncode, 0)
+        self.assertEqual(self.install("--profile", "core", tool="claude").returncode, 0)
+        self.assertNotIn("vue-erp-frontend", self.install("--profile", "core", tool="claude").stdout)
+
+    def test_rollback_works_once_changes_are_moved_aside(self) -> None:
+        self.install(tool="codex")
+        agents = self.project / "AGENTS.md"
+        agents.write_bytes(agents.read_bytes() + b"NOTES\n")
+        self.assertNotEqual(run("project-rollback", self.project).returncode, 0)
+        agents.unlink()
+        self.assertEqual(run("project-rollback", self.project).returncode, 0)
+        self.assertEqual(snapshot(self.project), self.original)
+
+    def test_a_skipped_block_can_still_be_removed_later(self) -> None:
+        self.install(tool="claude,codex")
+        agents = self.project / "AGENTS.md"
+        installed = agents.read_bytes()
+        agents.write_bytes(installed.replace(b"# ", b"# edited ", 3))
+        run("project-uninstall", self.project, "--tool", "codex")
+        agents.write_bytes(installed)
+        run("project-uninstall", self.project)
+        self.assertEqual(agents.read_bytes(), self.original["AGENTS.md"])
+
+    def test_agents_file_converted_to_crlf_loses_only_the_block(self) -> None:
+        agents = self.project / "AGENTS.md"
+        agents.write_bytes(b"a\n")
+        self.install(tool="codex")
+        agents.write_bytes(agents.read_bytes().replace(b"\n", b"\r\n"))
+        run("project-uninstall", self.project)
+        self.assertEqual(agents.read_bytes(), b"a\r\n")
+
+    def test_agents_file_rewritten_by_the_user_is_restored(self) -> None:
+        agents = self.project / "AGENTS.md"
+        for first in (None, b"abc\n"):
+            with self.subTest(first=first):
+                agents.unlink(missing_ok=True)
+                if first:
+                    agents.write_bytes(first)
+                self.install(tool="codex")
+                agents.write_bytes(b"mine")
+                self.install(tool="codex")
+                run("project-uninstall", self.project)
+                self.assertEqual(agents.read_bytes(), b"mine")
+
+    def test_a_tampered_manifest_cannot_claim_agents_md(self) -> None:
+        self.install(tool="claude")
+        path = self.project / ".engineering-kit" / "manifest.json"
+        data = json.loads(path.read_text(encoding="utf-8"))
+        digest = hashlib.sha256(self.original["AGENTS.md"]).hexdigest()
+        data["files"]["AGENTS.md"] = {"sha": digest, "tool": "claude"}
+        path.write_text(json.dumps(data), encoding="utf-8")
+        self.assertNotEqual(run("project-uninstall", self.project).returncode, 0)
+        self.assertEqual((self.project / "AGENTS.md").read_bytes(), self.original["AGENTS.md"])
+
     def test_refuses_the_kit_repository(self) -> None:
         result = run("project-install", ROOT, "--tool", "claude")
         self.assertNotEqual(result.returncode, 0)
