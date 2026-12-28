@@ -129,6 +129,8 @@ After the commit exists and Review Code reports no critical or high finding, wri
 - Validation: every link in the chain from cause to symptom has a path and line, a log line, or the word hypothesis. A cause that does not explain when the failure started and why it is intermittent, when it is, is not the root cause yet.
 - Deliverable: the causal chain, the root cause or the open hypotheses, the other places with the same pattern, the smallest fix, the test that would have caught it, and records that may already be wrong with the read-only query that would find them.
 
+When a fix is wanted and the repository has tests, first write one that fails because of this cause, show it failing, then fix and show it passing. Without a test setup, give the manual steps that reproduce it.
+
 ## Maintenance
 
 - Objective: carry out one upkeep task, such as a dependency update, a deprecation, dead code, or a flaky test, without changing behavior.

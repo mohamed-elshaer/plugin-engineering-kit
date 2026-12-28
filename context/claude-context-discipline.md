@@ -12,6 +12,12 @@ a test or a check that another rule requires.
 - Run the tests the change touches, and show the failing output rather than the whole log.
 - Keep answers short unless the user asks for detail.
 
+## Which understanding skill
+
+A question or change in one module: `understand`. A map of the repository before an edit:
+`codebase-intelligence`. Written project-context files: `project-intelligence`. The full,
+long investigation (`deep-project-intelligence`) only when the user asks for it.
+
 ## When the conversation is compacted
 
 Keep: the task and its acceptance criteria, decisions the user made, files changed, commands run
