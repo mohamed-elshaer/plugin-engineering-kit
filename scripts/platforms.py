@@ -21,6 +21,17 @@ CODEX_DOC_LIMIT = 32768
 SKILL_ROOT = {"claude": ".claude/skills", "cursor": ".cursor/skills", "codex": ".agents/skills"}
 ON_DEMAND_ROOT = {"claude": ".claude/kit-rules", "codex": ".agents/kit-rules"}
 
+CLAUDE_SETTINGS = ".claude/settings.json"
+# Generated output that costs context and is not edited by hand. `bin` is limited to .NET's
+# build folders because other projects keep source scripts in bin/.
+CLAUDE_DENY = tuple(
+    f"Read({pattern})"
+    for pattern in (
+        "**/node_modules/**", "**/bin/Debug/**", "**/bin/Release/**", "**/obj/**",
+        "**/dist/**", "**/.nuxt/**", "**/.next/**", "**/*.min.js", "**/*.min.css", "**/*.map",
+    )
+)
+
 # The user-level and project-level Cursor paths the skills spell out, in POSIX and Windows form.
 _USER_SKILL_PATH = re.compile(
     r"(?:\$HOME|\$env:USERPROFILE|%USERPROFILE%)(?P<sep>[/\\])\.cursor[/\\]skills[/\\]"
@@ -101,6 +112,9 @@ def claude_files(profile: str) -> dict[str, str]:
         out[".claude/rules/engineering-kit/on-demand.md"] = (
             f"<!-- {kit.MARKER} -->\n" + on_demand_index("claude", on_demand)
         )
+    out[".claude/rules/engineering-kit/context-discipline.md"] = kit.read_kit_text(
+        kit.ROOT / "context" / "claude-context-discipline.md"
+    )
     for path in sorted((kit.ROOT / "agents").glob("*.md")):
         meta, body = kit.split_frontmatter(kit.read_kit_text(path), path)
         head = [

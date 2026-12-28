@@ -52,6 +52,41 @@ class ProjectInstallTests(unittest.TestCase):
     def install(self, *args: str, tool: str = "all") -> subprocess.CompletedProcess[str]:
         return run("project-install", self.project, "--tool", tool, *args)
 
+    def test_deny_rules_are_merged_and_taken_back_without_touching_the_users_settings(self) -> None:
+        settings = self.project / ".claude" / "settings.json"
+        mine = {"model": "x", "permissions": {"allow": ["Bash(ls)"], "deny": ["Read(secret.txt)"]}}
+        settings.write_text(json.dumps(mine), encoding="utf-8")
+        self.install(tool="claude")
+        deny = json.loads(settings.read_text(encoding="utf-8"))["permissions"]["deny"]
+        self.assertEqual(deny[0], "Read(secret.txt)")
+        self.assertIn("Read(**/node_modules/**)", deny)
+
+        # A rule the user deletes stays deleted on the next run.
+        data = json.loads(settings.read_text(encoding="utf-8"))
+        data["permissions"]["deny"].remove("Read(**/dist/**)")
+        settings.write_text(json.dumps(data), encoding="utf-8")
+        self.install(tool="claude")
+        self.assertNotIn("Read(**/dist/**)", settings.read_text(encoding="utf-8"))
+
+        self.assertEqual(run("project-uninstall", self.project).returncode, 0)
+        self.assertEqual(json.loads(settings.read_text(encoding="utf-8")), mine)
+
+    def test_settings_the_kit_created_are_removed_and_unreadable_ones_left_alone(self) -> None:
+        settings = self.project / ".claude" / "settings.json"
+        self.install(tool="claude")
+        self.assertTrue(settings.is_file())
+        self.assertEqual(run("project-rollback", self.project).returncode, 0)
+        self.assertFalse(settings.exists())
+        self.install(tool="claude")
+        self.assertEqual(run("project-uninstall", self.project).returncode, 0)
+        self.assertFalse(settings.exists())
+
+        settings.parent.mkdir(exist_ok=True)
+        settings.write_text("{ broken", encoding="utf-8")
+        result = self.install(tool="claude")
+        self.assertEqual(result.returncode, 2, result.stderr)
+        self.assertEqual(settings.read_text(encoding="utf-8"), "{ broken")
+
     def test_dry_run_writes_nothing(self) -> None:
         result = self.install("--dry-run")
         self.assertIn("nothing written", result.stdout)

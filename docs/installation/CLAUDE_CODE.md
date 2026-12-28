@@ -71,3 +71,7 @@ python3 scripts/kit.py project-uninstall --project /path/to/project --tool claud
 - **Read-only reviewers:** they have no edit tools, but can still run shell commands.
 - **Some skills are not offered at start:** skills limited to file types appear after such a file is read, and `engineering-report` runs only when you call it.
 - **A plugin is not provided:** Claude Code plugins cannot carry rules.
+
+## Token use
+
+The install merges Read deny rules for generated files into `.claude/settings.json` and adds a context-discipline rule. Arabic guide: [TOKENS_AR.md](TOKENS_AR.md).

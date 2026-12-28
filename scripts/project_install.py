@@ -25,6 +25,9 @@ MANIFEST = f"{STATE_DIR}/manifest.json"
 BACKUPS = f"{STATE_DIR}/backup"
 ORIGINALS = f"{STATE_DIR}/originals"
 BLOCK_KEY = platforms.AGENTS_FILE
+SETTINGS = platforms.CLAUDE_SETTINGS
+# Files the user owns, where the kit adds and removes only its own lines.
+SHARED = (BLOCK_KEY, SETTINGS)
 # The only places a manifest or journal may point the installer at.
 OWNED_ROOTS = (
     ".claude/rules/engineering-kit/", ".claude/kit-rules/", ".claude/skills/", ".claude/agents/",
@@ -56,7 +59,7 @@ def safe_path(project: Path, rel: str) -> Path:
 
 def require_owned(rel: str, source: str, *, block: bool = False) -> None:
     parts = rel.split("/")
-    if not (block and rel == BLOCK_KEY) and (
+    if not (block and rel in SHARED) and (
         not rel.startswith(OWNED_ROOTS) or ".." in parts or ".git" in parts or "\\" in rel
     ):
         kit.fail(f"{source} names a file the kit never writes: {rel}")
@@ -251,6 +254,56 @@ def block_record(project: Path, block: str, previous: dict | None) -> dict:
     return row
 
 
+def plan_settings(project: Path, manifest: dict, *, remove: bool) -> tuple[Change | None, dict | None]:
+    """Add or take back the kit's Read deny rules. Everything else in the file stays.
+
+    A rule the user deleted is remembered and not added again.
+    """
+    record = manifest.get("settings")
+    if remove and not record:
+        return None, None
+    path = safe_path(project, SETTINGS)
+    try:
+        data = json.loads(path.read_text(encoding="utf-8-sig")) if path.is_file() else {}
+        permissions = data.get("permissions", {})
+        deny = permissions.get("deny", [])
+        if not isinstance(permissions, dict) or not isinstance(deny, list):
+            raise ValueError("permissions.deny is not a list")
+    except (OSError, ValueError, AttributeError) as error:
+        return Change("skip", SETTINGS, note=f"left alone, cannot read it: {error}"), record
+
+    offered = set((record or {}).get("offered", []))
+    added = list((record or {}).get("added", []))
+    if remove:
+        new_deny = [rule for rule in deny if rule not in added]
+        if new_deny == deny:
+            return None, None
+        permissions["deny"] = new_deny
+        if not new_deny:
+            del permissions["deny"]
+        if not permissions:
+            del data["permissions"]
+        if not data and record.get("created_file"):
+            return Change("remove", SETTINGS), None
+        return Change("update", SETTINGS, dump_settings(data), note="kit rules removed"), None
+
+    new = [rule for rule in platforms.CLAUDE_DENY if rule not in deny and rule not in offered]
+    after = {
+        "added": added + new,
+        "offered": sorted(offered | set(platforms.CLAUDE_DENY)),
+        "created_file": record["created_file"] if record else not path.is_file(),
+    }
+    if not new:
+        return None, after
+    data["permissions"] = {**permissions, "deny": deny + new}
+    action = "update" if path.is_file() else "create"
+    return Change(action, SETTINGS, dump_settings(data), note=f"{len(new)} Read deny rules added"), after
+
+
+def dump_settings(data: dict) -> bytes:
+    return (json.dumps(data, indent=2, ensure_ascii=False) + "\n").encode("utf-8")
+
+
 def apply(project: Path, changes: list[Change], manifest_after: dict | None) -> None:
     stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
     backup = safe_path(project, f"{BACKUPS}/{stamp}")
@@ -327,11 +380,16 @@ def install(project: Path, tools: list[str], profile: str, *, dry_run: bool, ove
     block_change = plan_block(project, block, manifest, overwrite) if block else None
     if block_change:
         changes.append(block_change)
+    settings_change, settings_after = None, manifest.get("settings")
+    if "claude" in wanted:
+        settings_change, settings_after = plan_settings(project, manifest, remove=False)
+    if settings_change:
+        changes.append(settings_change)
 
     files_after: dict[str, dict] = {}
     originals: list[str] = []
     for change in changes:
-        if change.rel == BLOCK_KEY:
+        if change.rel in SHARED:
             continue
         previous = manifest["files"].get(change.rel)
         if change.action in {"create", "update", "keep"} and change.rel in desired:
@@ -356,6 +414,7 @@ def install(project: Path, tools: list[str], profile: str, *, dry_run: bool, ove
         "tools": wanted,
         "files": files_after,
         "block": block_after,
+        "settings": settings_after,
     }
     report(changes, dry_run)
     notices(project, wanted, block_change.data if block_change else None)
@@ -390,10 +449,18 @@ def uninstall(project: Path, tools: list[str] | None, *, dry_run: bool) -> None:
             changes.append(block_change)
         if not block_change or block_change.action != "skip":
             block_after = None
+    settings_after = manifest.get("settings")
+    if "claude" not in remaining:
+        settings_change, settings_after = plan_settings(project, manifest, remove=True)
+        if settings_change:
+            changes.append(settings_change)
     report(changes, dry_run)
     if dry_run:
         return
-    after = {**manifest, "tools": remaining, "files": keep_files, "block": block_after}
+    after = {
+        **manifest, "tools": remaining, "files": keep_files,
+        "block": block_after, "settings": settings_after,
+    }
     apply(project, changes, after if remaining else None)
 
 
