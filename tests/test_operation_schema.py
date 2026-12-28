@@ -110,5 +110,43 @@ class OperationCommandTests(unittest.TestCase):
         self.assertEqual([r["clients"] for r in found], [[]])
 
 
+class RouteAccuracyTests(unittest.TestCase):
+    """Measured on tests/fixtures/route-links, whose right answer is written down."""
+
+    def test_no_wrong_and_no_missed_route_or_link_on_the_labelled_cases(self) -> None:
+        fixture = ROOT / "tests" / "fixtures" / "route-links"
+        expected = json.loads((fixture / "expected.json").read_text(encoding="utf-8"))
+        found = operations.scan_routes(fixture.resolve())
+        self.assertEqual(sorted(f"{r['verb']} {r['route']}" for r in found), sorted(expected["routes"]))
+        links = sorted([f"{r['verb']} {r['route']}", c] for r in found for c in r["clients"])
+        self.assertEqual(links, sorted(expected["links"]))
+
+
+class ImpactTests(unittest.TestCase):
+    def setUp(self) -> None:
+        directory = tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        self.base = Path(directory.name).resolve()
+        self.repo = self.base / "app"
+        shutil.copytree(ROOT / "tests" / "fixtures" / "route-links", self.repo)
+        for args in (["init", "-q"], ["add", "-A"], ["commit", "-qm", "base"]):
+            subprocess.run(
+                ["git", "-C", str(self.repo), "-c", "user.name=t", "-c", "user.email=t@t", *args],
+                check=True, capture_output=True,
+            )
+
+    def test_changed_controller_lists_its_callers_and_compare_sees_a_removed_route(self) -> None:
+        before = self.base / "before.json"
+        before.write_text(cli(self.repo, "routes", "--json").stdout, encoding="utf-8")
+        self.assertIn("No route or link differences", cli(self.repo, "compare", str(before)).stdout)
+        base = self.repo / "server" / "BaseLookupController.cs"
+        base.write_text(base.read_text(encoding="utf-8").replace('"lookup-list"', '"lookup-all"'), encoding="utf-8")
+        changed = cli(self.repo, "impact", "--changed")
+        self.assertEqual(changed.returncode, 0, changed.stderr)
+        self.assertIn("declares DELETE store-houses/{id} <- client/stores.js:2", changed.stdout)
+        after = cli(self.repo, "compare", str(before)).stdout
+        self.assertIn("removed route: GET store-houses/lookup-list (was named by client/stores.js)", after)
+        self.assertIn("new route: GET store-houses/lookup-all", after)
+
 if __name__ == "__main__":
     unittest.main()

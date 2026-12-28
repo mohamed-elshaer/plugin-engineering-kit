@@ -1,0 +1,41 @@
+{
+  "routes": [
+    "POST ItemTransactions-Sales",
+    "PUT ItemTransactions-Sales/{id}",
+    "GET store-houses/lookup-list",
+    "DELETE store-houses/{id}",
+    "POST store-houses/Merge",
+    "GET health-check",
+    "POST print-jobs"
+  ],
+  "links": [
+    [
+      "POST ItemTransactions-Sales",
+      "client/Edit.vue:9"
+    ],
+    [
+      "PUT ItemTransactions-Sales/{id}",
+      "client/Edit.vue:14"
+    ],
+    [
+      "GET store-houses/lookup-list",
+      "client/stores.js:1"
+    ],
+    [
+      "DELETE store-houses/{id}",
+      "client/stores.js:2"
+    ],
+    [
+      "POST store-houses/Merge",
+      "client/stores.js:3"
+    ],
+    [
+      "POST print-jobs",
+      "client/stores.js:4"
+    ],
+    [
+      "GET health-check",
+      "client/stores.js:5"
+    ]
+  ]
+}

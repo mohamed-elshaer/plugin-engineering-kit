@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Route links ignore commented code and see inherited controller actions and minimal APIs; add `impact --changed` and `compare`.
 - Add Root Cause Analysis and Maintenance workflows, and a rollback step to Prepare Release.
 - Move the sales, purchase/inventory and finance checklists, unchanged, into an ERP domain pack that activates from repository evidence.
 - Add `operations.py`: record traced operations, query them, detect stale records, and link client text to server routes (experimental).

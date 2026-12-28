@@ -14,6 +14,7 @@ import argparse
 import json
 import os
 import re
+import subprocess
 import sys
 from pathlib import Path
 
@@ -143,24 +144,69 @@ def show(repo: Path, operation_id: str) -> None:
     fail(f"No operation {operation_id}")
 
 
+def mentions(operations: list[dict], term: str) -> list[str]:
+    needle = term.replace("\\", "/").lower()
+    return [
+        f"{o['id']} {o['name']}" for o in operations if needle in json.dumps(o, ensure_ascii=False).lower()
+    ]
+
+
 def impact(repo: Path, term: str) -> None:
     """Which recorded operations mention a file, symbol or table."""
-    needle = term.replace("\\", "/").lower()
-    found = 0
-    for operation in load_store(repo):
-        if needle in json.dumps(operation, ensure_ascii=False).lower():
-            found += 1
-            print(f"{operation['id']} {operation['name']}")
-    print(f"{found} recorded operation(s) mention {term}. Unrecorded code is not covered.")
+    found = mentions(load_store(repo), term)
+    for line in found:
+        print(line)
+    print(f"{len(found)} recorded operation(s) mention {term}. Unrecorded code is not covered.")
+
+
+def git_lines(repo: Path, *args: str) -> list[str]:
+    result = subprocess.run(
+        ["git", "-C", str(repo), "-c", "core.quotepath=off", *args],
+        capture_output=True, text=True, encoding="utf-8",
+    )
+    if result.returncode:
+        fail(result.stderr.strip() or "git failed")
+    return [line for line in result.stdout.splitlines() if line]
+
+
+def changed_impact(repo: Path, revision: str) -> None:
+    """For each changed file: recorded operations, routes it declares and who names them."""
+    changed = sorted(
+        set(git_lines(repo, "diff", "--name-only", "--relative", revision, "--"))
+        | set(git_lines(repo, "ls-files", "--others", "--exclude-standard"))
+    )
+    changed = [c for c in changed if not c.startswith((".claude/", ".cursor/", ".agents/", "docs/"))]
+    if not changed:
+        print(f"No changes against {revision}.")
+        return
+    operations, routes = load_store(repo), scan_routes(repo)
+    for path in changed:
+        print(path)
+        for line in mentions(operations, path):
+            print(f"  operation {line}")
+        for route in routes:
+            if route["file"] == path:
+                users = ", ".join(route["clients"]) or "no client literal found"
+                print(f"  declares {route['verb']} {route['route']} <- {users}")
+            elif any(c.rsplit(":", 1)[0] == path for c in route["clients"]):
+                print(f"  names {route['verb']} {route['route']} ({route['file']}:{route['line']})")
+    print(f"{len(changed)} changed file(s). Links are static_inferred, and an empty list is not proof of no impact.")
 
 
 # --- client call to server route -------------------------------------------------
 
 _CS_TOKENS = re.compile(
     r"""\[Route\(\s*"(?P<route>[^"]*)"[^\]]*\]"""
-    r"""|\bclass\s+(?P<cls>\w+)"""
+    r"""|(?P<abstract>\babstract\s+(?:partial\s+)?)?\bclass\s+(?P<cls>\w+)(?:<[^>{]*>)?(?:\s*:\s*(?P<base>\w+))?"""
     r"""|\[Http(?P<verb>Get|Post|Put|Delete|Patch)(?:\(\s*(?:"(?P<tail>[^"]*)")?[^)]*\))?[^\]]*\]"""
 )
+_MINIMAL = re.compile(r"""\.Map(Get|Post|Put|Delete|Patch)\(\s*"([^"]+)\"""")
+# Strings are matched first so that "http://" inside one is not read as a comment.
+_C_LIKE = re.compile(
+    r"""("(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|`(?:\\.|[^`\\])*`)|//[^\n]*|/\*.*?\*/|<!--.*?-->""",
+    re.S,
+)
+_HASH = re.compile(r"""("(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*')|#[^\n]*""")
 _NEST_PREFIX = re.compile(r"""@Controller\(\s*['"]([^'"]*)['"]""")
 _NEST_ROUTE = re.compile(r"""@(Get|Post|Put|Delete|Patch)\(\s*(?:['"]([^'"]*)['"])?\s*\)""")
 _PY_ROUTE = re.compile(r"""@\w+\.(get|post|put|delete|patch|route)\(\s*['"]([^'"]+)['"]""")
@@ -178,50 +224,109 @@ def normalize(route: str) -> str:
     return route[4:] if route.lower().startswith("api/") else route
 
 
-def server_routes(rel: str, text: str) -> list[dict]:
+def without_comments(rel: str, text: str) -> str:
+    """Blank comments, keeping every offset and line number."""
+    pattern = _HASH if rel.endswith(".py") else _C_LIKE
+    return pattern.sub(lambda m: m.group(1) or re.sub(r"[^\n]", " ", m.group(0)), text)
+
+
+def make_route(verb: str, path: str, rel: str, line: int) -> dict:
+    return {"verb": verb.upper(), "route": normalize(path), "file": rel, "line": line}
+
+
+def join(*parts: str) -> str:
+    return "/".join(p.strip("/") for p in parts if p)
+
+
+def cs_classes(rel: str, text: str) -> list[dict]:
+    classes, current, pending = [], None, None
+    for match in _CS_TOKENS.finditer(text):
+        if match.group("route") is not None:
+            pending = match.group("route")
+        elif match.group("cls"):
+            current = {
+                "name": match.group("cls"),
+                "base": match.group("base"),
+                "abstract": bool(match.group("abstract")),
+                "prefix": pending,
+                "actions": [],
+            }
+            classes.append(current)
+            pending = None
+        elif current:
+            after = re.sub(r"\[[^\]]*\]", "", text[match.end() : match.end() + 600])
+            action = re.search(r"\b(\w+)\s*(?:<[^>(]*>)?\s*\(", after)
+            current["actions"].append(
+                {
+                    "verb": match.group("verb"),
+                    "tail": match.group("tail") or "",
+                    "name": action.group(1) if action else "",
+                    "file": rel,
+                    "line": line_of(text, match.start()),
+                }
+            )
+    return classes
+
+
+def controller_routes(classes: list[dict]) -> list[dict]:
+    """Each concrete controller's own actions plus those it inherits from a base in the repository."""
+    by_name = {c["name"]: c for c in classes}
     routes = []
+    for cls in classes:
+        if cls["abstract"] or not cls["name"].endswith("Controller"):
+            continue
+        actions, prefix, seen, node = [], None, set(), cls
+        while node and node["name"] not in seen:
+            seen.add(node["name"])
+            prefix = prefix or node["prefix"]
+            overridden = {a["name"] for a in actions}
+            actions += [a for a in node["actions"] if a["name"] not in overridden]
+            node = by_name.get(node["base"])
+        controller = cls["name"][: -len("Controller")]
+        for action in actions:
+            tail = action["tail"]
+            full = join("" if tail.startswith(("/", "~")) else prefix or "", tail)
+            full = re.sub(r"(?i)\[controller\]", controller, full)
+            full = re.sub(r"(?i)\[action\]", action["name"], full)
+            if normalize(full):
+                routes.append(make_route(action["verb"], full, action["file"], action["line"]))
+    return routes
 
-    def add_route(verb: str, *parts: str, index: int) -> None:
-        route = normalize("/".join(p.strip("/") for p in parts if p))
-        if route:
-            routes.append({"verb": verb.upper(), "route": route, "file": rel, "line": line_of(text, index)})
 
+def shape(path: str) -> str:
+    """A path with every parameter written as {}, for comparing client text with a route."""
+    return normalize(re.sub(r"\$\{[^}]*\}|\{[^}]*\}|(?<=/):\w+", "{}", path)).lower()
+
+
+def server_routes(rel: str, text: str) -> list[dict]:
+    """Routes a single file declares on its own. C# controllers are resolved across files."""
+    routes = []
     if rel.endswith(".cs"):
-        pending, prefix, controller = None, "", ""
-        for match in _CS_TOKENS.finditer(text):
-            if match.group("route") is not None:
-                pending = match.group("route")
-            elif match.group("cls"):
-                if match.group("cls").endswith("Controller"):
-                    controller = match.group("cls")[: -len("Controller")]
-                    prefix, pending = pending or "", None
-            else:
-                tail = match.group("tail") or ""
-                base = "" if tail.startswith(("/", "~")) else prefix
-                full = "/".join(p.strip("/") for p in (base, tail) if p)
-                action = re.search(r"\b(\w+)\s*\(", re.sub(r"\[[^\]]*\]", "", text[match.end() : match.end() + 600]))
-                full = re.sub(r"(?i)\[controller\]", controller, full)
-                full = re.sub(r"(?i)\[action\]", action.group(1) if action else "", full)
-                add_route(match.group("verb"), full, index=match.start())
+        for match in _MINIMAL.finditer(text):
+            routes.append(make_route(match.group(1), match.group(2), rel, line_of(text, match.start())))
     elif rel.endswith((".ts", ".js")):
         prefix = _NEST_PREFIX.search(text)
         if prefix:
             for match in _NEST_ROUTE.finditer(text):
-                add_route(match.group(1), prefix.group(1), match.group(2) or "", index=match.start())
+                path = join(prefix.group(1), match.group(2) or "")
+                routes.append(make_route(match.group(1), path, rel, line_of(text, match.start())))
     elif rel.endswith(".py"):
         for match in _PY_ROUTE.finditer(text):
-            add_route("ANY" if match.group(1) == "route" else match.group(1), match.group(2), index=match.start())
-    return routes
+            verb = "ANY" if match.group(1) == "route" else match.group(1)
+            routes.append(make_route(verb, match.group(2), rel, line_of(text, match.start())))
+    return [r for r in routes if r["route"]]
 
 
 def scan_routes(repo: Path) -> list[dict]:
     """Every server route found, with client string literals that name it."""
-    routes, clients = [], []
+    routes, clients, classes = [], [], []
     for path in walk_source_files(repo):
         rel = path.relative_to(repo).as_posix()
         if path.suffix.lower() not in CLIENT_SUFFIXES | {".cs", ".py"} or os.path.getsize(path) > 2_000_000:
             continue
-        text = path.read_text(encoding="utf-8", errors="replace")
+        text = without_comments(rel, path.read_text(encoding="utf-8", errors="replace"))
+        if rel.endswith(".cs"):
+            classes += cs_classes(rel, text)
         found = server_routes(rel, text)
         routes += found
         if not found and path.suffix.lower() in CLIENT_SUFFIXES:
@@ -229,27 +334,50 @@ def scan_routes(repo: Path) -> list[dict]:
                 if _SCREEN_PATH.search(text, max(0, match.start() - 12), match.start()):
                     continue  # a router's `path:` is a screen, not an API call
                 raw = match.group(2).split("?")[0]
-                value = normalize(raw.split("${")[0])
+                value = shape(raw)
                 if value:
-                    # "x/${id}" names a longer route than "x".
-                    argument = "/${" in raw or raw.endswith("/")
-                    clients.append((value.lower(), argument, rel, line_of(text, match.start())))
+                    clients.append((value, raw.endswith("/"), rel, line_of(text, match.start())))
+    routes += controller_routes(classes)
     for route in routes:
-        fixed = re.split(r"[{:]", route["route"])[0].rstrip("/").lower()
+        wanted = shape(route["route"])
         # A single short word ("list") matches too much text to mean anything.
-        distinctive = "/" in fixed or "-" in fixed or len(fixed) >= 8
-        exact = route["route"].lower() == fixed
+        distinctive = "/" in wanted or "-" in wanted or len(wanted) >= 8
         route["clients"] = sorted(
             {
                 f"{rel}:{line}"
-                for value, has_argument, rel, line in clients
+                for value, open_ended, rel, line in clients
+                # "x/" + id is open ended: it can only be a route that continues with a parameter.
                 if distinctive
-                # A route with a parameter needs text that leaves room for it.
-                and ((value == fixed and has_argument != exact) or (not exact and value.startswith(fixed + "/")))
+                and (wanted.startswith(value + "/{}") if open_ended else wanted == value)
             }
         )
         route["provenance"] = "static_inferred"
     return sorted(routes, key=lambda r: (r["route"], r["verb"], r["file"], r["line"]))
+
+
+def compare(repo: Path, before_path: Path) -> None:
+    """Differences from an earlier `routes --json` output."""
+    try:
+        before = json.loads(before_path.read_text(encoding="utf-8-sig"))
+    except (OSError, ValueError) as error:
+        fail(f"Cannot read {before_path}: {error}")
+
+    def table(rows: list[dict]) -> dict[tuple[str, str], set[str]]:
+        out: dict[tuple[str, str], set[str]] = {}
+        for row in rows:
+            # Line numbers move with any edit; compare by calling file.
+            files = {c.rsplit(":", 1)[0] for c in row["clients"]}
+            out.setdefault((row["verb"], row["route"]), set()).update(files)
+        return out
+
+    old, new = table(before), table(scan_routes(repo))
+    lines = [f"removed route: {v} {r} (was named by {', '.join(sorted(old[v, r])) or 'no client'})"
+             for v, r in sorted(set(old) - set(new))]
+    lines += [f"new route: {v} {r}" for v, r in sorted(set(new) - set(old))]
+    for key in sorted(set(old) & set(new)):
+        lines += [f"no longer named: {key[0]} {key[1]} by {f}" for f in sorted(old[key] - new[key])]
+        lines += [f"now also named: {key[0]} {key[1]} by {f}" for f in sorted(new[key] - old[key])]
+    print("\n".join(lines) if lines else "No route or link differences.")
 
 
 def routes(repo: Path, term: str | None, as_json: bool) -> None:
@@ -266,7 +394,7 @@ def routes(repo: Path, term: str | None, as_json: bool) -> None:
             print(f"         <- {client} [static_inferred]")
     linked = sum(1 for r in found if r["clients"])
     print(f"{len(found)} routes, {linked} with a client literal. Text matching only: open both ends before "
-          "claiming a call. Inherited, convention-based and computed routes are not seen.")
+          "claiming a call. MapGroup prefixes, convention-based and computed routes are not seen.")
 
 
 def main() -> None:
@@ -277,7 +405,11 @@ def main() -> None:
     sub.add_parser("check", help="records still point at existing files and symbols")
     sub.add_parser("list", help="recorded operations")
     sub.add_parser("show", help="one operation, step by step").add_argument("id")
-    sub.add_parser("impact", help="operations that mention a file, symbol or table").add_argument("term")
+    impact_parser = sub.add_parser("impact", help="what mentions a term, or what the changed files touch")
+    impact_parser.add_argument("term", nargs="?")
+    impact_parser.add_argument("--changed", nargs="?", const="HEAD", metavar="REV",
+                               help="files changed against a git revision (default HEAD)")
+    sub.add_parser("compare", help="route differences from a saved `routes --json`").add_argument("before", type=Path)
     route_parser = sub.add_parser("routes", help="server routes and the client text that names them")
     route_parser.add_argument("term", nargs="?")
     route_parser.add_argument("--json", action="store_true")
@@ -295,7 +427,14 @@ def main() -> None:
     elif args.command == "show":
         show(repo, args.id)
     elif args.command == "impact":
-        impact(repo, args.term)
+        if args.changed:
+            changed_impact(repo, args.changed)
+        elif args.term:
+            impact(repo, args.term)
+        else:
+            fail("impact needs a term or --changed")
+    elif args.command == "compare":
+        compare(repo, args.before)
     else:
         routes(repo, args.term, args.json)
 
