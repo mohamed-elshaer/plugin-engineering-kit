@@ -96,8 +96,18 @@ class OperationCommandTests(unittest.TestCase):
         self.assertEqual(found[("GET", "ItemTransactions-Sales/{id}")]["clients"], ["Edit.vue:3"])
         self.assertIn(("POST", "Customers/Merge"), found)
         self.assertEqual(found[("POST", "ItemTransactions-Sales")]["provenance"], "static_inferred")
-        # The fixture's Vue router has `path: "/invoices"`, which is a screen.
-        self.assertEqual(found[("GET", "invoices/{id}")]["clients"], [])
+
+    def test_a_router_screen_path_is_not_an_api_call(self) -> None:
+        (self.repo / "InvoicesController.cs").write_text(
+            '[Route("api/invoices")]\npublic class InvoicesController : Base\n{\n'
+            '  [HttpGet("{id}")]\n  public Task Get(int id) => null;\n}\n',
+            encoding="utf-8",
+        )
+        (self.repo / "router.js").write_text(
+            'routes: [{ path: "/invoices" }, { path: "/invoices/" }]\n', encoding="utf-8"
+        )
+        found = json.loads(cli(self.repo, "routes", "invoices", "--json").stdout)
+        self.assertEqual([r["clients"] for r in found], [[]])
 
 
 if __name__ == "__main__":
