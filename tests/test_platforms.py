@@ -106,5 +106,14 @@ class PlatformBuildTests(unittest.TestCase):
                 self.assertEqual(set(parsed), {"name", "description", "developer_instructions"})
 
 
+class ShortenedRuleTests(unittest.TestCase):
+    def test_claude_keeps_the_full_workflow_and_a_short_trigger_that_points_to_it(self) -> None:
+        files, _ = platforms.build("claude", "erp")
+        full = files[".claude/kit-rules/engineering-workflow.md"].decode("utf-8")
+        short = files[".claude/rules/engineering-kit/engineering-workflow.md"].decode("utf-8")
+        self.assertIn("## Push", full)
+        self.assertIn(".claude/kit-rules/engineering-workflow.md", short)
+        self.assertLess(len(short), len(full) // 3)
+
 if __name__ == "__main__":
     unittest.main()

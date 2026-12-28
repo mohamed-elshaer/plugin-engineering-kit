@@ -34,6 +34,7 @@ GLOBAL_RULES = [
     "validate-tenant-branch-authorization.mdc",
     "engineering-workflow.mdc",
     "engineering-practice.mdc",
+    "evidence-and-money-writes.mdc",
 ]
 
 SUPPLEMENTAL_RULES = [

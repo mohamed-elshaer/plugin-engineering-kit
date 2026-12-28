@@ -1,0 +1,12 @@
+---
+description: Claims cite the file and line, and writes that move money or stock are checked for duplicates and partial saves.
+alwaysApply: true
+---
+
+<!-- kit:mohamed-senior-engineering-kit -->
+
+# Evidence and money writes
+
+- A claim about what the code does cites `path:line`. What was not opened or run is called not verified.
+- A change to a save, post, delete or sync that moves money, stock or balances is checked with the
+  `transaction-integrity` skill: duplicate submission, partial save, ignored failure, concurrent update.

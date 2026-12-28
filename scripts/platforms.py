@@ -21,6 +21,8 @@ CODEX_DOC_LIMIT = 32768
 SKILL_ROOT = {"claude": ".claude/skills", "cursor": ".cursor/skills", "codex": ".agents/skills"}
 ON_DEMAND_ROOT = {"claude": ".claude/kit-rules", "codex": ".agents/kit-rules"}
 
+# Long always-on rules that Claude Code loads in short form. The source text is unchanged.
+CLAUDE_SHORTENED = {"engineering-workflow": "claude-engineering-workflow.md"}
 CLAUDE_SETTINGS = ".claude/settings.json"
 # Generated output that costs context and is not edited by hand. `bin` is limited to .NET's
 # build folders because other projects keep source scripts in bin/.
@@ -100,7 +102,11 @@ def claude_files(profile: str) -> dict[str, str]:
         meta, body = rule_parts(path)
         body = retarget(body, "claude")
         target = f".claude/rules/engineering-kit/{path.stem}.md"
-        if meta.get("alwaysApply") == "true":
+        if path.stem in CLAUDE_SHORTENED:
+            # The full text is read when a change needs it; a short trigger stays loaded.
+            out[f"{ON_DEMAND_ROOT['claude']}/{path.stem}.md"] = body
+            out[target] = kit.read_kit_text(kit.ROOT / "context" / CLAUDE_SHORTENED[path.stem])
+        elif meta.get("alwaysApply") == "true":
             out[target] = body
         elif globs_of(meta):
             paths = "".join(f"  - {json.dumps(g)}\n" for g in globs_of(meta))
