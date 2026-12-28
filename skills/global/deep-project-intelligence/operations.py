@@ -433,6 +433,15 @@ def routes(repo: Path, term: str | None, as_json: bool, engine: str) -> None:
           "claiming a call. MapGroup prefixes, convention-based and computed routes are not seen.")
 
 
+def use_parser_environment() -> None:
+    """Run again with ~/.engineering-kit-venv when the parsers are installed only there."""
+    venv = Path.home() / ".engineering-kit-venv"
+    python = venv / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
+    if analyzers.available() or not python.is_file() or Path(sys.prefix).resolve() == venv.resolve():
+        return
+    raise SystemExit(subprocess.run([str(python), "-B", str(Path(__file__).resolve()), *sys.argv[1:]]).returncode)
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--repo", type=Path, default=Path("."), help="repository root (default: current directory)")
@@ -452,6 +461,8 @@ def main() -> None:
     route_parser.add_argument("--engine", choices=("auto", "regex", "ast"), default="auto",
                               help="ast needs requirements-analysis.txt installed")
     args = parser.parse_args()
+    if args.command in ("routes", "compare", "impact"):
+        use_parser_environment()
     repo = args.repo.resolve()
     if not repo.is_dir():
         fail(f"Not a directory: {repo}")
