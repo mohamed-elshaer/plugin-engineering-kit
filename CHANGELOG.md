@@ -4,6 +4,7 @@
 
 - Fix: re-collected evidence lets a stale claim be verified again; changed or deleted indexed files without evidence now invalidate their callers.
 - Fix: the pre-push hook keeps the pushed refs when the test command reads stdin, and accepts annotated tags and linked worktrees.
+- Fix: on Windows, checking a lock holder no longer sends Ctrl+C to it.
 - Fix: the indexer refuses a `docs/deep-analysis/state` that resolves outside the repository.
 - Add an instruction-line baseline (`scripts/intelligence_manifest.py`), a cross-layer `library-loans` fixture with expected facts, and CI.
 - Freeze Pass 1 `benchmark-topic-catalog.md` as complete: Done bar layers A (document ops) + B (daily map) + C (root stack), this-tree idempotency, proof-report Topic coverage split by layer; no further catalog growth from successive gap reports (`understanding-first-freeze.md`).
