@@ -40,6 +40,7 @@
       background: #fff;
     }
     h2 {
+      break-after: avoid;
       display: flex;
       align-items: center;
       gap: 8px;
@@ -58,6 +59,9 @@
       justify-content: center;
       font-size: 13px;
     }
+    pre:not(.long), table, ol.steps li, .note, .ok { break-inside: avoid; }
+    .label code { background: none; color: #fff; }
+    h3, .label { break-after: avoid; }
     h3 { font-size: 15px; margin: 12px 0 6px; color: #1f6f6a; }
     p { margin: 0 0 8px; }
     .note {
@@ -142,111 +146,61 @@
   <header class="cover">
     <div class="kicker">ENGINEERING KIT</div>
     <h1>دليل التشغيل</h1>
-    <p>by Mo Elshaer · الإصدار 1.1.0 · ويندوز وماك ولينكس · محدّث: برومبت فهم واحد فقط</p>
+    <p>by Mo Elshaer · الإصدار 1.1.0 · خطوات سهلة: نزّل، ثبّت، اسأل</p>
   </header>
 
   <section>
-    <h2><span class="num">1</span> اقرأ دي الأول</h2>
-    <p class="ok"><strong>لو عايز تفهم مشروع جديد: استخدم برومبت القسم 4 فقط.</strong> ده اللي بيعمل كل حاجة الفهم (عمليات + باك اند + فرونت + داتابيز + مخاطر + تقرير).</p>
-    <p>باقي البرومبتات في الدليل <strong>مش بديل للفهم</strong>:</p>
-    <table>
-      <tr><th>إيه؟</th><th>امتى؟</th></tr>
-      <tr><td><strong>القسم 4 — برومبت الفهم</strong></td><td>أول مرة تفتح مشروع. الصقه مرة واحدة.</td></tr>
-      <tr><td>القسم 6 — باج</td><td>بعد ما المشروع اتفهم، وعايز تصلّح عيب.</td></tr>
-      <tr><td>القسم 7 — تاسك</td><td>بعد الفهم، وعايز تعمل فيتشر (خطة ثم تنفيذ).</td></tr>
-      <tr><td>القسم 8–9 — مراجعة ودفع</td><td>قبل ما ترفع الكود.</td></tr>
-      <tr><td>الملحق (آخر الدليل)</td><td>متقدم فقط. <strong>متستخدمهوش</strong> بدل القسم 4.</td></tr>
-    </table>
-    <p class="note">الناتج الأساسي للقراءة: مجلد <code>Documentation/</code> (الملفات التسعة الجذر + لكل موديول: <code>README</code> / <code>DOMAIN</code> / <code>API_AND_UI</code> / <code>WORKFLOWS</code> / <code>INTEGRATION</code>). للـresume: <code>docs/deep-analysis/operation-backlog.md</code> + <code>execution-traces.md</code> + تقرير الشات.</p>
+    <h2><span class="num">1</span> الفكرة في سطرين</h2>
+    <p>الكيت بيخلي أداة الذكاء الاصطناعي <strong>تفهم مشروعك قبل ما تعدّل فيه</strong>، وتمشي على نفس أسلوب الكود الموجود.</p>
+    <p class="ok">٣ خطوات بس: <strong>نزّل</strong> الكيت ← <strong>ثبّت</strong> على مشروعك ← <strong>افتح واسأل</strong>.</p>
+    <p>محتاج على جهازك: <code>Git</code> و <code>Python 3.9</code> أو أحدث، وأداتك (Claude Code أو Cursor أو Codex).</p>
   </section>
 
   <section>
-    <h2><span class="num">2</span> التثبيت (خطوة بخطوة)</h2>
-    <p class="note">مجلد الكيت للتثبيت فقط. بعد ما يخلص، افتح مشروعك (أو المجلد الأب للمشاريع) — مش مجلد الكيت — عشان تشتغل.</p>
+    <h2><span class="num">2</span> لو بتستعمل Claude Code</h2>
+    <p>افتح برنامج <strong>Terminal</strong> (على ماك: <code>Command + Space</code> ثم اكتب Terminal).</p>
+    <h3>الخطوة ١: نزّل الكيت (مرة واحدة)</h3>
+    <pre>git clone -b Universal-Kit https://github.com/mohamed-elshaer/plugin-engineering-kit.git ~/engineering-kit</pre>
+    <h3>الخطوة ٢: ثبّت على مشروعك</h3>
+    <p>اكتب السطر ده، وسيب <strong>مسافة</strong> في آخره، <strong>واسحب فولدر المشروع</strong> على نافذة Terminal، ثم اضغط Enter:</p>
+    <pre>python3 ~/engineering-kit/scripts/kit.py project-install --tool claude --project </pre>
+    <p class="note">على ويندوز اكتب <code>py</code> بدل <code>python3</code>. ولو بتستعمل Codex اكتب <code>codex</code> بدل <code>claude</code> (لسه متجربش جوه Codex).</p>
+    <h3>الخطوة ٣: افتح المشروع واسأل</h3>
+    <p>افتح Claude Code على فولدر المشروع الرئيسي، واكتب مثلاً:</p>
+    <pre>ماذا يحدث من البداية للنهاية عند حفظ فاتورة بيع؟ اذكر مسارات الملفات، ولا تعدّل شيئاً.</pre>
+  </section>
 
-    <h3>أ) جهّز الجهاز مرة واحدة</h3>
+  <section>
+    <h2><span class="num">3</span> لو بتستعمل Cursor</h2>
+    <p>تثبيت <strong>مرة واحدة للجهاز كله</strong>، ويشتغل مع أي مشروع.</p>
     <ol class="steps">
-      <li>ثبّت <strong>Cursor</strong> من <code>https://cursor.com/download</code> وافتحه مرة واحدة (يخلق مجلد المستخدم).</li>
-      <li>ثبّت <strong>Git</strong> من <code>https://git-scm.com/downloads</code>.</li>
-      <li>ثبّت <strong>Python 3</strong> من <code>https://www.python.org/downloads/</code>. على ويندوز فعّل <strong>Add python.exe to PATH</strong>.</li>
-      <li>اشتغل بحسابك العادي. <strong>متستخدمش sudo</strong>.</li>
-    </ol>
-    <p class="label">تحقق سريع · ماك / لينكس</p>
-    <pre>git --version
-python3 --version
-test -d "$HOME/.cursor" && echo "Cursor OK"</pre>
-    <p class="label">تحقق سريع · ويندوز PowerShell</p>
-    <pre>git --version
-python --version
-Test-Path "$env:USERPROFILE\.cursor"</pre>
-    <p class="ok">المتوقع: سطرين نسخة لـ git و Python 3، وعلى ويندوز <code>True</code> لمجلد Cursor. لو فشل أمر، ثبّت الأداة وافتح نافذة تيرمنال جديدة.</p>
-
-    <h3>ب) انسخ المستودع</h3>
-    <pre>git clone https://github.com/mohamed-elshaer/plugin-engineering-kit.git
-cd plugin-engineering-kit</pre>
-    <p class="label">تأكد إنك جوه مجلد الكيت</p>
-    <pre>test -f installer/install.sh && test -f VERSION && echo "kit repository"</pre>
-    <p class="label">ويندوز</p>
-    <pre>Test-Path .\installer\install.ps1
-Get-Content .\VERSION</pre>
-
-    <h3>ج) ثبّت على ماك أو لينكس</h3>
-    <pre>chmod +x installer/install.sh
-./installer/install.sh</pre>
-    <p class="ok">آخر السطور المتوقعة تشمل: <code>Validated 24 skills, 25 rules, 9 agents.</code> ثم مسارات الـ Plugin والـ Skills، ثم سطر يبدأ بـ <code>Verified mohamed-senior-engineering-kit</code>.</p>
-
-    <h3>د) ثبّت على ويندوز (PowerShell فقط)</h3>
-    <pre>powershell -NoProfile -ExecutionPolicy Bypass -File .\installer\install.ps1</pre>
-    <p>أو لو السياسة تسمح:</p>
-    <pre>.\installer\install.ps1</pre>
-    <ol class="steps">
-      <li>لو Python مش موجود، السكربت يثبّت <code>Python 3.12</code> للمستخدم الحالي ثم يكمّل الكيت.</li>
-      <li>متغيّرش ExecutionPolicy للجهاز كله إلى Unrestricted — مش محتاجينها.</li>
-    </ol>
-
-    <h3>هـ) Reload في Cursor (إلزامي)</h3>
-    <ol class="steps">
-      <li>افتح Cursor.</li>
-      <li>Command Palette → <strong>Developer: Reload Window</strong>.</li>
-      <li>في شات Agent اكتب <code>/</code> وتأكد إن <code>project-intelligence</code> و<code>engineering-workflows</code> ظاهرين.</li>
-    </ol>
-
-    <h3>و) فين الملفات اتثبتت؟</h3>
-    <table>
-      <tr><th>القطعة</th><th>ماك / لينكس</th><th>ويندوز</th></tr>
-      <tr><td>قواعد ووكلاء</td><td><code>~/.cursor/plugins/local/mohamed-senior-engineering-kit</code></td><td><code>%USERPROFILE%\.cursor\plugins\local\mohamed-senior-engineering-kit</code></td></tr>
-      <tr><td>مهارات (PI / Deep / Workflows)</td><td><code>~/.cursor/skills/mohamed-senior-engineering-kit</code></td><td><code>%USERPROFILE%\.cursor\skills\mohamed-senior-engineering-kit</code></td></tr>
-    </table>
-
-    <h3>ز) تحديث الكيت لاحقًا</h3>
-    <ol class="steps">
-      <li>من مجلد الكيت: <code>git pull</code> (بعد أول تثبيت غالبًا يحدّث لوحده عند السحب).</li>
-      <li>لو التحديث ما اشتغلش: شغّل <code>install.sh</code> أو <code>install.ps1</code> تاني.</li>
-      <li>دائمًا <strong>Reload Window</strong> بعد التحديث عشان Cursor يقرأ النسخة الجديدة (Phases 0–11 والتقارير).</li>
+      <li>نزّل الكيت (نفس الخطوة ١ فوق)، ثم اكتب <code>cd ~/engineering-kit</code>.</li>
+      <li>ماك أو لينكس: <code>./installer/install.sh</code></li>
+      <li>ويندوز (PowerShell):<pre>powershell -NoProfile -ExecutionPolicy Bypass -File .\installer\install.ps1</pre></li>
+      <li>في Cursor: افتح Command Palette واختار <strong>Developer: Reload Window</strong>.</li>
     </ol>
   </section>
 
   <section>
-    <h2><span class="num">3</span> افتح مجلد الشغل</h2>
-    <ol class="steps">
-      <li>من Cursor: <strong>File → Open Folder</strong>.</li>
-      <li>اختار المجلد الأب اللي فيه كل التطبيقات (مش مجلد الكيت).</li>
-    </ol>
-    <pre>D:\PluginSoft\
-  pluginPlatform\
-  frontend\
-  crm-frontend\
-  plugin-old-backend\
-  edu-pro-frontend\
-  edu-pro-backend\</pre>
-    <p class="note">فتح المجلد الأب يخلي الكيت يشوف كل المشاريع مرة واحدة. لو فتحت ريبو واحد بس، البحث في الأشقاء يبقى مستوى أب واحد فقط.</p>
+    <h2><span class="num">؟</span> أوامر هتحتاجها</h2>
+    <p>كلها لمشروع Claude Code أو Codex. اسحب فولدر المشروع في آخر السطر.</p>
+    <p class="label">تشوف هيعمل إيه من غير ما يغيّر حاجة</p>
+    <pre>python3 ~/engineering-kit/scripts/kit.py project-install --tool claude --dry-run --project </pre>
+    <p class="label">تحدّث الكيت (وبعدها أعد أمر التثبيت)</p>
+    <pre>git -C ~/engineering-kit pull</pre>
+    <p class="label">ترجع في آخر تغيير</p>
+    <pre>python3 ~/engineering-kit/scripts/kit.py project-rollback --project </pre>
+    <p class="label">تشيل الكيت من المشروع</p>
+    <pre>python3 ~/engineering-kit/scripts/kit.py project-uninstall --project </pre>
+    <p class="note">لو ظهر <code>SKIP</code> أو <code>PARTIAL</code>: عندك ملف بنفس الاسم واتساب زي ما هو. ده مش خطأ.</p>
   </section>
 
   <section>
     <h2><span class="num">4</span> فهم المشروع — الصق البرومبت ده بس</h2>
-    <p><strong>ده البرومبت الوحيد اللي تحتاجه عشان تفهم المشروع.</strong> بعد التثبيت و Reload وفتح مجلد الشغل: انسخ → الصق → ابعت. المفروض يكمل <strong>أوتوماتيك</strong> من غير ما يسألك «أكمل؟»: دفعة ورا دفعة لحد ما العمليات المهمة تتقفل أو يتبقى مانع خارجي حقيقي (زي DB حية) أو المنصّة تقطع الجلسة.</p>
-    <p class="label">الصق في شات الـ Agent</p>
-    <pre>/deep-project-intelligence
+    <p class="ok">ده <strong>للدراسة الكاملة</strong> للمشروع، وبياخد وقت. للأسئلة العادية اسأل بكلامك زي الخطوة ٣.</p>
+    <p><strong>ده البرومبت الوحيد اللي تحتاجه عشان تفهم المشروع.</strong> بعد التثبيت وفتح المشروع: انسخ → الصق → ابعت. المفروض يكمل <strong>أوتوماتيك</strong> من غير ما يسألك «أكمل؟»: دفعة ورا دفعة لحد ما العمليات المهمة تتقفل أو يتبقى مانع خارجي حقيقي (زي DB حية) أو المنصّة تقطع الجلسة.</p>
+    <p class="label">الصق في شات الأداة (في Codex اكتب <code>$</code> بدل <code>/</code> — لم يُجرَّب)</p>
+    <pre class="long">/deep-project-intelligence
 
 Understand this repository as completely as source evidence allows (operation_first).
 Do not invent business rules. Do not modify application source or original docs.
@@ -336,9 +290,9 @@ Do not push if either file is missing.</pre>
   <section>
     <h2><span class="num">10</span> الترتيب كله في 4 خطوات</h2>
     <ol class="steps">
-      <li>ثبّت الكيت (القسم 2) → <strong>Reload Window</strong>.</li>
-      <li>افتح المشروع (القسم 3).</li>
-      <li>الصق <strong>برومبت القسم 4 فقط</strong> → راجع التقرير في الشات.</li>
+      <li>ثبّت الكيت (القسم 2 أو 3).</li>
+      <li>افتح المشروع واسأل بكلامك.</li>
+      <li>لو عايز دراسة كاملة: الصق <strong>برومبت القسم 4 فقط</strong> → راجع التقرير في الشات.</li>
       <li>بعد كده: باج (6) أو تاسك (7) → مراجعة (8) → دفع (9) لو محتاج.</li>
     </ol>
   </section>
@@ -347,8 +301,10 @@ Do not push if either file is missing.</pre>
     <h2><span class="num">11</span> لو حصل كده</h2>
     <table>
       <tr><th>اللي ظاهر</th><th>اعمل إيه</th></tr>
-      <tr><td><code>Python was not found</code></td><td>ثبّت Python 3 أو شغّل <code>install.ps1</code>.</td></tr>
-      <tr><td>المهارة مش ظاهرة في <code>/</code></td><td>Reload Window. لو لسه: اقفل Cursor وافتحه.</td></tr>
+      <tr><td><code>Python was not found</code></td><td>ثبّت Python 3 من python.org.</td></tr>
+      <tr><td><code>expected one argument</code></td><td>نسيت تسحب فولدر المشروع في آخر السطر.</td></tr>
+      <tr><td><code>command not found: powershell</code></td><td>ده أمر ويندوز. على ماك استعمل <code>install.sh</code>.</td></tr>
+      <tr><td>المهارة مش ظاهرة في <code>/</code></td><td>اقفل الأداة وافتحها. في Cursor: Reload Window.</td></tr>
       <tr><td>الرد راح يدور على الويب</td><td>المهارة مش محمّلة. Reload واستخدم برومبت القسم 4.</td></tr>
       <tr><td>خلص ومفيش ملخص في الشات</td><td>اطلب: اكتب التقرير والصق الملخص في الشات.</td></tr>
       <tr><td>قال «مفهوم بالكامل» بدون أدلة</td><td>مرفوض. راجع <code>project-understanding-report.md</code>.</td></tr>

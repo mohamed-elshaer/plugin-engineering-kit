@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Rewrite the start of the README and the Arabic guide (and its PDF) as three easy steps: download, install, ask.
 - Add `project-install`, `project-uninstall`, `project-rollback` and `project-verify` for Claude Code, Cursor and Codex, generated from one source. Guides are under `docs/installation/`.
 - Add an experimental operation record schema (`state-templates/operation.schema.json`).
 - Lift the understanding-first freeze for the universal platform work.

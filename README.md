@@ -1,40 +1,180 @@
 # Senior Engineering Kit
 
-A Cursor toolkit for changing an existing system without inventing a new architecture, and for learning a repository before changing it.
+It teaches your AI coding tool to understand your project before changing it, and to follow the style your code already has. Works with Claude Code, Cursor and Codex.
 
-The engineering rules follow the code that is open. Stack skills for ASP.NET Core, Vue 2.7, SQL Server, Flutter, NestJS, and Next.js are used only when those files are present. Any other language stays on the libraries already in the repository.
+**بالعربي:** [دليل التشغيل بخطوات سهلة (PDF)](docs/kit-guide-ar.pdf)
 
-Current version: `1.1.0`, recorded in [VERSION](VERSION).
+Current version: `1.1.0`, recorded in [VERSION](VERSION). The three-tool project install is on the `Universal-Kit` branch.
 
-## Claude Code, Cursor and Codex
+## You need
 
-Install into one project, from a clone of this repository. Add `--dry-run` to preview.
+[Git](https://git-scm.com/downloads), [Python 3.9 or newer](https://www.python.org/downloads/), and your AI tool.
+
+## Step 1. Download the kit (once)
 
 ```bash
-python3 scripts/kit.py project-install --tool all --project /path/to/project
+git clone -b Universal-Kit https://github.com/mohamed-elshaer/plugin-engineering-kit.git ~/engineering-kit
 ```
 
-Your own files are never replaced without `--overwrite`, and `project-rollback` undoes the last change.
+```bash
+cd ~/engineering-kit
+```
+
+## Step 2. Install it for your tool
+
+Replace `/path/to/project` with your project folder. You can drag the folder onto the terminal to type its path.
+On Windows, write `py` instead of `python3`.
+
+### Claude Code
+
+```bash
+python3 scripts/kit.py project-install --tool claude --project /path/to/project
+```
+
+### Codex (not yet tried inside Codex)
+
+```bash
+python3 scripts/kit.py project-install --tool codex --project /path/to/project
+```
+
+### Cursor (once for the whole computer)
+
+macOS or Linux:
+
+```bash
+./installer/install.sh
+```
+
+Windows PowerShell:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\installer\install.ps1
+```
+
+Then run **Developer: Reload Window** in Cursor.
+
+## Step 3. Open your project and ask
+
+```text
+What happens, from start to end, when a user saves <something in your app>? Name the files. Do not change anything.
+```
+
+For a full study of the project, use the [understanding prompt](#ready-made-prompts) below.
+
+## When you need it
+
+| I want to | Command (run inside `~/engineering-kit`) |
+| --- | --- |
+| See what would change, without changing it | add `--dry-run` to the install command |
+| Get the newest kit | `git pull`, then run the install command again |
+| Undo the last change | `python3 scripts/kit.py project-rollback --project /path/to/project` |
+| Remove the kit from a project | `python3 scripts/kit.py project-uninstall --project /path/to/project` |
+
+**If you see `PARTIAL` or `SKIP`:** you already have a file with that name, and it was left as it is. `--overwrite` replaces it, and undo brings it back.
+
+## More detail
 
 | Tool | Project install | Tried inside the tool | Guide |
 | --- | --- | --- | --- |
 | Claude Code | Available | Yes, 2.1.358 on Linux | [CLAUDE_CODE.md](docs/installation/CLAUDE_CODE.md) |
-| Cursor | Experimental | No | [CURSOR.md](docs/installation/CURSOR.md) |
+| Cursor | Experimental (the computer-wide install is Available) | No | [CURSOR.md](docs/installation/CURSOR.md) |
 | Codex | Experimental | No | [CODEX.md](docs/installation/CODEX.md) |
-
-## Start here
 
 | Guide | Use it when |
 | --- | --- |
-| [QUICKSTART.md](QUICKSTART.md) | You want the install and a first discovery in one sitting |
-| [INSTALLATION.md](INSTALLATION.md) | You are installing on macOS or Windows for the first time |
+| [QUICKSTART.md](QUICKSTART.md) | You want the Cursor install and a first discovery in one sitting |
+| [INSTALLATION.md](INSTALLATION.md) | You are installing Cursor on macOS or Windows for the first time |
 | [UPDATING.md](UPDATING.md) | A new version of the kit has been published |
 | [UNINSTALL.md](UNINSTALL.md) | You want to remove only this kit |
 | [TROUBLESHOOTING.md](TROUBLESHOOTING.md) | An install, reload, or discovery command failed |
-| [kit-guide-ar.html](kit-guide-ar.html) | Arabic operating guide in the repository root |
-| [docs/kit-guide-ar.pdf](docs/kit-guide-ar.pdf) | The same Arabic guide as a PDF |
+| [kit-guide-ar.html](kit-guide-ar.html) | The Arabic guide as a web page |
 
 Compatibility notes for Cursor's loader are in [docs/COMPATIBILITY.md](docs/COMPATIBILITY.md). Prompt examples are in [docs/GUIDE.md](docs/GUIDE.md).
+
+## Ready-made prompts
+
+Open your project, then paste the **one understanding prompt** (same as Arabic guide §4). Do not use the bug/feature prompts for first understanding.
+
+```text
+/deep-project-intelligence
+
+Understand this repository as completely as source evidence allows (operation_first).
+Do not invent business rules. Do not modify application source or original docs.
+
+Hard stop + auto-continue: Do NOT finish, do NOT ask me to resume, and do NOT end a turn with only a status summary while any critical/high operation in docs/deep-analysis/operation-backlog.md is still not_started, in_progress, or partially_investigated — unless blocked by a real external limit (live database only, missing source/binary). After each batch, immediately continue the next item in the same investigation. Cover every major operation family found in evidence (including separate POS/restaurant/concrete handlers, purchase, returns, stocktaking, posting/unpost, balances, delete/void, manufacturing, integrations, offline paths, Organization admin, AI chat stream, Mobile non-invoice APIs, finance masters when present) — not a small sample. Open each document-type override (do not generalize from the shared base). Record whether validators/middleware results are checked or discarded. Trace create and delete when both exist. Depth before breadth: seed Pass 1 from benchmark-topic-catalog.md × evidence in one selection pass (do not wait for successive gap reports); finish every applicable §21.12 Pass 1 checklist before any Pass 2 sales-sibling prose (sales create+delete depth including UpdateItemBalance body / discount equation / cost helper name / NoOpenSafeFound; purchase create/edit/delete + purchase return/PO; inventory add/issue/scrap/transfer each as its own family; stocktaking equations; finance edits + income/expense lines/auto-account + HandleSourceTransactionId; org login + locked period + fiscal-year validation + tickets + licensing; Mobile type table + edit/delete/bulk; AI SSE + tool bodies + monitor + retry/fallback; root connection keys + Register* + frontend stack + DB/proc map) — do NOT Body-trace or project POS/restaurant/sales-returns/concrete while those Pass 1 rows are incomplete; extra sales-sibling words while inventory/finance-edit/auth topics are missing = failed run.  Daily developer map required even when WORKFLOWS ops are complete: Vue file+route for investigated write paths, read/settings/lookup route inventory, SQL catalog names beyond create-path scripts, frontend stack/build/VUE_APP_* keys, AI registered tool name list. Proof report must include §21.12 Fact checklist and Topic coverage (covered/partial/missing) tables. Login-or-capabilities-only packs fail when admin/stream/other families exist in evidence. Module Coverage must use Body-traced vs Call-site only vs Not opened with path/symbol/line ranges; never narrate writes for Call-site-only callees; numbered steps stop where reading stopped; name concrete error codes. Stock/dealer types need a Document-type card + Effect contract for create and delete before investigated; Modules/README must index each document family separately. Speed: same depth, less ceremony — mid-run keep only compact execution-traces, backlog status/Next action, and I1 evidence for opened symbols; do not write/merge Documentation/ or a done project-understanding-report mid-run; inventory.py only at discovery/resume/new scope (refreshes intelligence_index); after Pass 1, parallelize independent Pass 2 families when subagents are available (doc-lock per module); single Documentation projection when the backlog closes and the projection gate passes; subsequent runs reuse valid evidence after check-freshness (full-audit forces re-verify) (no “updates balance” without opened write path). Module packs must be self-contained and coverage-deep, not five empty files. Only if the platform hard-stops the session: checkpoint Next action and stop. Never claim 100% when true blockers remain.
+
+1) Map the repository (solutions, frontend, backend, database, jobs, auth, integrations, existing docs).
+2) Select all major business operations from evidence, write docs/deep-analysis/operation-backlog.md, list them once, proceed immediately.
+3) For each selected operation, trace: screen → API → auth → services → DB/SPs → jobs → inventory/accounting side effects → errors/rollback → cross-module links. Write docs/deep-analysis/execution-traces.md. Label VERIFIED / INFERRED / UNKNOWN / NEEDS INVESTIGATION.
+4) Reconcile existing documentation when present. Consolidate architecture, risks, and shared services.
+5) Only when critical/high backlog items are investigated or externally blocked, write the Architect Documentation Pack at Documentation/ (same shape as a Principal-Architect pack):
+   PROJECT_OVERVIEW.md, REPOSITORY_MAP.md, BACKEND_ARCHITECTURE.md, FRONTEND_ARCHITECTURE.md, DATABASE_ARCHITECTURE.md, BUSINESS_MODULES.md, CROSS_MODULE_FLOWS.md, TECHNICAL_RISKS.md, DEVELOPMENT_GUIDELINES.md, and Documentation/Modules/<Module>/{README,DOMAIN,API_AND_UI,WORKFLOWS,INTEGRATION}.md for each major module (self-contained; not pointer-only to deep-analysis).
+   Keep resume artifacts in docs/deep-analysis/. Also write docs/deep-analysis/project-understanding-report.md and paste a clear summary in this chat. Useful extras only when helpful: domain-glossary.md, history-evidence.md, getting-started.md, change-playbooks.md, comprehension-test.md.
+```
+
+Read `Documentation/` first (architect pack), then the chat summary / `docs/deep-analysis/` resume files. More prompts: [docs/GUIDE.md](docs/GUIDE.md).
+
+### After understanding — bug or task
+
+Bug. Replace the bug text only.
+
+```text
+/engineering-workflows
+Use Debug Issue.
+Bug: describe the wrong result.
+Read docs/project-context/projects.md and each Behavior section.
+Choose the folders this bug touches, cite the Behavior file, and open those folders only.
+Trace the behavior from the entry the user hits to the code that produces it.
+Name the files, then make the smallest fix in the folders you chose.
+Keep the current API response compatible.
+```
+
+New task. Replace the task text only. This step writes a plan and does not edit code.
+
+```text
+/engineering-workflows
+Use Plan Implementation.
+Follow the superpowers brainstorming skill.
+Task: describe the change.
+Read docs/project-context/projects.md and each Behavior section.
+Choose the folders this task touches, cite the Behavior file, and open those folders only.
+Ask one question at a time.
+Propose 2 or 3 approaches, then write the plan.
+Name the files, the risks, and what must stay compatible.
+After I accept the design, write it to docs/specs/<task-slug>.md with numbered acceptance criteria, and name the check for each one.
+```
+
+After you accept the plan:
+
+```text
+/engineering-workflows
+Use Implement Feature.
+Apply the approved plan only. Read docs/specs/<task-slug>.md first and implement only what it names.
+Delegate each specialist in a fresh subagent.
+Run them one at a time when they share files, and together when they do not.
+Run the narrowest existing test and paste the command and exit code.
+Commit only if I ask.
+Do not push.
+```
+
+After the change:
+
+```text
+/engineering-workflows
+Use Review Code on the current diff.
+Check the folders chosen for this task, the API contract, and any tenant or branch filter the code already uses.
+```
+
+Push from the terminal is the same gate. `git push` runs the test command again and blocks when the review is not for that commit.
+
+```text
+/engineering-workflows
+Prepare the terminal push.
+Install the kit pre-push hook into .git/hooks/pre-push.
+After the test exits 0, write .git/engineering-kit-test-command as that command.
+After this commit is reviewed with no critical or high finding, write .git/engineering-kit-review for this commit.
+Do not push if either file is missing.
+```
 
 ## Features
 
@@ -118,7 +258,10 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) and [docs/contribution.md](docs/contribut
 
 They do not replace a code review, a test run, or a database backup. They do not apply to Cursor Tab. They do not authorize a new dependency or a schema change. The tenant rule does not add `TenantId` to an application that has none.
 
-## Install
+## Install the `main` branch
+
+<details>
+<summary>The released Cursor-only kit, without the three-tool project install</summary>
 
 macOS or Linux:
 
@@ -138,89 +281,4 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\installer\install.ps1
 
 Then run **Developer: Reload Window** in Cursor.
 
-## Use the kit
-
-1. Install once ([INSTALLATION.md](INSTALLATION.md) or [QUICKSTART.md](QUICKSTART.md)), then **Developer: Reload Window**.
-2. Open the application folder (or the parent folder that holds sibling apps).
-3. Paste **one understanding prompt** (same as Arabic guide §4). Do not use the bug/feature prompts for first understanding.
-
-```text
-/deep-project-intelligence
-
-Understand this repository as completely as source evidence allows (operation_first).
-Do not invent business rules. Do not modify application source or original docs.
-
-Hard stop + auto-continue: Do NOT finish, do NOT ask me to resume, and do NOT end a turn with only a status summary while any critical/high operation in docs/deep-analysis/operation-backlog.md is still not_started, in_progress, or partially_investigated — unless blocked by a real external limit (live database only, missing source/binary). After each batch, immediately continue the next item in the same investigation. Cover every major operation family found in evidence (including separate POS/restaurant/concrete handlers, purchase, returns, stocktaking, posting/unpost, balances, delete/void, manufacturing, integrations, offline paths, Organization admin, AI chat stream, Mobile non-invoice APIs, finance masters when present) — not a small sample. Open each document-type override (do not generalize from the shared base). Record whether validators/middleware results are checked or discarded. Trace create and delete when both exist. Depth before breadth: seed Pass 1 from benchmark-topic-catalog.md × evidence in one selection pass (do not wait for successive gap reports); finish every applicable §21.12 Pass 1 checklist before any Pass 2 sales-sibling prose (sales create+delete depth including UpdateItemBalance body / discount equation / cost helper name / NoOpenSafeFound; purchase create/edit/delete + purchase return/PO; inventory add/issue/scrap/transfer each as its own family; stocktaking equations; finance edits + income/expense lines/auto-account + HandleSourceTransactionId; org login + locked period + fiscal-year validation + tickets + licensing; Mobile type table + edit/delete/bulk; AI SSE + tool bodies + monitor + retry/fallback; root connection keys + Register* + frontend stack + DB/proc map) — do NOT Body-trace or project POS/restaurant/sales-returns/concrete while those Pass 1 rows are incomplete; extra sales-sibling words while inventory/finance-edit/auth topics are missing = failed run.  Daily developer map required even when WORKFLOWS ops are complete: Vue file+route for investigated write paths, read/settings/lookup route inventory, SQL catalog names beyond create-path scripts, frontend stack/build/VUE_APP_* keys, AI registered tool name list. Proof report must include §21.12 Fact checklist and Topic coverage (covered/partial/missing) tables. Login-or-capabilities-only packs fail when admin/stream/other families exist in evidence. Module Coverage must use Body-traced vs Call-site only vs Not opened with path/symbol/line ranges; never narrate writes for Call-site-only callees; numbered steps stop where reading stopped; name concrete error codes. Stock/dealer types need a Document-type card + Effect contract for create and delete before investigated; Modules/README must index each document family separately. Speed: same depth, less ceremony — mid-run keep only compact execution-traces, backlog status/Next action, and I1 evidence for opened symbols; do not write/merge Documentation/ or a done project-understanding-report mid-run; inventory.py only at discovery/resume/new scope (refreshes intelligence_index); after Pass 1, parallelize independent Pass 2 families when subagents are available (doc-lock per module); single Documentation projection when the backlog closes and the projection gate passes; subsequent runs reuse valid evidence after check-freshness (full-audit forces re-verify) (no “updates balance” without opened write path). Module packs must be self-contained and coverage-deep, not five empty files. Only if the platform hard-stops the session: checkpoint Next action and stop. Never claim 100% when true blockers remain.
-
-1) Map the repository (solutions, frontend, backend, database, jobs, auth, integrations, existing docs).
-2) Select all major business operations from evidence, write docs/deep-analysis/operation-backlog.md, list them once, proceed immediately.
-3) For each selected operation, trace: screen → API → auth → services → DB/SPs → jobs → inventory/accounting side effects → errors/rollback → cross-module links. Write docs/deep-analysis/execution-traces.md. Label VERIFIED / INFERRED / UNKNOWN / NEEDS INVESTIGATION.
-4) Reconcile existing documentation when present. Consolidate architecture, risks, and shared services.
-5) Only when critical/high backlog items are investigated or externally blocked, write the Architect Documentation Pack at Documentation/ (same shape as a Principal-Architect pack):
-   PROJECT_OVERVIEW.md, REPOSITORY_MAP.md, BACKEND_ARCHITECTURE.md, FRONTEND_ARCHITECTURE.md, DATABASE_ARCHITECTURE.md, BUSINESS_MODULES.md, CROSS_MODULE_FLOWS.md, TECHNICAL_RISKS.md, DEVELOPMENT_GUIDELINES.md, and Documentation/Modules/<Module>/{README,DOMAIN,API_AND_UI,WORKFLOWS,INTEGRATION}.md for each major module (self-contained; not pointer-only to deep-analysis).
-   Keep resume artifacts in docs/deep-analysis/. Also write docs/deep-analysis/project-understanding-report.md and paste a clear summary in this chat. Useful extras only when helpful: domain-glossary.md, history-evidence.md, getting-started.md, change-playbooks.md, comprehension-test.md.
-```
-
-Read `Documentation/` first (architect pack), then the chat summary / `docs/deep-analysis/` resume files. More prompts: [docs/GUIDE.md](docs/GUIDE.md).
-
-### After understanding — bug or task
-
-Bug. Replace the bug text only.
-
-```text
-/engineering-workflows
-Use Debug Issue.
-Bug: describe the wrong result.
-Read docs/project-context/projects.md and each Behavior section.
-Choose the folders this bug touches, cite the Behavior file, and open those folders only.
-Trace the behavior from the entry the user hits to the code that produces it.
-Name the files, then make the smallest fix in the folders you chose.
-Keep the current API response compatible.
-```
-
-New task. Replace the task text only. This step writes a plan and does not edit code.
-
-```text
-/engineering-workflows
-Use Plan Implementation.
-Follow the superpowers brainstorming skill.
-Task: describe the change.
-Read docs/project-context/projects.md and each Behavior section.
-Choose the folders this task touches, cite the Behavior file, and open those folders only.
-Ask one question at a time.
-Propose 2 or 3 approaches, then write the plan.
-Name the files, the risks, and what must stay compatible.
-After I accept the design, write it to docs/specs/<task-slug>.md with numbered acceptance criteria, and name the check for each one.
-```
-
-After you accept the plan:
-
-```text
-/engineering-workflows
-Use Implement Feature.
-Apply the approved plan only. Read docs/specs/<task-slug>.md first and implement only what it names.
-Delegate each specialist in a fresh subagent.
-Run them one at a time when they share files, and together when they do not.
-Run the narrowest existing test and paste the command and exit code.
-Commit only if I ask.
-Do not push.
-```
-
-After the change:
-
-```text
-/engineering-workflows
-Use Review Code on the current diff.
-Check the folders chosen for this task, the API contract, and any tenant or branch filter the code already uses.
-```
-
-Push from the terminal is the same gate. `git push` runs the test command again and blocks when the review is not for that commit.
-
-```text
-/engineering-workflows
-Prepare the terminal push.
-Install the kit pre-push hook into .git/hooks/pre-push.
-After the test exits 0, write .git/engineering-kit-test-command as that command.
-After this commit is reviewed with no critical or high finding, write .git/engineering-kit-review for this commit.
-Do not push if either file is missing.
-```
+</details>
