@@ -6,6 +6,22 @@ The engineering rules follow the code that is open. Stack skills for ASP.NET Cor
 
 Current version: `1.1.0`, recorded in [VERSION](VERSION).
 
+## Claude Code, Cursor and Codex
+
+Install into one project, from a clone of this repository. Add `--dry-run` to preview.
+
+```bash
+python3 scripts/kit.py project-install --tool all --project /path/to/project
+```
+
+Your own files are never replaced without `--overwrite`, and `project-rollback` undoes the last change.
+
+| Tool | Project install | Tried inside the tool | Guide |
+| --- | --- | --- | --- |
+| Claude Code | Available | Yes, 2.1.358 on Linux | [CLAUDE_CODE.md](docs/installation/CLAUDE_CODE.md) |
+| Cursor | Experimental | No | [CURSOR.md](docs/installation/CURSOR.md) |
+| Codex | Experimental | No | [CODEX.md](docs/installation/CODEX.md) |
+
 ## Start here
 
 | Guide | Use it when |

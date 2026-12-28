@@ -1,5 +1,7 @@
 # Understanding-First Freeze
 
+> Lifted on 2026-12-28 for the universal platform work only: [universal-platform-decision.md](universal-platform-decision.md).
+
 **Status:** Approved  
 **Date:** 2026-12-08  
 **Marker:** `kit:mohamed-senior-engineering-kit`

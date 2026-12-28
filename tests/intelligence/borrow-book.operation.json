@@ -1,0 +1,26 @@
+{
+  "id": "OP-0001",
+  "name": "borrow-book",
+  "intent": "Lend an available book to a signed-in member",
+  "trigger": "borrowBook(bookId) in the frontend",
+  "stages": [
+    {"order": 1, "layer": "frontend", "path": "frontend/borrow.js", "symbol": "borrowBook", "what": "POST /loans with book_id", "provenance": "observed"},
+    {"order": 2, "layer": "backend", "path": "backend/api.py", "symbol": "post_loans", "what": "Require a session member", "provenance": "observed"},
+    {"order": 3, "layer": "backend", "path": "backend/loans.py", "symbol": "borrow", "what": "Check member and limit, take book, insert loan", "provenance": "observed"},
+    {"order": 4, "layer": "database", "path": "database/schema.sql", "symbol": "loans_audit_insert", "what": "Audit row", "provenance": "observed"}
+  ],
+  "relations": [
+    {"from": "frontend/borrow.js:borrowBook", "kind": "requests", "to": "POST /loans", "provenance": "observed"},
+    {"from": "POST /loans", "kind": "handles", "to": "backend/api.py:post_loans", "provenance": "hypothesis"},
+    {"from": "backend/api.py:post_loans", "kind": "calls", "to": "backend/loans.py:borrow", "provenance": "observed"},
+    {"from": "backend/loans.py:borrow", "kind": "writes", "to": "loans", "provenance": "observed"}
+  ],
+  "db_writes": [
+    {"what": "books.available = 0", "path": "backend/loans.py", "provenance": "observed"},
+    {"what": "loans row", "path": "backend/loans.py", "provenance": "observed"},
+    {"what": "loan_audit row by trigger", "path": "database/schema.sql", "provenance": "observed"}
+  ],
+  "confidence": "high",
+  "analysis_status": "investigated",
+  "not_opened": ["web server binding POST /loans: none in the fixture", "session creation: none in the fixture"]
+}

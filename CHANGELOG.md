@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Add `project-install`, `project-uninstall`, `project-rollback` and `project-verify` for Claude Code, Cursor and Codex, generated from one source. Guides are under `docs/installation/`.
+- Add an experimental operation record schema (`state-templates/operation.schema.json`).
+- Lift the understanding-first freeze for the universal platform work.
 - Fix: re-collected evidence lets a stale claim be verified again; changed or deleted indexed files without evidence now invalidate their callers.
 - Fix: the pre-push hook keeps the pushed refs when the test command reads stdin, and accepts annotated tags and linked worktrees.
 - Fix: on Windows, checking a lock holder no longer sends Ctrl+C to it.

@@ -529,6 +529,42 @@ def add_install_arguments(parser: argparse.ArgumentParser) -> None:
     )
 
 
+def parse_tools(raw: str | None) -> list[str] | None:
+    import platforms
+
+    if raw is None:
+        return None
+    tools = list(platforms.TOOLS) if raw == "all" else [t.strip() for t in raw.split(",") if t.strip()]
+    unknown = [t for t in tools if t not in platforms.TOOLS]
+    if unknown or not tools:
+        fail(f"Unknown tool '{raw}'. Choose: {', '.join(platforms.TOOLS)}, or all")
+    return tools
+
+
+def run_project_command(args: argparse.Namespace) -> None:
+    # Imported here: project_install imports this module back.
+    sys.modules.setdefault("kit", sys.modules[__name__])
+    import project_install
+
+    if args.command == "project-install":
+        complete = project_install.install(
+            args.project,
+            parse_tools(args.tool),
+            args.profile,
+            dry_run=args.dry_run,
+            overwrite=args.overwrite,
+        )
+        if not complete:
+            print("PARTIAL: the SKIP lines above were left as they are.")
+            sys.exit(2)
+    elif args.command == "project-uninstall":
+        project_install.uninstall(args.project, parse_tools(args.tool), dry_run=args.dry_run)
+    elif args.command == "project-rollback":
+        project_install.rollback(args.project)
+    else:
+        project_install.verify(args.project)
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="Validate and install the engineering kit")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -543,8 +579,32 @@ def main() -> None:
         uninstall.add_argument("--cursor-home", type=Path)
     verify = sub.add_parser("verify")
     verify.add_argument("--cursor-home", type=Path, required=True)
+    for name, help_text in (
+        ("project-install", "Install into one project for Claude Code, Cursor and/or Codex"),
+        ("project-uninstall", "Remove what project-install wrote"),
+        ("project-rollback", "Undo the last change project-install or project-uninstall made"),
+        ("project-verify", "Check the installed files against the manifest"),
+    ):
+        command = sub.add_parser(name, help=help_text)
+        command.add_argument("--project", type=Path, required=True)
+        if name in {"project-install", "project-uninstall"}:
+            command.add_argument(
+                "--tool",
+                required=name == "project-install",
+                help="claude, cursor, codex (comma separated) or all",
+            )
+            command.add_argument("--dry-run", action="store_true")
+        if name == "project-install":
+            command.add_argument("--profile", choices=sorted(PROFILES), default="all")
+            command.add_argument(
+                "--overwrite",
+                action="store_true",
+                help="Also replace files you own or edited. The old bytes are kept for rollback.",
+            )
     args = parser.parse_args()
-    if args.command == "validate":
+    if args.command.startswith("project-"):
+        run_project_command(args)
+    elif args.command == "validate":
         validate()
     elif args.command in {"install", "install-macos"}:
         search = [] if args.no_cursor_search else None
