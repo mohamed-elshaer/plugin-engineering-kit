@@ -225,3 +225,23 @@ Verify the discount change. Do not edit production code. If a test fails, quote 
 Extract the tax-inclusive total in SalesInvoiceCalculator into a private method.
 Do not change the result, the public method, or any other file. Show me the git diff.
 ```
+
+## Root cause, maintenance and release
+
+```text
+/engineering-workflows
+Use Root Cause Analysis.
+Symptom: describe what went wrong and when it started. Do not edit anything.
+```
+
+```text
+/engineering-workflows
+Use Maintenance.
+Item: name one upkeep task. Propose before changing.
+```
+
+```text
+/engineering-workflows
+Use Prepare Release on the current diff, including how to roll it back.
+```
+

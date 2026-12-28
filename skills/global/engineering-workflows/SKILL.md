@@ -121,6 +121,22 @@ After the commit exists and Review Code reports no critical or high finding, wri
 - Validation: the report separates what the log shows from what is still unknown.
 - Deliverable: cause, blast radius, and the safest fix.
 
+## Root Cause Analysis
+
+- Objective: explain why a failure was possible, not only which line failed, so the same class of failure does not return.
+- Context: the symptom, when it started, the fix if one exists, and the logs, records, or commits the user can provide.
+- Steps: follow `production-debugging` to the failing frame first. Then trace backwards: the input or state that reached it, the check that should have stopped it, and why that check is missing, bypassed, or ignored. Read the history of those lines with read-only git when the repository has it. Search for the same pattern on sibling paths and list each one. Separate what is shown by evidence from what is a hypothesis, and name the observation that would confirm or rule out each hypothesis. Do not change application source, data, or configuration during the analysis.
+- Validation: every link in the chain from cause to symptom has a path and line, a log line, or the word hypothesis. A cause that does not explain when the failure started and why it is intermittent, when it is, is not the root cause yet.
+- Deliverable: the causal chain, the root cause or the open hypotheses, the other places with the same pattern, the smallest fix, the test that would have caught it, and records that may already be wrong with the read-only query that would find them.
+
+## Maintenance
+
+- Objective: carry out one upkeep task, such as a dependency update, a deprecation, dead code, or a flaky test, without changing behavior.
+- Context: the single item the user named, the manifests and lockfiles, and the tests that cover the area.
+- Steps: find every user of what will change, including configuration, jobs, scripts, and sibling projects one level up. For an update, read the version in use from the lockfile and the breaking changes of the target from its own release notes; do not rely on memory. For removal, show the search that found no caller, and remember that reflection, routes, dependency injection, stored procedures, and scheduled jobs can call code that no import names. Propose the change and wait for approval before adding, upgrading, or removing a dependency or deleting a public contract. Make one change at a time and run the narrowest existing test after each.
+- Validation: tests and build that ran are listed with their exit codes, the rest are NOT RUN, and the diff holds only the named item.
+- Deliverable: what changed, the callers checked, what could not be verified, and how to undo it.
+
 ## Prepare Release
 
 - Objective: say whether the change is ready to ship.
@@ -128,3 +144,4 @@ After the commit exists and Review Code reports no critical or high finding, wri
 - Steps: `git-diff-guardian`, `automated-testing`, and `database-migration-reviewer` when SQL changed. Commit the spec file with the change so the accepted criteria stay in the repository. Update `docs/project-context/` (and `docs/unified/` if present) only where behavior changed. Use `engineering-report` for the final note.
 - Validation: migrations are ordered, secrets are not in the diff, and unrun checks are named. Do not push unless the test exit code passed and Review Code reported no critical or high finding.
 - Deliverable: release note with test evidence and remaining risk.
+- Rollback: before calling the change ready, write how to undo it in the deploy order: code, configuration, jobs, and database. A migration that drops or rewrites data has no rollback without a backup; say so and stop for approval.

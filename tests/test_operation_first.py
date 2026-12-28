@@ -296,6 +296,15 @@ class OperationFirstTests(unittest.TestCase):
         self.assertIn("intelligence_index.py", skill)
         self.assertLessEqual(len(skill.splitlines()), 500)
 
+    def test_delivery_workflows_are_complete(self) -> None:
+        sections = dict(
+            (part.split("\n", 1)[0], part) for part in read(WF).split("\n## ")[1:]
+        )
+        for name in ("Root Cause Analysis", "Maintenance", "Prepare Release"):
+            for bullet in ("Objective", "Context", "Steps", "Validation", "Deliverable"):
+                self.assertIn(f"- {bullet}:", sections[name], f"{name}: {bullet}")
+        self.assertIn("- Rollback:", sections["Prepare Release"])
+
     def test_unknown_not_silently_complete(self) -> None:
         skill = read(DEEP / "SKILL.md")
         self.assertIn("never silently complete", skill)
