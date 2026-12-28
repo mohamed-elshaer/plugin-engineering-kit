@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Add `operations.py`: record traced operations, query them, detect stale records, and link client text to server routes (experimental).
 - Rewrite the start of the README and the Arabic guide (and its PDF) as three easy steps: download, install, ask.
 - Add `project-install`, `project-uninstall`, `project-rollback` and `project-verify` for Claude Code, Cursor and Codex, generated from one source. Guides are under `docs/installation/`.
 - Add an experimental operation record schema (`state-templates/operation.schema.json`).

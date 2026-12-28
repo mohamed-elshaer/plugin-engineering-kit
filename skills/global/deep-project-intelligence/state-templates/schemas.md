@@ -113,4 +113,4 @@ Label migration map used by projections.
 
 ## Operation record (experimental)
 
-[operation.schema.json](operation.schema.json) is an optional machine-readable record of one traced operation, stored as `docs/deep-analysis/state/operations/OP-0001.json`. It does not replace the operation backlog or any completion predicate. Every stage and relation states its provenance: `observed`, `static_inferred`, `runtime_observed` or `hypothesis`.
+[operation.schema.json](operation.schema.json) is an optional machine-readable record of one traced operation, stored by `operations.py add` in `docs/deep-analysis/state/operations.json`. It does not replace the operation backlog or any completion predicate. Every stage and relation states its provenance: `observed`, `static_inferred`, `runtime_observed` or `hypothesis`.
