@@ -96,7 +96,9 @@ def read_kit_text(path: Path, *, errors: str | None = None) -> str:
 
 
 def write_kit_text(path: Path, text: str) -> None:
-    path.write_text(text, encoding=TEXT_ENCODING)
+    # LF on every platform, matching .gitattributes (Python 3.9 has no write_text newline).
+    with path.open("w", encoding=TEXT_ENCODING, newline="\n") as handle:
+        handle.write(text)
 
 
 def split_frontmatter(text: str, path: Path) -> tuple[dict[str, str], str]:
