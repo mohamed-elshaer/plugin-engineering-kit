@@ -1,4 +1,4 @@
-# Amany Methodology vs Plugin Engineering Kit — Deep Capability Audit
+# Reference Methodology vs Plugin Engineering Kit — Deep Capability Audit
 
 <!-- kit:mohamed-senior-engineering-kit -->
 
@@ -15,32 +15,32 @@
 
 | Input claimed | Status in this audit | Path / note |
 | --- | --- | --- |
-| Amany’s original investigation prompt | **FOUND (high confidence)** | `/Users/moelshaer/Desktop/Cursor_Project_Intelligence_Prompt.pdf` — “Ultimate Cursor Project Intelligence Prompt” (7 pages). Referenced as kit seed in [Project Intelligence kit build](90602cdd-fc2b-441d-a1d9-c1ea961b3f30) (2026-12-06). Extracted text used for Investigation A. |
+| The reference’s original investigation prompt | **FOUND (high confidence)** | `/Users/moelshaer/Desktop/Cursor_Project_Intelligence_Prompt.pdf` — “Ultimate Cursor Project Intelligence Prompt” (7 pages). Referenced as kit seed in [Project Intelligence kit build](90602cdd-fc2b-441d-a1d9-c1ea961b3f30) (2026-12-06). Extracted text used for Investigation A. |
 | Plugin Engineering Kit repo | **FOUND** | `/Users/moelshaer/skills` |
 | PI / DPI architecture | **FOUND** | `skills/global/project-intelligence/`, `skills/global/deep-project-intelligence/` |
 | V2 design + I1 + I2 | **FOUND** | `docs/architecture/project-intelligence-v2-*.md`; `project_state.py`; tests |
-| Comparison results: Amany docs vs `project-context` | **NOT FOUND** | No Amany corpus directory; no `documentation-comparison.md` / side-by-side report under kit or `/Users/moelshaer/Documents/Plugin-erp`. Searches for `*amany*` dirs returned empty. |
+| Comparison results: Reference docs vs `project-context` | **NOT FOUND** | No Reference corpus directory; no `documentation-comparison.md` / side-by-side report under kit or `/Users/moelshaer/Documents/Plugin-erp`. Searches for folders by the author's name returned empty. |
 | Target ERP for topic existence checks | **PARTIAL** | `/Users/moelshaer/Documents/Plugin-erp` (Hangfire modules exist in Backend). Not used as a full run artifact of either methodology. |
 
-**Hypothesis (labeled):** The PDF is the prompt family Amany used (or a near-identical descendant). The Dec 7 “Deep Project Intelligence & Documentation Reconciliation” prompt in [kit chat](90602cdd-fc2b-441d-a1d9-c1ea961b3f30) is a *different* artifact: it treats “Amany’s existing documentation” as a **corpus to reconcile**, not as Amany’s investigation method.
+**Hypothesis (labeled):** The PDF is the prompt family Reference used (or a near-identical descendant). The Dec 7 “Deep Project Intelligence & Documentation Reconciliation” prompt in [kit chat](90602cdd-fc2b-441d-a1d9-c1ea961b3f30) is a *different* artifact: it treats “the reference’s existing documentation” as a **corpus to reconcile**, not as the reference’s investigation method.
 
-Because comparison findings are missing, Investigation C cannot cite Amany’s Hangfire/invoice conclusions as verified text. Gaps are explained from **methodology + Kit enforcement evidence**, with ERP file existence only as *opportunity* evidence.
+Because comparison findings are missing, Investigation C cannot cite the reference’s Hangfire/invoice conclusions as verified text. Gaps are explained from **methodology + Kit enforcement evidence**, with ERP file existence only as *opportunity* evidence.
 
 ---
 
 ## 1. Executive findings
 
-1. **Amany’s advantage is methodological continuity + operation-first tracing, not a secret tool.** The PDF prompt is one continuous Principal-Architect investigation that repeatedly forces UI→API→service→DB/job paths, business workflows, auth lifecycle, and high-risk areas (inventory, balances, transactions) before documentation is considered done.
+1. **The reference’s advantage is methodological continuity + operation-first tracing, not a secret tool.** The PDF prompt is one continuous Principal-Architect investigation that repeatedly forces UI→API→service→DB/job paths, business workflows, auth lifecycle, and high-risk areas (inventory, balances, transactions) before documentation is considered done.
 2. **The Kit’s executable core is inventory/discovery safety and (v2) claim/evidence/freshness state — not operation comprehension.** `discover.py` / `inventory.py` enforce fingerprints, confinement, and registries. Deep tracing of posting/Hangfire/stocktaking is **instruction-only** in DPI/PI skills and adapters.
 3. **I1/I2 strengthen trust of *claims*, not discovery of *operations*.** `project_state.py` can store/verify/freshness-check claims once someone forms them; it does not walk execution graphs or enqueue investigations (I3+ designed, not built).
 4. **DPI’s “execution-traces.md” and Hangfire adapter tips create a false sense of depth.** Templates and `adapters/aspnet-core.md` *mention* Hangfire; no Python or test asserts a complete sales-posting or auth-pipeline trace.
-5. **Phaseization and deliverable pressure likely dilute depth allocation.** Kit workflows optimize for many Markdown artifacts, coverage denominators, and phase gates. Amany’s prompt optimizes for *understanding critical workflows* and explicitly deprioritizes minor utilities.
-6. **Without the comparison corpus, specific “Amany found X, Kit missed X” claims for Hangfire/purchase/stocktaking remain hypotheses.** The structural reasons those topics are *easy to miss under Kit runs* are evidenced below.
+5. **Phaseization and deliverable pressure likely dilute depth allocation.** Kit workflows optimize for many Markdown artifacts, coverage denominators, and phase gates. The reference’s prompt optimizes for *understanding critical workflows* and explicitly deprioritizes minor utilities.
+6. **Without the comparison corpus, specific “Reference found X, Kit missed X” claims for Hangfire/purchase/stocktaking remain hypotheses.** The structural reasons those topics are *easy to miss under Kit runs* are evidenced below.
 7. **The winning architecture is not “more agents/phases.”** It is: continuous operation-centric investigation sessions + durable claim/evidence/freshness (I1/I2) + supervised gaps + blind comprehension scoring — with documentation as a projection, not the goal.
 
 ---
 
-## 2. Investigation A — Reconstruct Amany’s methodology
+## 2. Investigation A — Reconstruct the reference’s methodology
 
 ### 2.1 Source used
 
@@ -102,13 +102,13 @@ Follow-ups: pre-task investigation, post-task doc sync, context recovery.
 
 **Hypothesis:** In one Cursor Agent session, intermediate discoveries (e.g., “sales post enqueues Hangfire job X”) remain in context for later DB/side-effect questions. Kit default practice splits work across PI scanner → many project-context files → optional DPI 0–11 → optional v2 state, often across chats, with Markdown as the handoff. Handoff loses working memory unless every intermediate fact was written down — and Kit incentives favor finishing templates over finishing one posting path.
 
-### 2.9 Explicit prompt vs demonstrated Amany outcomes
+### 2.9 Explicit prompt vs demonstrated Reference outcomes
 
 | | |
 | --- | --- |
 | **Explicitly required** | Continuous reverse-engineering; E2E flows; DB path tracing; risk focus on inventory/balances/auth/transactions; evidence labels; project-context docs |
-| **Demonstrably achieved by Amany** | **Cannot verify in this workspace** — Amany’s ~50-file corpus is not present. User asserts deeper ERP understanding in several areas; treat as **user-reported**, not independently re-scored here |
-| **Must not conflate** | DPI reconciliation prompt (reads Amany docs *as input*) ≠ Amany’s investigation method |
+| **Demonstrably achieved by Reference** | **Cannot verify in this workspace** — the reference’s ~50-file corpus is not present. User asserts deeper ERP understanding in several areas; treat as **user-reported**, not independently re-scored here |
+| **Must not conflate** | DPI reconciliation prompt (reads Reference docs *as input*) ≠ the reference’s investigation method |
 
 ---
 
@@ -121,7 +121,7 @@ Classification key:
 - **Mentioned** = appears in skill/reference/adapter text only  
 - **Missing** = not present in shipped Kit for this concern  
 
-| Capability (from Amany methodology) | Kit classification | Evidence |
+| Capability (from Reference methodology) | Kit classification | Evidence |
 | --- | --- | --- |
 | Systematic file inventory + fingerprints | **Code** | `skills/global/deep-project-intelligence/inventory.py`; `skills/global/project-intelligence/discover.py`; tests `test_deep_inventory.py`, `test_discover.py` |
 | Path confinement / secrets skip / no app mutation by scanners | **Code** | Same scripts + safety tests |
@@ -137,7 +137,7 @@ Classification key:
 | Independent verification records + pack isolation gates | **Code** + **Workflow** | `record_verification`, `write_verifier_pack`, `roles/verification.md`; isolation still best-effort for agents (I2 completion report) |
 | Supervised investigation queue / approvals | **Missing** (designed I3) | Design doc only; no `investigations.json` writers in I1/I2 |
 | Gap engine / scenario comprehension harness | **Missing** (I4/I6) | Design only |
-| Blind Amany benchmark engine | **Missing** (I5) | Design only; corpus path gated |
+| Blind Reference benchmark engine | **Missing** (I5) | Design only; corpus path gated |
 | Automatic cross-module dependency graph for business ops | **Missing** | Mentions in skills; discover stubs “not invented” |
 | Measurable operation comprehension vs code (hidden Qs) | **Mentioned** / partial **Workflow** | PI comprehension self-test in `reference.md` §3 — agent-run, not sealed harness |
 | Continuous single-session operation investigation “mode” | **Missing** as product | Closest: paste PDF / run DPI; Kit default is multi-artifact phased docs |
@@ -161,8 +161,8 @@ From `project_state.py` and I2 completion report:
 
 ### 4.1 Comparison corpus status
 
-**Verified:** No on-disk Amany-vs-project-context comparison report was available to this audit.  
-Therefore topic-level “Amany said … Kit said …” pairs are **not verified**.
+**Verified:** No on-disk Reference-vs-project-context comparison report was available to this audit.  
+Therefore topic-level “Reference said … Kit said …” pairs are **not verified**.
 
 ### 4.2 Topic opportunity evidence in Plugin ERP (not methodology outcomes)
 
@@ -185,14 +185,14 @@ These paths show the ERP *contains* the surfaces the user named — so a methodo
 | **R2. File-coverage metric ≠ operation coverage** | DPI coverage dimensions emphasize files/symbols/`Fully Analyzed` | Can mark Sales C# files analyzed without tracing post→Hangfire→SP→ItemStores |
 | **R3. No executable execution-trace validator** | `execution-traces.md` is a Markdown template (`reference.md` §3.4); tests do not parse traces | Incomplete posting traces still “pass” kit validation |
 | **R4. Context discontinuity** | Separate PI then DPI then optional v2; multi-chat handoff via Markdown | Cross-layer insights (auth order affecting posting) drop unless written |
-| **R5. Critical-path priority inverted** | Amany PDF: prioritize critical workflows; Kit default full inventory | Stocktaking/purchase edge paths lose to scanning thousands of files |
+| **R5. Critical-path priority inverted** | Reference PDF: prioritize critical workflows; Kit default full inventory | Stocktaking/purchase edge paths lose to scanning thousands of files |
 | **R6. Jobs treated as catalog, not as posting semantics** | jobs-catalog / Hangfire tip in adapter | “Job exists” ≠ “invoice post is async via Hangfire with these side effects” |
 | **R7. I1/I2 arrive after discovery** | I2 closed; tracing deferred | Even perfect freshness cannot recover operations never claimed |
-| **R8. Comparison/benchmark unused** | Amany corpus not in kit; I5 not built | Kit cannot systematically learn where it under-traces relative to Amany |
+| **R8. Comparison/benchmark unused** | Reference corpus not in kit; I5 not built | Kit cannot systematically learn where it under-traces relative to Reference |
 
 ### 4.4 Hypotheses for specific user-named gaps (labeled)
 
-| Topic | Hypothesis (not verified Amany text) |
+| Topic | Hypothesis (not verified Reference text) |
 | --- | --- |
 | Sales posting + Hangfire | Continuous Phase 5 side-effect requirement surfaces enqueue vs in-process post; Kit file analysis of Sales handlers may stop at service call without opening Hangfire scheduler/job body |
 | Purchase posting inside request | Contrastive workflow mapping (sales async vs purchase sync) needs same-session comparison; Kit phases may document modules separately |
@@ -208,7 +208,7 @@ These paths show the ERP *contains* the surfaces the user named — so a methodo
 
 ### 5.1 Design principles
 
-1. **Operation-first sessions** — one continuous investigation per critical business operation (or tightly related family), using Amany PDF Phases 1–5/7 as the *session brief*, not 12 documentation phases as the scoreboard.
+1. **Operation-first sessions** — one continuous investigation per critical business operation (or tightly related family), using Reference PDF Phases 1–5/7 as the *session brief*, not 12 documentation phases as the scoreboard.
 2. **Claims as memory** — every durable finding becomes a claim+evidence (I1/I2) with `layer` tags (frontend/backend/database/job/integration).
 3. **Freshness + independent VER** — already built; apply to operation claims.
 4. **Supervised gaps** — when a trace hits unresolved segment, create INV (I3 design) instead of writing prose UNKNOWN and moving on.
@@ -219,7 +219,7 @@ These paths show the ERP *contains* the surfaces the user named — so a methodo
 
 ```text
 Select critical operation O (user or heuristic)
-  → Continuous Amany-style trace session (FE→BE→DB→jobs→errors)
+  → Continuous Reference-style trace session (FE→BE→DB→jobs→errors)
   → Emit claims/evidence/deps via project_state.py
   → check-freshness on dependent paths
   → write-verifier-pack + independent VER
@@ -257,23 +257,23 @@ This is stricter than “all files Fully Analyzed.”
 | Time budget | Same wall-clock / same max tool calls |
 | Questions | Same sealed set of business-operation questions (posting, Hangfire, purchase, balances, stocktaking, auth order, cross-module, errors) |
 | Tools | Same Cursor Agent tool access; no production DB unless both arms get it |
-| Evaluation | Third party or sealed rubric; answers scored against code evidence, not against Amany prose |
+| Evaluation | Third party or sealed rubric; answers scored against code evidence, not against Reference prose |
 
 ### 6.2 Arms
 
-1. **Amany-method arm:** Paste Ultimate PI PDF master prompt; forbid reading Amany’s prior docs and Kit `docs/project-context` / `docs/unified` if present.  
-2. **Kit arm:** Run installed PI then DPI per SKILL.md (or Kit-default workflow only); forbid Amany corpus.  
-3. **Optional hybrid arm (later):** Operation-first session + I1/I2 claim write (still no Amany corpus).
+1. **Reference-method arm:** Paste Ultimate PI PDF master prompt; forbid reading the reference’s prior docs and Kit `docs/project-context` / `docs/unified` if present.  
+2. **Kit arm:** Run installed PI then DPI per SKILL.md (or Kit-default workflow only); forbid Reference corpus.  
+3. **Optional hybrid arm (later):** Operation-first session + I1/I2 claim write (still no Reference corpus).
 
-### 6.3 Anti-leakage (Amany answers must not contaminate Kit discovery)
+### 6.3 Anti-leakage (Reference answers must not contaminate Kit discovery)
 
-- **Physical isolation:** Amany corpus and any comparison notes offline / outside workspace for Kit arm.  
+- **Physical isolation:** Reference corpus and any comparison notes offline / outside workspace for Kit arm.  
 - **Sealed answer key:** Evaluator holds hidden expected evidence paths; not in agent context.  
-- **Blind discovery store:** Kit writes only to a fresh `docs/deep-analysis/state/` and temp docs dir; no ingest of Amany markdown.  
-- **Prompt scrubbing:** Kit arm system prompt must not quote Amany findings.  
+- **Blind discovery store:** Kit writes only to a fresh `docs/deep-analysis/state/` and temp docs dir; no ingest of Reference markdown.  
+- **Prompt scrubbing:** Kit arm system prompt must not quote Reference findings.  
 - **Fresh chats:** No shared transcript.  
-- **Hash gate:** Pre-flight fail if workspace contains filenames matching Amany export patterns.  
-- **Post-hoc leakage audit:** Diff agent-opened files; fail if Amany paths were read.
+- **Hash gate:** Pre-flight fail if workspace contains filenames matching Reference export patterns.  
+- **Post-hoc leakage audit:** Diff agent-opened files; fail if Reference paths were read.
 
 ### 6.4 Scoring
 
@@ -284,7 +284,7 @@ This is stricter than “all files Fully Analyzed.”
 
 ### 6.5 Success criterion for Kit evolution
 
-Hybrid arm ≥ Amany arm on operation accuracy **without** reading Amany docs, while retaining I2 freshness/verification properties.
+Hybrid arm ≥ Reference arm on operation accuracy **without** reading Reference docs, while retaining I2 freshness/verification properties.
 
 ---
 
@@ -292,13 +292,13 @@ Hybrid arm ≥ Amany arm on operation accuracy **without** reading Amany docs, w
 
 | Priority | Recommendation | Rationale |
 | --- | --- | --- |
-| P0 | Treat Ultimate PI PDF Phases 1–5/7 as the **operation investigation brief**; stop scoring success by template file count alone | Matches Amany’s winning behavior |
+| P0 | Treat Ultimate PI PDF Phases 1–5/7 as the **operation investigation brief**; stop scoring success by template file count alone | Matches the reference’s winning behavior |
 | P0 | Require claim+evidence registration (I1/I2) for every critical-path finding | Durable memory across chats |
 | P1 | Define operation completion predicate + unresolved-segment blocking | Fixes false completion |
 | P1 | Run controlled experiment (§6) before more phases | Evidence over intuition |
 | P2 | When building I3, enqueue from failed/incomplete operation traces, not from missing Markdown sections | Aligns supervised work with ops |
 | P2 | Keep Hangfire/auth/balance as first-class risk checklist items inside operation brief (already in PDF Phase 7) | Prevents known miss classes |
-| P3 | Benchmark vs Amany only with sealed corpus + blind protocol (I5 design) | Avoid leakage |
+| P3 | Benchmark vs Reference only with sealed corpus + blind protocol (I5 design) | Avoid leakage |
 | P3 | Avoid adding permanent agents or extra documentation phases | User constraint + diminishing returns |
 
 **Do not (this audit):** implement I3–I8, new skills/agents, or architecture code.
@@ -309,10 +309,10 @@ Hybrid arm ≥ Amany arm on operation accuracy **without** reading Amany docs, w
 
 | Item | Type |
 | --- | --- |
-| Amany corpus and comparison report missing — topic-level superiority not re-verified | **Unresolved / blocker for empirical claims** |
-| Confirm whether Amany used the Desktop PDF verbatim or a variant | **Unresolved** |
+| Reference corpus and comparison report missing — topic-level superiority not re-verified | **Unresolved / blocker for empirical claims** |
+| Confirm whether Reference used the Desktop PDF verbatim or a variant | **Unresolved** |
 | Whether Kit DPI runs on Plugin-erp ever produced `execution-traces.md` for sales posting | **Unresolved** (no deep-analysis tree found under Plugin-erp) |
-| Model/tooling differences in Amany’s original run vs Kit runs | **Unresolved confounder** |
+| Model/tooling differences in the reference’s original run vs Kit runs | **Unresolved confounder** |
 | Live DB access asymmetry | **Risk** to fairness of any experiment |
 | Over-correcting into endless tracing without ship criteria | **Risk** — mitigate with operation predicate + time box |
 | I2 isolation still best-effort for agents | **Known limitation** (I2 completion report) |
@@ -321,7 +321,7 @@ Hybrid arm ≥ Amany arm on operation accuracy **without** reading Amany docs, w
 
 ## 9. Conclusions
 
-**Why Amany likely went deeper:** one continuous, operation- and side-effect-centric investigation prompt that forces full-stack paths and prioritizes critical workflows — preserving cross-layer context until posting/Hangfire/auth/balance questions are answered.
+**Why Reference likely went deeper:** one continuous, operation- and side-effect-centric investigation prompt that forces full-stack paths and prioritizes critical workflows — preserving cross-layer context until posting/Hangfire/auth/balance questions are answered.
 
 **Why the Kit misses those findings despite sophisticated machinery:** its *enforced* strengths are scanning safety and (now) claim freshness/verification; its *depth* for ERP operations lives mostly in agent instructions and Markdown templates that do not block completion when execution traces are thin. Multi-phase documentation workflows further fragment context and invert priority toward file coverage.
 
@@ -333,7 +333,7 @@ Hybrid arm ≥ Amany arm on operation accuracy **without** reading Amany docs, w
 
 | Artifact | Path |
 | --- | --- |
-| Amany-method prompt PDF | `/Users/moelshaer/Desktop/Cursor_Project_Intelligence_Prompt.pdf` |
+| Reference-method prompt PDF | `/Users/moelshaer/Desktop/Cursor_Project_Intelligence_Prompt.pdf` |
 | PI skill | `skills/global/project-intelligence/SKILL.md` |
 | DPI skill | `skills/global/deep-project-intelligence/SKILL.md` |
 | Execution trace template | `skills/global/deep-project-intelligence/reference.md` §3.4 |
@@ -345,4 +345,4 @@ Hybrid arm ≥ Amany arm on operation accuracy **without** reading Amany docs, w
 
 ## Appendix B — Classification summary counts
 
-Approximate matrix tally for Amany-derived capabilities in §3: **Code ~6**, **Workflow ~5**, **Mentioned ~8**, **Missing ~6** (overlapping categories; illustrative of skew toward instructions over enforcement for operational understanding).
+Approximate matrix tally for Reference-derived capabilities in §3: **Code ~6**, **Workflow ~5**, **Mentioned ~8**, **Missing ~6** (overlapping categories; illustrative of skew toward instructions over enforcement for operational understanding).

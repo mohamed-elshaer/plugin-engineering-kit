@@ -1,4 +1,4 @@
-# Amany-Benchmark Module Pack — Documentation Output Design
+# Reference-Benchmark Module Pack — Documentation Output Design
 
 <!-- kit:mohamed-senior-engineering-kit -->
 
@@ -11,17 +11,17 @@
 
 | Corpus | Path |
 | --- | --- |
-| Amany Documentation (benchmark) | `/Users/moelshaer/Desktop/Documentation` (~50 files; 9 system + 8 modules × 5) |
+| Reference Documentation (benchmark) | `/Users/moelshaer/Desktop/Documentation` (~50 files; 9 system + 8 modules × 5) |
 | Kit Documentation (current output) | `/Users/moelshaer/Desktop/Documentation kit` (19 files; 9 system + module README pointers) |
 | Content comparison report | User report 2026-12-08 (conflicts re-checked against C# in current repo; no live DB) |
 
-**Related kit docs:** [`amany-methodology-adoption-design.md`](amany-methodology-adoption-design.md), [`understanding-first-freeze.md`](understanding-first-freeze.md), DPI `reference.md` §21.9.
+**Related kit docs:** [`reference-methodology-adoption-design.md`](reference-methodology-adoption-design.md), [`understanding-first-freeze.md`](understanding-first-freeze.md), DPI `reference.md` §21.9.
 
 ---
 
 ## Goal
 
-Match Amany’s **daily navigability** (open any module folder and understand it) while keeping the kit’s **deeper verified analysis** and honesty labels.
+Match the reference’s **daily navigability** (open any module folder and understand it) while keeping the kit’s **deeper verified analysis** and honesty labels.
 
 Success is not file count. Success is:
 
@@ -98,7 +98,7 @@ If the rest of the repo docs were closed, opening one module folder alone must s
 
 **Governing rule:** every required section either holds code-backed content or an explicit `Not opened` / `[UNKNOWN]` statement. Empty headings are a failed deliverable.
 
-Shared header pattern (Amany style + light kit labels):
+Shared header pattern (Reference style + light kit labels):
 
 1. Coverage — what was body-traced / call-site only / not opened.  
 2. Body — operational facts with real paths.  
@@ -150,7 +150,7 @@ Shared header pattern (Amany style + light kit labels):
 | Facades / jobs / cross-module calls | `INTEGRATION` |
 | Long resume/trace detail | `docs/deep-analysis/` |
 
-Root `BUSINESS_MODULES.md` remains an **index** into module folders (Amany pattern).
+Root `BUSINESS_MODULES.md` remains an **index** into module folders (Reference pattern).
 
 ### Empty-heading rejection
 
@@ -231,7 +231,7 @@ A new developer, using **only** `Documentation/Modules/Sales/`, must answer:
 
 Shape (Approach A) does **not** by itself fix wrong sentences. After (or as part of) Module Pack projection for this ERP, apply the following content rules. Conflicts were re-checked against C# in the current repo on 2026-12-08; no live DB.
 
-### Must correct (Amany more accurate on current code)
+### Must correct (Reference more accurate on current code)
 
 | Topic | Wrong / over-general kit wording | Correct behavior to document | Primary home |
 | --- | --- | --- | --- |
@@ -241,7 +241,7 @@ Shape (Approach A) does **not** by itself fix wrong sentences. After (or as part
 
 Do not re-introduce the over-general “sales delete restores stock” claim when projecting from traces.
 
-### Must complete (Amany present; kit missing)
+### Must complete (Reference present; kit missing)
 
 | Topic | What to document when opened | Primary home |
 | --- | --- | --- |
@@ -250,7 +250,7 @@ Do not re-introduce the over-general “sales delete restores stock” claim whe
 
 Until opened: leave explicit `[UNKNOWN]` / `Not opened` — do not invent.
 
-### Must preserve (kit deeper / opened where Amany left Not opened)
+### Must preserve (kit deeper / opened where Reference left Not opened)
 
 Carry these into the appropriate module files (not only root summaries or traces):
 
@@ -280,9 +280,9 @@ Carry these into the appropriate module files (not only root summaries or traces
 
 ## What this design does *not* claim
 
-- It does not claim every sentence in Amany’s corpus will appear after one kit run. Coverage follows what was investigated.  
-- It does not claim root architecture files will automatically match Amany’s byte depth; Module Pack is the prioritized daily-use gap. Root depth can be a later pass if needed.  
-- It does not authorize inventing rules to close Amany-only topics before code is opened.
+- It does not claim every sentence in the reference’s corpus will appear after one kit run. Coverage follows what was investigated.  
+- It does not claim root architecture files will automatically match the reference’s byte depth; Module Pack is the prioritized daily-use gap. Root depth can be a later pass if needed.  
+- It does not authorize inventing rules to close Reference-only topics before code is opened.
 
 ---
 

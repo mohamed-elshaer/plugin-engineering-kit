@@ -29,7 +29,7 @@ Gate B approval is **not** blanket approval of I1–I8. Each increment requires 
 - Nine permanently installed independent kit agents.
 - Live database / production system access without separate explicit approval.
 - Guaranteeing 100% project understanding.
-- Hardcoding Amany or Windows paths.
+- Hardcoding Reference or Windows paths.
 - Changing application source in target repositories.
 
 ---
@@ -665,7 +665,7 @@ Corpus directories are **external and configurable**; they are never required to
 {
   "schema_version": "pi-v2.0",
   "documentation_root": "/absolute/or/repo-relative/path/to/corpus",
-  "documentation_label": "Amany",
+  "documentation_label": "Reference",
   "target_repo": "/absolute/path/to/application/repo",
   "baseline": {
     "label": "configurable-baseline",
@@ -680,9 +680,9 @@ Corpus directories are **external and configurable**; they are never required to
 }
 ```
 
-Paths are configurable across macOS/Linux/Windows. No hardcoded `D:\PLUGIN-NEW` or Amany paths in kit code.
+Paths are configurable across macOS/Linux/Windows. No hardcoded `D:\PLUGIN-NEW` or Reference paths in kit code.
 
-**Gate:** Benchmark validation against Amany does not start until the user supplies corpus + target (+ optional baseline). Until then, tests use `tests/fixtures/` synthetic docs only.
+**Gate:** Benchmark validation against Reference does not start until the user supplies corpus + target (+ optional baseline). Until then, tests use `tests/fixtures/` synthetic docs only.
 
 ### Pipeline
 
@@ -796,7 +796,7 @@ Packaging (APPROVED): `skills/global/deep-project-intelligence/roles/*.md` only.
 | Machine state under `docs/deep-analysis/state/` | Confirmed |
 | Supervised autonomy missing | Opt-in supervised (I3); default compatible |
 | Knowledge registry partial | I1 canonical `claims.json` + projector |
-| No leakage / benchmark engine | §9.1 + DPI `benchmark/` (I5); Amany gated |
+| No leakage / benchmark engine | §9.1 + DPI `benchmark/` (I5); Reference gated |
 | Claim-level invalidation missing | Deps in I1; invalidation loop I7 |
 | Coverage/confidence/completeness | Schema in design; snapshots I2+/I8 |
 | Same-session auditor risk | Fresh Task/subagent + documented limits |
@@ -843,7 +843,7 @@ Packaging (APPROVED): `skills/global/deep-project-intelligence/roles/*.md` only.
 | I1 NEW | `project_state` init/validate/allocate/project/lock/corrupt | Stdlib unittest + temp repos |
 | I1 NEW | Alias map completeness for evidence tags | Old labels ↔ v2 |
 | I2+ | Approval gate, verification, stale | Later increments |
-| I5+ | Isolation path guards, synthetic benchmark | Later; Amany deferred |
+| I5+ | Isolation path guards, synthetic benchmark | Later; Reference deferred |
 | OUT OF SCOPE | Claiming agent quality without scenarios | Proof reports remain required |
 
 ---
@@ -856,7 +856,7 @@ Packaging (APPROVED): `skills/global/deep-project-intelligence/roles/*.md` only.
 | **I2 Verification + freshness** | Evidence lifecycle fields; `verifications.json`; deterministic freshness check; record-verification; `roles/verification.md`; isolation pack; no auto-verify | I1 closed + I2 plan approval | `project_state.py`, state-templates, reference, `roles/verification.md`, tests |
 | **I3 Supervised queue** | investigations/approvals/executions, orchestrator text, opt-in supervised, role briefs | I1–I2 + plan | SKILL/workflow/`roles/*`, tests |
 | **I4 Gap engine** | INV generation | I3 + plan | reference + optional helper |
-| **I5 Benchmark engine** | DPI `benchmark/` ingest/blind/reconcile + fixtures | I1–I2 + plan; Amany paths user-supplied | `benchmark/*`, fixtures |
+| **I5 Benchmark engine** | DPI `benchmark/` ingest/blind/reconcile + fixtures | I1–I2 + plan; Reference paths user-supplied | `benchmark/*`, fixtures |
 | **I6 Scenarios** | scenario harness + scoring | I1–I2 + plan | reference + tests |
 | **I7 Incremental mode** | mode wiring + claim invalidation loop | I1, I3–I4 + plan | SKILL/workflow, tests |
 | **I8 Final validation** | regression + guides/CHANGELOG | prior + plan | docs as needed |

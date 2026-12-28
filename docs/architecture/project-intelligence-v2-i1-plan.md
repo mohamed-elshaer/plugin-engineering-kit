@@ -428,7 +428,7 @@ Expected: FAIL (missing `project_state.py` or commands).
 2. **Cross-host stale PID checks:** `os.kill(pid, 0)` is best-effort on the same machine; lock from another host relies on TTL only — documented limitation.
 3. **`repair` CLI flag spelling:** use `repair --store claims` ; destructive confirm flag name `--yes` vs `--i-know-this-destroys-data` — implement as `--yes` for brevity, require it for repair.
 4. **Whether `project` needs the write lock:** Yes — treat as writer when creating/updating projection files.
-5. **Amany / benchmark / supervised / verification:** still out of I1; no change.
+5. **Reference / benchmark / supervised / verification:** still out of I1; no change.
 
 ---
 

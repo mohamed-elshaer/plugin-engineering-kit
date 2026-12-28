@@ -1,8 +1,8 @@
-# Amany Module Pack — Implementation Plan
+# Reference Module Pack — Implementation Plan
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Change DPI’s Architect Documentation Pack so each business module is written as a self-contained five-file pack (README, DOMAIN, API_AND_UI, WORKFLOWS, INTEGRATION), matching Amany’s daily navigability without adding engines or agents.
+**Goal:** Change DPI’s Architect Documentation Pack so each business module is written as a self-contained five-file pack (README, DOMAIN, API_AND_UI, WORKFLOWS, INTEGRATION), matching the reference’s daily navigability without adding engines or agents.
 
 **Architecture:** Instruction-only update inside existing `deep-project-intelligence`: expand `reference.md` §21.9, ship module-pack templates under `state-templates/module-pack/`, and align `SKILL.md` + operator docs. Investigation spine (`operation_first`) and `docs/deep-analysis/` stay as-is; Module Pack is a readable projection.
 

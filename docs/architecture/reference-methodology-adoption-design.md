@@ -1,17 +1,17 @@
-# Amany Methodology Adoption — DPI Workflow Design
+# Reference Methodology Adoption — DPI Workflow Design
 
 <!-- kit:mohamed-senior-engineering-kit -->
 
 **Status:** DESIGN ONLY — awaiting approval before any implementation  
 **Date:** 2026-12-08  
 **Source methodology:** `/Users/moelshaer/Desktop/Cursor_Project_Intelligence_Prompt.pdf` (“Ultimate Cursor Project Intelligence Prompt”)  
-**Baseline:** Existing DPI Phases 0–11 (`skills/global/deep-project-intelligence/SKILL.md`), `reference.md`, adapters, `inventory.py`; I1/I2 `project_state.py` (unchanged contracts); v2 modes in [`project-intelligence-v2-design.md`](project-intelligence-v2-design.md); prior audit [`amany-methodology-vs-kit-audit.md`](amany-methodology-vs-kit-audit.md).
+**Baseline:** Existing DPI Phases 0–11 (`skills/global/deep-project-intelligence/SKILL.md`), `reference.md`, adapters, `inventory.py`; I1/I2 `project_state.py` (unchanged contracts); v2 modes in [`project-intelligence-v2-design.md`](project-intelligence-v2-design.md); prior audit [`reference-methodology-vs-kit-audit.md`](reference-methodology-vs-kit-audit.md).
 
 **Non-goals for this document:** No source edits, no I1/I2 changes, no I3–I8 implementation, no new agents/skills, no runtime behavior change until a later approved implementation plan.
 
 ---
 
-## 1. Amany methodology — extracted investigation principles
+## 1. Reference methodology — extracted investigation principles
 
 These principles are **extracted**, not invented. Each cites the PDF phase that mandates it.
 
@@ -32,13 +32,13 @@ These principles are **extracted**, not invented. Each cites the PDF phase that 
 | P13 | **Read-only** on application source, DB schema, packages, env | Strict operating rules 1–5 |
 | P14 | Large repos: incremental passes + **explicit discovery checklist**; never claim complete understanding while important areas remain unexplored | Phase 1 + How to use |
 
-**Kit adaptation note (not a new methodology):** DPI already stores analysis under `docs/deep-analysis/` and optional `docs/unified/`, and PI under `docs/project-context/`. Amany Phase 8’s file names map to those existing trees (see §3). Optional `.cursor/rules` generation remains **out of default DPI** (preserve PI/DPI separation; rules stay project-owned).
+**Kit adaptation note (not a new methodology):** DPI already stores analysis under `docs/deep-analysis/` and optional `docs/unified/`, and PI under `docs/project-context/`. Reference Phase 8’s file names map to those existing trees (see §3). Optional `.cursor/rules` generation remains **out of default DPI** (preserve PI/DPI separation; rules stay project-owned).
 
 ---
 
-## 2. Mapping: Amany requirements → current Kit capabilities
+## 2. Mapping: Reference requirements → current Kit capabilities
 
-| Amany requirement | Existing Kit artifact | Fit today | Adoption action (design) |
+| Reference requirement | Existing Kit artifact | Fit today | Adoption action (design) |
 | --- | --- | --- | --- |
 | Systematic discovery + checklist | `inventory.py`, `.checkpoint.json`, `file-analysis-registry.md` | **Strong (code)** | Keep as Phase A foundation |
 | Explore FE/BE/DB/jobs/integrations | DPI Phase 0–1 + adapters | **Partial** | Keep inventory; feed **operation candidate list** early |
@@ -46,7 +46,7 @@ These principles are **extracted**, not invented. Each cites the PDF phase that 
 | Architecture + auth lifecycle | DPI Phases 2–3; `middleware-registry.md` §12 | **Present, fragmented** | Run as **context for operations**, not a disconnected doc sprint |
 | DB intelligence + path formula | DPI Phase 6; `database-analysis.md` | **Present, often after file grind** | Bind DB work to **active operation traces** |
 | E2E workflow mapping + side effects | DPI Phase 5; `execution-traces.md` §3.4/§13; business-to-code §14 | **Template exists; not operation-first** | Make **Operation Investigation Loop** the core; traces become primary work product |
-| Prioritize critical over utilities | v2 `critical_path` mode (design); DPI default is `full` file gate | **Designed, not default DPI behavior** | Adopt Amany priority inside **`operation_first` / reinforced `critical_path`** workflow; keep `full` compatible |
+| Prioritize critical over utilities | v2 `critical_path` mode (design); DPI default is `full` file gate | **Designed, not default DPI behavior** | Adopt Reference priority inside **`operation_first` / reinforced `critical_path`** workflow; keep `full` compatible |
 | Risk: inventory/balances/auth/finance | DPI Phase 8; rules/skills outside DPI | **Mentioned** | Embed Phase-7 risk checklist into every operation completion predicate |
 | Evidence labels | `reference.md` §10; PI/DPI | **Aligned** | Unchanged vocabulary; also store as I1 claims |
 | Verification | DPI Phase 11 auditor; I2 `record-verification` / packs | **Split** | Phase 11 stays; I2 VER for operation claims without changing I2 rules |
@@ -64,13 +64,13 @@ These principles are **extracted**, not invented. Each cites the PDF phase that 
 | Mode | Behavior | Default |
 | --- | --- | --- |
 | `full` | **Unchanged** today’s DPI Phases 0–11 and Phase 10 file gate | Remains default when no mode flag (compatibility) |
-| `operation_first` (**new instruction mode**, maps to Amany) | Reordered workflow below; Phase 10 unified docs may be partial; **operation completion** gates proof report | Opt-in / recommended for unfamiliar ERP understanding |
+| `operation_first` (**new instruction mode**, maps to Reference) | Reordered workflow below; Phase 10 unified docs may be partial; **operation completion** gates proof report | Opt-in / recommended for unfamiliar ERP understanding |
 | `critical_path` (v2 design) | Aligns with `operation_first` once user confirms operation/file set | Existing design; procedure reused |
 | `incremental` | Fingerprint/claim-driven refresh (v2); uses I2 freshness | Unchanged design |
 
 **PI (`/project-intelligence`)** remains unchanged: `discover.py` + `docs/project-context/`.
 
-### 3.2 `operation_first` spine (Amany order, DPI artifacts)
+### 3.2 `operation_first` spine (Reference order, DPI artifacts)
 
 One continuous agent session (or resume via backlog). Do **not** treat each letter as a separate chat product.
 
@@ -80,7 +80,7 @@ B  Classify stack + adapters + light domain scan     [DPI 1 partial]
 C  Bootstrap/auth pipeline skim (lifecycle only)     [DPI 3 partial — enough to trace ops]
 D  Select critical BUSINESS OPERATIONS (P4,P7,P8,P10)
      → user confirm if critical_path/operation_first
-E  OPERATION INVESTIGATION LOOP (repeat)             [Amany 1+4+5+7 fused]
+E  OPERATION INVESTIGATION LOOP (repeat)             [Reference 1+4+5+7 fused]
      for each operation O:
        E1 Frontend entry + user action
        E2 API + middleware/auth on path
@@ -95,8 +95,8 @@ E  OPERATION INVESTIGATION LOOP (repeat)             [Amany 1+4+5+7 fused]
        E11 I2 check-freshness on touched paths; queue VER for high-risk claims
 F  Architecture consolidation from completed ops     [DPI 2 remainder]
 G  Broader DB catalog for in-scope artifacts          [DPI 6 remainder]
-H  Conventions from observed code                    [Amany 6 → docs]
-I  Risk & dependency map from ops                    [Amany 7 → critical-areas]
+H  Conventions from observed code                    [Reference 6 → docs]
+I  Risk & dependency map from ops                    [Reference 7 → critical-areas]
 J  File/symbol backlog ONLY for gaps on critical ops [DPI 4 narrowed]
 K  Doc reconciliation if --doc-source present        [DPI 9]
 L  Partial or full unified docs per mode gate        [DPI 10]
@@ -120,7 +120,7 @@ M  Independent audit + comprehension                 [DPI 11 + I2 VER packs]
 | 10 Unified docs | File-complete gate | Mode gate: operations complete + out-of-scope listed |
 | 11 Auditor | End | End (**M**); also verify operation predicates |
 
-**Merged conceptually (not new phases):** Amany Phases 1+4+5+7 → single **Operation Investigation Loop (E)**. Amany 8–10 → existing DPI/PI doc trees (projection), not a parallel methodology.
+**Merged conceptually (not new phases):** Reference Phases 1+4+5+7 → single **Operation Investigation Loop (E)**. Reference 8–10 → existing DPI/PI doc trees (projection), not a parallel methodology.
 
 ### 3.4 Business Operations as first-class objects
 
@@ -132,7 +132,7 @@ M  Independent audit + comprehension                 [DPI 11 + I2 VER packs]
 | --- | --- |
 | Operation ID | e.g. `OP-SALES-POST` |
 | Name / trigger | User-visible business operation |
-| Priority | critical / high / medium (Amany P8/P10) |
+| Priority | critical / high / medium (Reference P8/P10) |
 | Status | planned / in_progress / traced / verified / blocked |
 | Entry points | UI route/component, API, job |
 | Trace ID | Link to `execution-traces.md` |
@@ -148,7 +148,7 @@ M  Independent audit + comprehension                 [DPI 11 + I2 VER packs]
 
 | File | Planned change type (future implementation) | Purpose |
 | --- | --- | --- |
-| `skills/global/deep-project-intelligence/SKILL.md` | **Extend** with `operation_first` workflow section; keep Phases 0–11 for `full` | Adopt Amany order without breaking default |
+| `skills/global/deep-project-intelligence/SKILL.md` | **Extend** with `operation_first` workflow section; keep Phases 0–11 for `full` | Adopt Reference order without breaking default |
 | `skills/global/deep-project-intelligence/reference.md` | **Extend** §13/§14 with operation completion predicate; add operation-backlog template; document mode gates | Concrete trace requirements |
 | `adapters/*.md` | **Extend** tips only (e.g. ASP.NET Hangfire already mentioned) | Help E5 without new agents |
 | `skills/global/engineering-workflows/SKILL.md` | **Extend** Deep Reconcile entry to offer `operation_first` | Operator discoverability |
@@ -166,8 +166,8 @@ Today, finishing DPI Phase 4 (file batches) before deep Phase 5/7 drops working 
 
 ### 5.2 Design mechanisms (no new engine)
 
-1. **One mission statement** at run start (Amany Role text, adapted to DPI paths) remains sticky in the skill for `operation_first`.
-2. **`operation-backlog.md`** is the live checklist (Amany P14); update after every tool batch.
+1. **One mission statement** at run start (Reference Role text, adapted to DPI paths) remains sticky in the skill for `operation_first`.
+2. **`operation-backlog.md`** is the live checklist (Reference P14); update after every tool batch.
 3. **Active operation working set** — while investigating `OP-*`, the agent must not switch to unrelated file-batch scoring until that operation hits a terminal status or an explicit blocker.
 4. **I1 claims as durable cross-chat memory** — each durable finding: `project_state.py add-claim` + `add-evidence` with `layer` (`frontend`/`backend`/`database`/`job`/`integration`) and `claim_deps` paths (I2 fields already exist).
 5. **Resume protocol** — on new chat: read `operation-backlog.md`, open in-progress OP, read linked trace + claim IDs, run `check-freshness` if state exists, then continue E — do not restart Phase 4 from zero.
@@ -193,16 +193,16 @@ Extend usage of existing `docs/deep-analysis/execution-traces.md` (`reference.md
 | Inventory / accounting side effects | Balance/stock/ledger effects **or** explicit UNKNOWN after search |
 | Errors | Exceptions, retries, rollback, compensation, UI fallback |
 
-### 6.2 Operation completion predicate (Amany-aligned gate)
+### 6.2 Operation completion predicate (Reference-aligned gate)
 
 An operation may move to `traced` only when **all** hold:
 
 1. End-to-end sequence recorded with file:symbol evidence (no invented hops) — §13.  
-2. Sync vs async/job boundary explicit (side effects — Amany Phase 5).  
-3. DB writes/SPs named **or** UNKNOWN with search terms (Amany Phase 4).  
-4. Authz/tenancy on path named **or** absent-with-search (Amany Phase 3/7).  
+2. Sync vs async/job boundary explicit (side effects — Reference Phase 5).  
+3. DB writes/SPs named **or** UNKNOWN with search terms (Reference Phase 4).  
+4. Authz/tenancy on path named **or** absent-with-search (Reference Phase 3/7).  
 5. At least one error/rollback path partially traced **or** documented absence.  
-6. Related modules listed (Amany Phase 5).  
+6. Related modules listed (Reference Phase 5).  
 7. Risk tags from P10 considered (finance/inventory/auth/deletion/offline).  
 8. Unresolved segments listed in `unresolved-investigation-register.md`.
 
@@ -211,7 +211,7 @@ An operation may move to `traced` only when **all** hold:
 ### 6.3 Relationship to file coverage
 
 - **`full` mode:** keep today’s “all in-scope files Fully Analyzed” before complete `docs/unified/`.  
-- **`operation_first` mode:** proof report may complete when **confirmed operations** satisfy the predicate and out-of-scope areas are listed; remaining files stay `Discovered`/`Partially Analyzed` without pretending full-repo completion (aligns Amany P8 + v2 critical_path gate).
+- **`operation_first` mode:** proof report may complete when **confirmed operations** satisfy the predicate and out-of-scope areas are listed; remaining files stay `Discovered`/`Partially Analyzed` without pretending full-repo completion (aligns Reference P8 + v2 critical_path gate).
 
 ---
 
@@ -240,23 +240,23 @@ An operation may move to `traced` only when **all** hold:
 | Scanners | `inventory.py` / `discover.py` / `scripts/kit.py` untouched |
 | Target app source | Read-only preserved |
 | Templates vs runtime | Kit keeps templates under `skills/.../`; analysis only under target `docs/deep-analysis/` |
-| Machine paths | No hardcoding of Desktop PDF or Amany Windows paths; methodology text lives in kit docs/skills after implementation approval |
+| Machine paths | No hardcoding of Desktop PDF or Reference Windows paths; methodology text lives in kit docs/skills after implementation approval |
 | Gradual adoption | Teams opt into `operation_first` for ERP deep understanding; `full` remains for exhaustive documentation campaigns |
 
 ---
 
-## 9. Acceptance criteria (prove Amany methodology followed)
+## 9. Acceptance criteria (prove Reference methodology followed)
 
 Future implementation is complete for this adoption only when:
 
 | ID | Criterion |
 | --- | --- |
-| AC-A1 | `operation_first` (or equivalent named mode) is documented in DPI `SKILL.md` with the spine **A→M** and explicit mapping to Amany P1–P14 |
+| AC-A1 | `operation_first` (or equivalent named mode) is documented in DPI `SKILL.md` with the spine **A→M** and explicit mapping to Reference P1–P14 |
 | AC-A2 | Default unflagged DPI run still matches today’s `full` phase order and Phase 10 file gate (compatibility test / checklist) |
 | AC-A3 | `reference.md` defines operation-backlog template + operation completion predicate covering FE, API, middleware/auth, services, DB, jobs, integrations, inventory/accounting side effects, errors |
 | AC-A4 | Skill text requires continuous context: backlog + in-progress operation before unrelated file-batch work |
-| AC-A5 | Critical operations are prioritized over minor utilities in `operation_first` (Amany Phase 5 language retained) |
-| AC-A6 | High-risk checklist (finance, transactions, auth, multi-tenancy, deletion, inventory/balances, integrations, offline) appears in operation predicate (Amany Phase 7) |
+| AC-A5 | Critical operations are prioritized over minor utilities in `operation_first` (Reference Phase 5 language retained) |
+| AC-A6 | High-risk checklist (finance, transactions, auth, multi-tenancy, deletion, inventory/balances, integrations, offline) appears in operation predicate (Reference Phase 7) |
 | AC-A7 | I1/I2 usage is specified as optional integrity layer; no change to auto-verify prohibition or freshness≠rejection |
 | AC-A8 | No new permanent agents; no I3 queue required for adoption |
 | AC-A9 | PI skill and frozen scanners unchanged |
@@ -266,7 +266,7 @@ Future implementation is complete for this adoption only when:
 
 ---
 
-## 10. How the Kit will follow Amany’s investigation context (summary)
+## 10. How the Kit will follow the reference’s investigation context (summary)
 
 1. **Same principles** as the PDF (P1–P14), not a parallel invention.  
 2. **Same continuous mission**, with `operation-backlog.md` + I1 claims replacing fragile chat-only memory.  
@@ -274,7 +274,7 @@ Future implementation is complete for this adoption only when:
 4. **Same prioritization** of critical business operations and high-risk financial/inventory/auth areas.  
 5. **DPI artifacts retained** (inventory, registries, middleware registry, traces, unified docs, auditor).  
 6. **I1/I2 retained unchanged** as integrity (claims, evidence, freshness, independent VER).  
-7. **Compatibility** via default `full` mode; Amany-aligned behavior is `operation_first` / confirmed `critical_path`.
+7. **Compatibility** via default `full` mode; Reference-aligned behavior is `operation_first` / confirmed `critical_path`.
 
 ---
 
@@ -286,7 +286,7 @@ Future implementation is complete for this adoption only when:
 | I3 supervised INV/APR | Not part of adoption design execution |
 | Automatic Hangfire/graph extraction in Python | Not required; adapters + agent tracing suffice for methodology adoption |
 | Generating `.cursor/rules` inside DPI | Optional later; PI/project ownership preferred |
-| Empirical Amany corpus replay | Blocked until corpus path supplied (see audit) |
+| Empirical Reference corpus replay | Blocked until corpus path supplied (see audit) |
 
 ---
 

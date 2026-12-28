@@ -23,7 +23,7 @@ What v2 asks for that is **not** yet a production system:
 
 1. A **machine-readable unified knowledge claim store** (hybrid JSON/YAML + Markdown) with the full claim schema (freshness, fingerprints, dependencies, verification trail).
 2. A **supervised investigation orchestration loop** (gap → task → user approval → specialized agent → independent verification → registry update).
-3. A **Legacy Documentation Benchmark Engine** with **no knowledge leakage** into independent discovery (Amany ~50 docs; docs **not present in this kit repo**).
+3. A **Legacy Documentation Benchmark Engine** with **no knowledge leakage** into independent discovery (Reference ~50 docs; docs **not present in this kit repo**).
 4. **Claim-level incremental invalidation** (today: file SHA drift only).
 5. **Scenario-based comprehension scoring** grounded in workflows, not only doc Q&A.
 6. Separation of **Coverage / Confidence / Completeness** as first-class product metrics (coverage dimensions exist; confidence/completeness productization does not).
@@ -123,7 +123,7 @@ Legend: **EXISTS** = implemented and usable; **PARTIAL** = present as instructio
 | Source version alignment (e.g. vs `D:\PLUGIN-NEW`) | MISSING | History evidence from git exists; no explicit source-version / drift classifier vs external baseline tree |
 | Independent discovery without benchmark leakage | MISSING | Same agent session reads docs then code; no access boundary / separate context |
 | Reconciliation classifications (v2 set) | PARTIAL | Existing: Implemented / Partially / Outdated / Incorrect / Missing / Impossible / Different Code Version + Unique/Shared/Complementary/Conflicting… | Vocab differs; map needed; no reusable “benchmark engine” package |
-| Amany ~50-file collection | MISSING (in kit) | Not found under this repository; no fixture path |
+| Reference ~50-file collection | MISSING (in kit) | Not found under this repository; no fixture path |
 
 ### 3.4 Deep full-stack discovery (v2 Phase 3)
 
@@ -200,13 +200,13 @@ Legend: **EXISTS** = implemented and usable; **PARTIAL** = present as instructio
 1. **Unified Knowledge Claim Store** (JSON/YAML) with v2 fields, synced to human Markdown views.
 2. **Supervised Investigation Orchestrator** + **Approval Decisions** + **Agent Execution** registries.
 3. **True independent verification** (separate agent/context that re-opens cited evidence).
-4. **Legacy Documentation Benchmark Engine** (ingest → requirements → blind discovery → reconcile), reusable beyond Amany.
+4. **Legacy Documentation Benchmark Engine** (ingest → requirements → blind discovery → reconcile), reusable beyond Reference.
 5. **No-leakage execution boundary** between benchmark answers and discovery agents.
 6. **Source-version / drift** recording when docs target a different tree/commit than the open repo.
 7. **Claim-level freshness / selective invalidation** wired to source fingerprints.
 8. **Scenario comprehension harness** with scoring (correctness, evidence, completeness, unknowns).
 9. **PI specialist agents** (or skill roles) distinct from delivery engineers.
-10. **Access to Amany documentation corpus** (external to this kit; required for Phase 2/4 validation).
+10. **Access to Reference documentation corpus** (external to this kit; required for Phase 2/4 validation).
 
 ---
 
@@ -233,7 +233,7 @@ Legend: **EXISTS** = implemented and usable; **PARTIAL** = present as instructio
 4. **Markdown-as-database.** Large registries will become unparseable/unreliable; hybrid storage is required.
 5. **Phase 10 completeness gate** (“every file Fully Analyzed”) may conflict with supervised incremental investigation on large monorepos — need a deliberate policy for v2 (full vs critical-path modes).
 6. **Plugin-ERP assumptions** live in stack rules/skills (`vue-erp`, `sql-server`, tenant rules) but PI/DPI are intentionally stack-neutral — keep the **engine** neutral; adapters/skills remain stack-specific.
-7. **Amany + `D:\PLUGIN-NEW` unavailable in this workspace** — validation blocked until paths are provided.
+7. **Reference + `D:\PLUGIN-NEW` unavailable in this workspace** — validation blocked until paths are provided.
 8. **SKILL.md 500-line kit limit** — new orchestration must live in `reference.md`, new skills, or stdlib scripts, not inflate SKILL bodies.
 
 ---
@@ -331,12 +331,12 @@ Deliverables for approval (no implementation yet):
 - Generate queue items from incomplete traces, unverified claims, conflicts, stale evidence.
 - Priority heuristics (criticality/risk/deps) — not undocumented-file count.
 
-### Increment 5 — Legacy benchmark engine (requires Amany path)
+### Increment 5 — Legacy benchmark engine (requires Reference path)
 
 - Ingest → requirements fixture.
 - Blind discovery mode.
 - Reconciliation with v2 classifications + drift class.
-- Fixture tests with a **tiny synthetic** doc set in `tests/fixtures/` (Amany itself stays external).
+- Fixture tests with a **tiny synthetic** doc set in `tests/fixtures/` (Reference itself stays external).
 
 ### Increment 6 — Scenario comprehension harness
 
@@ -358,7 +358,7 @@ Deliverables for approval (no implementation yet):
 
 | Item | Note |
 | --- | --- |
-| Amany documentation (~50 files) | **Not found** in this kit repository or via shallow home search for `*amany*`. Path must be supplied. |
+| Reference documentation (~50 files) | **Not found** in this kit repository or via shallow home search for the author's name. Path must be supplied. |
 | `D:\PLUGIN-NEW` source baseline | **Not accessible** from this macOS workspace. Version alignment needs a local checkout path or git remote/commit identity. |
 | Plugin ERP application repos | Cursor project paths exist under `Documents/Plugin-erp*`, but were **not** opened or modified for this audit (kit-only Phase 0). |
 | Runtime agent quality | Not measured by executing a full DPI run on a real ERP; audit is of kit capabilities. |
@@ -375,8 +375,8 @@ Deliverables for approval (no implementation yet):
 4. **Phase 10 gate:** Keep “all in-scope files Fully Analyzed before unified docs” for deep runs, or add an explicit **critical-path / supervised incremental mode**?
 5. **Specialist agents:** Add new read-only kit agents (9 roles), or encode roles as sub-skills invoked by one orchestrator agent?
 6. **Verification independence:** Accept **separate Cursor subagent / fresh context** as sufficient isolation, or require a stronger boundary (e.g. tool-enforced path allowlists)?
-7. **Benchmark corpus path:** Where is the Amany documentation collection, and what is the target application root for reconciliation?
-8. **Source baseline for Amany:** How should `D:\PLUGIN-NEW` be represented here (path, git URL/commit, or “unknown — record drift only”)?
+7. **Benchmark corpus path:** Where is the Reference documentation collection, and what is the target application root for reconciliation?
+8. **Source baseline for Reference:** How should `D:\PLUGIN-NEW` be represented here (path, git URL/commit, or “unknown — record drift only”)?
 9. **PI fast path:** Keep `/project-intelligence` behaviorally stable (recommended), with v2 features primarily on deep/supervised path?
 10. **Vocabulary migration:** Alias-map old reconciliation/evidence labels (backward compatible) vs rename in place (breaking for existing deep-analysis docs)?
 

@@ -35,8 +35,10 @@ def run_ps(*args: str) -> subprocess.CompletedProcess[str]:
     )
 
 
+# A person the shipped instructions must not name; split so this file does not name them either.
+PERSON = "[Aa]" + "many"
 FORBIDDEN_ATTRIBUTION = re.compile(
-    r"\b(Amany|amany|Cursor_Project_Intelligence_Prompt)\b"
+    r"\b(" + PERSON + r"|Cursor_Project_Intelligence_Prompt)\b"
 )
 
 

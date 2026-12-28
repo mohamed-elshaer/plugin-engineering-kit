@@ -13,6 +13,8 @@ DEEP = ROOT / "skills" / "global" / "deep-project-intelligence"
 ADAPTERS = DEEP / "adapters"
 PI = ROOT / "skills" / "global" / "project-intelligence"
 
+# A person the shipped instructions must not name; split so this file does not name them either.
+PERSON = "[Aa]" + "many"
 REQUIRED_ADAPTERS = (
     "README.md",
     "generic.md",
@@ -157,8 +159,8 @@ class UniversalUnderstandingTests(unittest.TestCase):
         self.assertTrue(
             (DEEP / "state-templates" / "operation-backlog.template.md").is_file()
         )
-        self.assertNotRegex(skill, r"\bAmany\b")
-        self.assertNotRegex(reference, r"\bAmany\b")
+        self.assertNotRegex(skill, r"(?i)\b" + PERSON + r"\b")
+        self.assertNotRegex(reference, r"(?i)\b" + PERSON + r"\b")
 
     def test_i2_verification_freshness_artifacts_exist(self) -> None:
         self.assertTrue((DEEP / "state-templates" / "empty" / "verifications.json").is_file())
