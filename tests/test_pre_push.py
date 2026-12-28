@@ -21,11 +21,11 @@ def git(repo: Path, *args: str) -> subprocess.CompletedProcess[str]:
     )
 
 
-def run_hook(repo: Path) -> subprocess.CompletedProcess[str]:
+def run_hook(repo: Path, refs: str = "") -> subprocess.CompletedProcess[str]:
     return subprocess.run(
         ["sh", str(HOOK)],
         cwd=repo,
-        stdin=subprocess.DEVNULL,
+        input=refs,
         text=True,
         capture_output=True,
         check=False,
@@ -71,6 +71,36 @@ class PrePushTests(unittest.TestCase):
         result = run_hook(self.repo)
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn("test passed", result.stderr)
+
+    def _record(self, git_dir: Path, command: str, sha: str) -> None:
+        (git_dir / "engineering-kit-test-command").write_text(f"{command}\n")
+        (git_dir / "engineering-kit-review").write_text(f"{sha}\n0\n0\n")
+
+    def test_a_test_that_reads_stdin_cannot_hide_the_pushed_refs(self) -> None:
+        self._record(self.repo / ".git", "cat >/dev/null", self.head)
+        (self.repo / "readme.txt").write_text("unreviewed\n")
+        git(self.repo, "commit", "-am", "unreviewed")
+        other = git(self.repo, "rev-parse", "HEAD").stdout.strip()
+        git(self.repo, "reset", "--hard", self.head)
+        refs = f"refs/heads/other {other} refs/heads/other {'0' * 40}\n"
+        result = run_hook(self.repo, refs)
+        self.assertNotEqual(result.returncode, 0, result.stderr)
+        self.assertIn(other, result.stderr)
+
+    def test_allows_an_annotated_tag_of_the_reviewed_commit(self) -> None:
+        self._record(self.repo / ".git", "exit 0", self.head)
+        git(self.repo, "tag", "-a", "v1", "-m", "v1")
+        tag = git(self.repo, "rev-parse", "v1").stdout.strip()
+        result = run_hook(self.repo, f"refs/tags/v1 {tag} refs/tags/v1 {'0' * 40}\n")
+        self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_reads_records_from_a_linked_worktree(self) -> None:
+        linked = self.repo.parent / "linked"
+        self.assertEqual(git(self.repo, "worktree", "add", str(linked)).returncode, 0)
+        git_dir = Path(git(linked, "rev-parse", "--absolute-git-dir").stdout.strip())
+        self._record(git_dir, "exit 0", self.head)
+        result = run_hook(linked)
+        self.assertEqual(result.returncode, 0, result.stderr)
 
 
 if __name__ == "__main__":

@@ -112,7 +112,11 @@ def sha256_file(path: Path) -> str | None:
 
 
 def state_dir(repo: Path) -> Path:
-    return (repo / "docs" / "deep-analysis" / "state").resolve()
+    root = repo.resolve()
+    state = (root / "docs" / "deep-analysis" / "state").resolve()
+    if root not in state.parents:
+        fail(f"State directory resolves outside the repository: {state}")
+    return state
 
 
 def empty_repo_index() -> dict[str, Any]:
@@ -412,6 +416,7 @@ def update_indexes(repo: Path, *, full: bool = False) -> dict[str, Any]:
         fail(f"Repository does not exist: {repo}")
     state = state_dir(repo)
     ensure_index_files(state)
+    seed_dependency_baseline(state)
 
     prior = empty_repo_index()
     prior_path = state / "repo_index.json"
@@ -560,7 +565,40 @@ def update_indexes(repo: Path, *, full: bool = False) -> dict[str, Any]:
     return repo_index
 
 
-def dependents_of_path(state: Path, changed_paths: set[str]) -> set[str]:
+def dependency_snapshot(state: Path) -> dict[str, dict[str, Any]]:
+    """Per indexed file: fingerprint plus the symbol and procedure names it defines."""
+    files = load_json(state / "repo_index.json").get("files", {})
+    out: dict[str, dict[str, Any]] = {
+        rel: {"fp": meta.get("content_fingerprint"), "symbols": [], "procedures": []}
+        for rel, meta in files.items()
+        if isinstance(meta, dict)
+    }
+    for sym in load_json(state / "symbol_index.json").get("symbols", []):
+        if isinstance(sym, dict) and sym.get("path") in out:
+            out[sym["path"]]["symbols"].append(str(sym.get("name", "")))
+    for proc in load_json(state / "sql_index.json").get("procedures", []):
+        if isinstance(proc, dict) and proc.get("path") in out:
+            out[proc["path"]]["procedures"].append(str(proc.get("name", "")))
+    return out
+
+
+def seed_dependency_baseline(state: Path) -> None:
+    """Keep the pre-update state of files so check-freshness can still see they changed."""
+    path = state / "dependency_baseline.json"
+    try:
+        files = load_json(path).get("files", {}) if path.is_file() else {}
+        merged = {**dependency_snapshot(state), **files}
+    except (OSError, json.JSONDecodeError, AttributeError):
+        return
+    write_atomic(path, dump_json({"schema_version": SCHEMA_VERSION, "files": merged}))
+
+
+def dependents_of_path(
+    state: Path,
+    changed_paths: set[str],
+    earlier_symbols: set[str] | None = None,
+    earlier_procedures: set[str] | None = None,
+) -> set[str]:
     """Return paths that may need revalidation given changed file paths (1-hop + same-path)."""
     affected = set(changed_paths)
     try:
@@ -569,8 +607,8 @@ def dependents_of_path(state: Path, changed_paths: set[str]) -> set[str]:
     except (OSError, json.JSONDecodeError):
         return affected
 
-    # Callers of symbols defined in changed files
-    changed_symbol_names: set[str] = set()
+    # Callers of symbols defined in changed files (including renamed or deleted ones)
+    changed_symbol_names: set[str] = set(earlier_symbols or ())
     try:
         for sym in load_json(state / "symbol_index.json").get("symbols", []):
             if isinstance(sym, dict) and sym.get("path") in changed_paths:
@@ -591,7 +629,7 @@ def dependents_of_path(state: Path, changed_paths: set[str]) -> set[str]:
                 affected.add(fp)
 
     # SQL: if a procedure definition path changed, mark referencing code paths
-    changed_proc_names: set[str] = set()
+    changed_proc_names: set[str] = {name.lower() for name in earlier_procedures or ()}
     for proc in sql.get("procedures", []):
         if isinstance(proc, dict) and proc.get("path") in changed_paths:
             changed_proc_names.add(str(proc.get("name", "")).lower())

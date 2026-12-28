@@ -11,8 +11,18 @@ fail() {
   exit 1
 }
 
-test_cmd_file="$root/.git/engineering-kit-test-command"
-review_file="$root/.git/engineering-kit-review"
+# In a linked worktree .git is a file, so ask git where the records live.
+git_dir=$(git rev-parse --git-dir)
+common_dir=$(git rev-parse --git-common-dir)
+record() {
+  if [ -f "$git_dir/$1" ]; then
+    printf '%s\n' "$git_dir/$1"
+  else
+    printf '%s\n' "$common_dir/$1"
+  fi
+}
+test_cmd_file=$(record engineering-kit-test-command)
+review_file=$(record engineering-kit-review)
 
 [ -f "$test_cmd_file" ] || fail "push blocked. Record a passing test command before push."
 [ -f "$review_file" ] || fail "push blocked. Record a code review for this commit before push."
@@ -21,7 +31,8 @@ cmd=$(sed -n '1p' "$test_cmd_file")
 [ -n "$cmd" ] || fail "push blocked. The recorded test command is empty."
 
 printf '%s\n' "engineering kit: running test: $cmd" >&2
-sh -c "$cmd" || fail "push blocked. The test command failed."
+# stdin carries the refs being pushed; the test command must not consume them.
+sh -c "$cmd" </dev/null || fail "push blocked. The test command failed."
 
 review_sha=$(sed -n '1p' "$review_file")
 critical=$(sed -n '2p' "$review_file")
@@ -37,6 +48,9 @@ while read -r local_ref local_sha remote_ref remote_sha; do
     continue
   fi
   checked=1
+  # An annotated tag sends the tag object; compare the commit it points to.
+  local_sha=$(git rev-parse --verify --quiet "$local_sha^{commit}") ||
+    fail "push blocked. $local_ref does not point to a commit."
   if [ "$review_sha" != "$local_sha" ]; then
     fail "push blocked. The review is for $review_sha and this push sends $local_sha."
   fi

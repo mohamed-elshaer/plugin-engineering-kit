@@ -122,6 +122,56 @@ class ProjectStateI2Tests(unittest.TestCase):
         self.assertEqual(by_path["src/service_a.py"]["validity"], "content_changed")
         self.assertEqual(by_path["src/service_b.py"]["validity"], "valid")
 
+    def _verify(self, claim: str, path: str) -> subprocess.CompletedProcess[str]:
+        return run_ps(
+            "record-verification",
+            str(self.repo),
+            "--claim",
+            claim,
+            "--result",
+            "verified",
+            "--rationale",
+            "reread",
+            "--reinspected-paths",
+            path,
+        )
+
+    def _claims(self) -> dict[str, dict]:
+        doc = json.loads((self.state / "claims.json").read_text(encoding="utf-8"))
+        return {c["id"]: c for c in doc["claims"]}
+
+    def test_recollected_evidence_allows_reverification(self) -> None:
+        claim = self._add_claim("reverify")
+        self._add_evidence("src/service_a.py", claim)
+        self.assertEqual(self._verify(claim, "src/service_a.py").returncode, 0)
+        self.src_a.write_text("def save():\n    return 9\n", encoding="utf-8")
+        run_ps("check-freshness", str(self.repo))
+        self.assertNotEqual(self._verify(claim, "src/service_a.py").returncode, 0)
+        self._add_evidence("src/service_a.py", claim)
+        result = self._verify(claim, "src/service_a.py")
+        self.assertEqual(result.returncode, 0, msg=result.stderr)
+        run_ps("check-freshness", str(self.repo))
+        row = self._claims()[claim]
+        self.assertEqual(row["verification_status"], "verified")
+        self.assertEqual(row["freshness"], "fresh")
+        self.assertFalse(row["needs_revalidation"])
+        evidence = json.loads((self.state / "evidence.json").read_text(encoding="utf-8"))
+        self.assertEqual(
+            [e["validity"] for e in evidence["evidence"]], ["superseded", "valid"]
+        )
+
+    def test_recollection_by_one_claim_leaves_the_other_stale(self) -> None:
+        first, second = self._add_claim("first"), self._add_claim("second")
+        self._add_evidence("src/service_a.py", first)
+        self._add_evidence("src/service_a.py", second)
+        for claim in (first, second):
+            self.assertEqual(self._verify(claim, "src/service_a.py").returncode, 0)
+        self.src_a.write_text("def save():\n    return 9\n", encoding="utf-8")
+        self._add_evidence("src/service_a.py", first)
+        run_ps("check-freshness", str(self.repo))
+        self.assertEqual(self._claims()[first]["verification_status"], "verified")
+        self.assertEqual(self._claims()[second]["verification_status"], "stale")
+
     def test_ac_i2_3_delete_verified_becomes_stale_not_rejected(self) -> None:
         claim = self._add_claim("verified-delete")
         self._add_evidence("src/service_a.py", claim)

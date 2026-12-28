@@ -946,6 +946,78 @@ def add_evidence(
         return evidence_id
 
 
+def indexed_dependencies(state: Path) -> dict[str, dict[str, Any]]:
+    """Fingerprint, symbols and procedures per indexed file, from the current index files."""
+    try:
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        from intelligence_index import dependency_snapshot
+
+        return dependency_snapshot(state)
+    except Exception:
+        return {}
+
+
+def load_dependency_baseline(state: Path) -> dict[str, dict[str, Any]]:
+    try:
+        files = load_json(state / "dependency_baseline.json").get("files")
+    except (OSError, json.JSONDecodeError, AttributeError):
+        return {}
+    return files if isinstance(files, dict) else {}
+
+
+def dependency_changes(
+    repo: Path, state: Path
+) -> tuple[dict[str, str], dict[str, set[str]], dict[str, set[str]]]:
+    """Indexed files changed since the last freshness check, with their earlier names."""
+    events: dict[str, str] = {}
+    symbols: dict[str, set[str]] = {}
+    procs: dict[str, set[str]] = {}
+    known = {**indexed_dependencies(state), **load_dependency_baseline(state)}
+    for rel, entry in known.items():
+        fp, status = file_content_fingerprint(repo, rel)
+        if (status == "ok" and fp == entry.get("fp")) or (
+            status == "missing" and entry.get("fp") is None
+        ):
+            continue
+        events[rel] = "missing" if status == "missing" else "changed"
+        symbols[rel] = set(entry.get("symbols") or [])
+        procs[rel] = set(entry.get("procedures") or [])
+    return events, symbols, procs
+
+
+def save_dependency_baseline(repo: Path, state: Path) -> None:
+    indexed = indexed_dependencies(state)
+    known = {**load_dependency_baseline(state), **indexed}
+    files: dict[str, Any] = {}
+    for rel, entry in known.items():
+        fp, status = file_content_fingerprint(repo, rel)
+        # fp None records a deletion already reported.
+        files[rel] = {**indexed.get(rel, entry), "fp": fp} if status == "ok" else {**entry, "fp": None}
+    write_atomic(
+        state / "dependency_baseline.json",
+        dump_json({"schema_version": SCHEMA_VERSION, "files": files}),
+    )
+
+
+def replaced_for_claim(
+    repo: Path, row: dict[str, Any], claim_id: str, evidence_rows: list[Any]
+) -> bool:
+    """True when the claim holds current evidence for the same path and symbol as a stale row."""
+    rel = normalize_repo_rel(str(row.get("path") or ""))
+    live, status = file_content_fingerprint(repo, rel) if rel else (None, "missing")
+    if status != "ok":
+        return False
+    return any(
+        isinstance(other, dict)
+        and other is not row
+        and claim_id in (other.get("supports_claim_ids") or [])
+        and normalize_repo_rel(str(other.get("path") or "")) == rel
+        and str(other.get("symbol") or "") == str(row.get("symbol") or "")
+        and other.get("content_fingerprint") == live
+        for other in evidence_rows
+    )
+
+
 def check_freshness(
     repo: Path,
     state: Path,
@@ -979,17 +1051,25 @@ def check_freshness(
         transitive_paths: set[str] = set()
         needs_revalidation_paths: set[str] = set()
 
-        for row in evidence_doc.get("evidence", []):
+        all_rows = evidence_doc.get("evidence", [])
+        for row in all_rows:
             if not isinstance(row, dict):
                 continue
             # Backfill defaults in place without dropping unknown keys.
             for key, value in evidence_defaults(row).items():
                 row.setdefault(key, value)
             rel = normalize_repo_rel(str(row.get("path") or ""))
-            if not rel:
+            if not rel or row.get("validity") == "superseded":
                 continue
             fp, status = file_content_fingerprint(repo, rel)
             prev = row.get("content_fingerprint") or ""
+            supported = [c for c in row.get("supports_claim_ids") or [] if isinstance(c, str)]
+            outdated = [
+                c for c in supported if not replaced_for_claim(repo, row, c, all_rows)
+            ]
+            if status == "ok" and fp != prev and supported and not outdated:
+                row["validity"] = "superseded"
+                continue
             if status == "missing":
                 row["validity"] = "path_missing"
                 path_events[rel] = "missing"
@@ -1010,21 +1090,41 @@ def check_freshness(
                 row["validity"] = "valid"
                 row["last_integrity_check_at"] = now
             if row["validity"] != "valid":
-                for cid in row.get("supports_claim_ids") or []:
-                    if isinstance(cid, str):
-                        affected_claim_ids.add(cid)
+                affected_claim_ids.update(outdated)
+
+        def claim_is_current(cid: str, path: str) -> bool:
+            """Every row this claim holds for the path is live or has been replaced."""
+            rows = [
+                r
+                for r in all_rows
+                if isinstance(r, dict)
+                and cid in (r.get("supports_claim_ids") or [])
+                and normalize_repo_rel(str(r.get("path") or "")) == path
+            ]
+            return bool(rows) and all(
+                r.get("validity") in {"valid", "superseded"}
+                or replaced_for_claim(repo, r, cid, all_rows)
+                for r in rows
+            )
+
+        dependency_events, old_symbols, old_procs = dependency_changes(repo, state)
 
         # Transitive dependency invalidation via call_graph / sql_index when present.
-        if path_events:
+        changed_paths = set(path_events) | set(dependency_events)
+        if changed_paths:
             try:
                 sys.path.insert(0, str(Path(__file__).resolve().parent))
                 from intelligence_index import dependents_of_path
 
-                transitive_paths = dependents_of_path(state, set(path_events.keys()))
+                transitive_paths = set(path_events)
+                for changed in changed_paths:
+                    transitive_paths |= dependents_of_path(
+                        state, {changed}, old_symbols.get(changed), old_procs.get(changed)
+                    ) - {changed}
             except Exception:
                 # Incomplete graph → mark changed paths for revalidation, never silent retain.
-                transitive_paths = set(path_events.keys())
-                needs_revalidation_paths = set(path_events.keys())
+                transitive_paths = changed_paths
+                needs_revalidation_paths = changed_paths
 
             for dep in deps_doc.get("deps", []):
                 if not isinstance(dep, dict):
@@ -1032,16 +1132,24 @@ def check_freshness(
                 dep_paths = {
                     normalize_repo_rel(p) for p in (dep.get("paths") or []) if isinstance(p, str)
                 }
-                if dep_paths & transitive_paths:
-                    cid = dep.get("claim_id")
-                    if isinstance(cid, str):
-                        affected_claim_ids.add(cid)
+                cid = dep.get("claim_id")
+                # A changed path stops counting once the claim re-collected it; a caller of
+                # a changed path always counts.
+                if isinstance(cid, str) and any(
+                    p not in path_events or not claim_is_current(cid, p)
+                    for p in dep_paths & transitive_paths
+                ):
+                    affected_claim_ids.add(cid)
 
             for row in evidence_doc.get("evidence", []):
                 if not isinstance(row, dict):
                     continue
                 rel = normalize_repo_rel(str(row.get("path") or ""))
-                if rel in transitive_paths and rel not in path_events:
+                if (
+                    rel in transitive_paths
+                    and rel not in path_events
+                    and row.get("validity") != "superseded"
+                ):
                     # Dependent path may still match fingerprint but behavior may have changed.
                     row["validity"] = "needs_revalidation"
                     row["notes"] = (row.get("notes") or "") + " transitive dependency changed"
@@ -1057,16 +1165,18 @@ def check_freshness(
             if not isinstance(dep, dict):
                 continue
             dep_paths = {normalize_repo_rel(p) for p in (dep.get("paths") or []) if isinstance(p, str)}
-            if dep_paths & set(path_events.keys()):
-                cid = dep.get("claim_id")
-                if isinstance(cid, str):
-                    affected_claim_ids.add(cid)
+            cid = dep.get("claim_id")
+            if isinstance(cid, str) and any(
+                not claim_is_current(cid, p) for p in dep_paths & set(path_events)
+            ):
+                affected_claim_ids.add(cid)
             for eid in dep.get("evidence_ids") or []:
                 for row in evidence_doc.get("evidence", []):
                     if (
                         isinstance(row, dict)
                         and row.get("id") == eid
-                        and row.get("validity") != "valid"
+                        and row.get("validity") not in {"valid", "superseded"}
+                        and not replaced_for_claim(repo, row, str(dep.get("claim_id")), all_rows)
                     ):
                         cid = dep.get("claim_id")
                         if isinstance(cid, str):
@@ -1076,11 +1186,14 @@ def check_freshness(
         affected_evidence_ids = {
             u["id"] for u in evidence_updates if u.get("id")
         }
+        rows_by_id = {r.get("id"): r for r in all_rows if isinstance(r, dict)}
         for claim in claims_doc.get("claims", []):
             if not isinstance(claim, dict):
                 continue
             for eid in claim.get("evidence_ids") or []:
-                if eid in affected_evidence_ids:
+                if eid in affected_evidence_ids and not replaced_for_claim(
+                    repo, rows_by_id[eid], claim["id"], all_rows
+                ):
                     affected_claim_ids.add(claim["id"])
 
         if full_audit:
@@ -1155,6 +1268,7 @@ def check_freshness(
             "schema_version": SCHEMA_VERSION,
             "checked_at": now,
             "path_events": path_events,
+            "dependency_events": dependency_events,
             "transitive_paths": sorted(transitive_paths),
             "needs_revalidation_paths": sorted(needs_revalidation_paths),
             "full_audit": full_audit,
@@ -1163,6 +1277,8 @@ def check_freshness(
             "claim_changes": claim_changes,
             "candidate_moves": [],  # rename heuristic OFF by default
         }
+        # Written last: a failure above must leave the change visible to the next run.
+        save_dependency_baseline(repo, state)
         if write_report:
             write_atomic(state / "freshness_report.json", dump_json(report))
         return report
@@ -1342,6 +1458,10 @@ def record_verification(
                 if status != "ok" or live is None:
                     fail(f"Cannot {result}: linked evidence path missing: {rel}")
                 if stored and live != stored:
+                    if replaced_for_claim(
+                        repo, row, claim_id, evidence_doc.get("evidence", [])
+                    ):
+                        continue
                     fail(
                         f"Cannot {result}: linked evidence fingerprint stale for {rel}; "
                         "run check-freshness and re-collect evidence"
@@ -1388,6 +1508,7 @@ def record_verification(
         claim["verification_status"] = result
         if result in VERIFIED_LIKE:
             claim["freshness"] = "fresh"
+            claim["needs_revalidation"] = False
             claim["last_verified_at"] = now
             if result == "verified" and all(
                 bool(check_obj.get(k))

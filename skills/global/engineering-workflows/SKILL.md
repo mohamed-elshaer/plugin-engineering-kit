@@ -67,7 +67,7 @@ Kit agents for that launch: `database-engineer`, `backend-engineer`, `frontend-e
 
 Copy the `pre-push` file in this skill directory to the open repository's `.git/hooks/pre-push` at the start of implementation. If a `pre-push` hook exists without `kit:mohamed-senior-engineering-kit`, stop and do not overwrite it. If the marker is present, replace the file. Mark it executable on macOS and Linux. Do not change git config.
 
-After a test exits 0, write `.git/engineering-kit-test-command` as one line: that exact command. Do not write it for a failing or skipped test.
+After a test exits 0, write `.git/engineering-kit-test-command` as one line: that exact command. Do not write it for a failing or skipped test. In a linked worktree `.git` is a file: write this file and the review file to the directory `git rev-parse --git-dir` prints.
 
 After the commit exists and Review Code reports no critical or high finding, write `.git/engineering-kit-review` with three lines: `git rev-parse HEAD`, `0`, and `0`. Do not write those zeros when a critical or high finding exists. A new commit makes the file stale until Review Code runs again.
 

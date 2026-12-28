@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import json
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -187,6 +188,68 @@ class IncrementalIntelligenceTests(unittest.TestCase):
         by_id = {c["id"]: c for c in claims["claims"]}
         self.assertEqual(by_id[cid_b]["verification_status"], "stale")
         self.assertNotEqual(by_id[cid_b].get("freshness"), "fresh")
+
+    def _verified_caller_claim(self) -> str:
+        cid = run_ps(
+            "add-claim", str(self.repo), "--title", "caller", "--description", "d",
+            "--category", "Business Rule", "--module", "Sales",
+        ).stdout.strip()
+        run_ps(
+            "add-evidence", str(self.repo), "--path", "src/BalanceFacade.cs",
+            "--supports", cid, "--symbol", "UpdateItemBalance", "--layer", "backend",
+        )
+        result = self._reverify(cid)
+        self.assertEqual(result.returncode, 0, msg=result.stderr)
+        return cid
+
+    def _reverify(self, cid: str) -> subprocess.CompletedProcess[str]:
+        return run_ps(
+            "record-verification", str(self.repo), "--claim", cid, "--result", "verified",
+            "--rationale", "ok", "--reinspected-paths", "src/BalanceFacade.cs",
+        )
+
+    def _check(self) -> dict:
+        result = run_ps("check-freshness", str(self.repo))
+        self.assertEqual(result.returncode, 0, msg=result.stderr)
+        return json.loads(result.stdout)
+
+    def _assert_dependency_change_is_seen_once(self, cid: str) -> None:
+        self.assertIn(cid, self._check()["affected_claim_ids"])
+        self.assertEqual(self._reverify(cid).returncode, 0)
+        self.assertNotIn(cid, self._check()["affected_claim_ids"])
+
+    def test_dependency_without_evidence_invalidates_after_index_update(self) -> None:
+        self.assertEqual(run_idx("update", str(self.repo)).returncode, 0)
+        cid = self._verified_caller_claim()
+        self.job.write_text("public class BalanceJob { public static void Execute() {} }\n", encoding="utf-8")
+        self.assertEqual(run_idx("update", str(self.repo)).returncode, 0)
+        self._assert_dependency_change_is_seen_once(cid)
+
+    def test_dependency_without_evidence_invalidates_before_index_update(self) -> None:
+        self.assertEqual(run_idx("update", str(self.repo)).returncode, 0)
+        cid = self._verified_caller_claim()
+        self.job.write_text("public class BalanceJob { public static void Execute() {} }\n", encoding="utf-8")
+        self._assert_dependency_change_is_seen_once(cid)
+
+    def test_deleted_dependency_invalidates_after_index_update(self) -> None:
+        self.assertEqual(run_idx("update", str(self.repo)).returncode, 0)
+        cid = self._verified_caller_claim()
+        self.job.unlink()
+        self.assertEqual(run_idx("update", str(self.repo)).returncode, 0)
+        self._assert_dependency_change_is_seen_once(cid)
+
+    def test_indexer_refuses_state_that_leaves_the_repository(self) -> None:
+        outside = Path(self.tmp.name) / "outside"
+        outside.mkdir()
+        shutil.rmtree(self.repo / "docs", ignore_errors=True)
+        try:
+            (self.repo / "docs").symlink_to(outside, target_is_directory=True)
+        except OSError:
+            self.skipTest("symlinks are not available")
+        result = run_idx("update", str(self.repo))
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("outside the repository", result.stderr)
+        self.assertEqual(list(outside.iterdir()), [])
 
     def test_04_sql_change_invalidates_callers(self) -> None:
         self.assertEqual(run_idx("update", str(self.repo)).returncode, 0)
