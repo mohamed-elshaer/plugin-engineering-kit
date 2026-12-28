@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- `/understand <module>` saves a short module card and reports when its files change.
 - Claude Code project installs add Read deny rules for generated files to `.claude/settings.json`, and a context-discipline rule. See `docs/installation/TOKENS_AR.md`.
 - Optional tree-sitter readers for C#, JavaScript, TypeScript and Vue route links (`requirements-analysis.txt`).
 - Route links ignore commented code and see inherited controller actions and minimal APIs; add `impact --changed` and `compare`.
