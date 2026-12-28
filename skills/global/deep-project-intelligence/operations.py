@@ -20,6 +20,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+import analyzers  # noqa: E402
+
 from intelligence_index import walk_source_files, write_atomic  # noqa: E402
 
 SCHEMA = Path(__file__).resolve().parent / "state-templates" / "operation.schema.json"
@@ -317,26 +319,57 @@ def server_routes(rel: str, text: str) -> list[dict]:
     return [r for r in routes if r["route"]]
 
 
-def scan_routes(repo: Path) -> list[dict]:
-    """Every server route found, with client string literals that name it."""
+def client_value(raw: str) -> str:
+    """The shape of a client URL, without its query string or an unknown host in front."""
+    value = shape(raw.split("?")[0])
+    while value.startswith("{}/"):
+        value = value[3:]
+    return value
+
+
+def scan_routes(repo: Path, engine: str = "auto") -> list[dict]:
+    """Every server route found, with client text that names it."""
+    trees = engine != "regex" and analyzers.available()
+    if engine == "ast" and not trees:
+        fail("The parsers are not installed. See requirements-analysis.txt.")
     routes, clients, classes = [], [], []
+    sources = []
     for path in walk_source_files(repo):
-        rel = path.relative_to(repo).as_posix()
         if path.suffix.lower() not in CLIENT_SUFFIXES | {".cs", ".py"} or os.path.getsize(path) > 2_000_000:
             continue
-        text = without_comments(rel, path.read_text(encoding="utf-8", errors="replace"))
-        if rel.endswith(".cs"):
-            classes += cs_classes(rel, text)
-        found = server_routes(rel, text)
+        sources.append((path.relative_to(repo).as_posix(), path.read_text(encoding="utf-8", errors="replace")))
+    constants: dict[str, str] = {}
+    cs_roots = {}
+    if trees:
+        for rel, text in sources:
+            if rel.endswith(".cs"):
+                cs_roots[rel] = analyzers.parse(".cs", text)
+                constants.update(analyzers.cs_constants(cs_roots[rel]))
+    for rel, original in sources:
+        text = without_comments(rel, original)
+        if rel in cs_roots:
+            classes += analyzers.cs_classes(rel, cs_roots[rel], constants)
+            found = [
+                make_route(verb, path, rel, number)
+                for verb, path, number in analyzers.cs_minimal(cs_roots[rel], constants)
+            ]
+        else:
+            if rel.endswith(".cs"):
+                classes += cs_classes(rel, text)
+            found = server_routes(rel, text)
         routes += found
-        if not found and path.suffix.lower() in CLIENT_SUFFIXES:
+        if found or Path(rel).suffix.lower() not in CLIENT_SUFFIXES:
+            continue
+        urls = analyzers.client_urls(rel, original) if trees else None
+        if urls is None:
+            urls = []
             for match in _LITERAL.finditer(text):
-                if _SCREEN_PATH.search(text, max(0, match.start() - 12), match.start()):
-                    continue  # a router's `path:` is a screen, not an API call
-                raw = match.group(2).split("?")[0]
-                value = shape(raw)
-                if value:
-                    clients.append((value, raw.endswith("/"), rel, line_of(text, match.start())))
+                if not _SCREEN_PATH.search(text, max(0, match.start() - 12), match.start()):
+                    urls.append((match.group(2), line_of(text, match.start()), None))
+        for raw, number, verb in urls:
+            value = client_value(raw)
+            if value:
+                clients.append((value, raw.split("?")[0].endswith("/"), verb, rel, number))
     routes += controller_routes(classes)
     for route in routes:
         wanted = shape(route["route"])
@@ -345,9 +378,10 @@ def scan_routes(repo: Path) -> list[dict]:
         route["clients"] = sorted(
             {
                 f"{rel}:{line}"
-                for value, open_ended, rel, line in clients
+                for value, open_ended, verb, rel, line in clients
                 # "x/" + id is open ended: it can only be a route that continues with a parameter.
                 if distinctive
+                and (verb is None or route["verb"] in (verb, "ANY"))
                 and (wanted.startswith(value + "/{}") if open_ended else wanted == value)
             }
         )
@@ -380,8 +414,8 @@ def compare(repo: Path, before_path: Path) -> None:
     print("\n".join(lines) if lines else "No route or link differences.")
 
 
-def routes(repo: Path, term: str | None, as_json: bool) -> None:
-    found = scan_routes(repo)
+def routes(repo: Path, term: str | None, as_json: bool, engine: str) -> None:
+    found = scan_routes(repo, engine)
     if term:
         needle = term.lower()
         found = [r for r in found if needle in json.dumps(r).lower()]
@@ -393,6 +427,8 @@ def routes(repo: Path, term: str | None, as_json: bool) -> None:
         for client in route["clients"]:
             print(f"         <- {client} [static_inferred]")
     linked = sum(1 for r in found if r["clients"])
+    reader = "syntax trees" if engine != "regex" and analyzers.available() else "text patterns"
+    print(f"Read with {reader}.")
     print(f"{len(found)} routes, {linked} with a client literal. Text matching only: open both ends before "
           "claiming a call. MapGroup prefixes, convention-based and computed routes are not seen.")
 
@@ -413,6 +449,8 @@ def main() -> None:
     route_parser = sub.add_parser("routes", help="server routes and the client text that names them")
     route_parser.add_argument("term", nargs="?")
     route_parser.add_argument("--json", action="store_true")
+    route_parser.add_argument("--engine", choices=("auto", "regex", "ast"), default="auto",
+                              help="ast needs requirements-analysis.txt installed")
     args = parser.parse_args()
     repo = args.repo.resolve()
     if not repo.is_dir():
@@ -436,7 +474,7 @@ def main() -> None:
     elif args.command == "compare":
         compare(repo, args.before)
     else:
-        routes(repo, args.term, args.json)
+        routes(repo, args.term, args.json, args.engine)
 
 
 if __name__ == "__main__":

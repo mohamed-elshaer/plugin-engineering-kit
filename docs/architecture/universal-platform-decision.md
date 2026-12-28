@@ -16,6 +16,12 @@ approved stages, packs and a code graph. This replaces the feature freeze in
 - No new dependency, and no new architecture imposed on a project the kit works in.
 - The frozen benchmark topic catalog stays frozen.
 
+## Exception to "no new dependency": optional parsers (stage 3)
+
+Approved by the repository owner. `requirements-analysis.txt` lists tree-sitter and three
+grammars (MIT). Nothing installs them automatically, the kit works without them, and they only
+read source files. A project the kit works in gets no new dependency.
+
 ## Choices made in stage 1
 
 | Choice | Reason |

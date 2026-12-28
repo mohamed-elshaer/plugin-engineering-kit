@@ -116,10 +116,21 @@ class RouteAccuracyTests(unittest.TestCase):
     def test_no_wrong_and_no_missed_route_or_link_on_the_labelled_cases(self) -> None:
         fixture = ROOT / "tests" / "fixtures" / "route-links"
         expected = json.loads((fixture / "expected.json").read_text(encoding="utf-8"))
-        found = operations.scan_routes(fixture.resolve())
+        found = operations.scan_routes(fixture.resolve(), "regex")
         self.assertEqual(sorted(f"{r['verb']} {r['route']}" for r in found), sorted(expected["routes"]))
         links = sorted([f"{r['verb']} {r['route']}", c] for r in found for c in r["clients"])
         self.assertEqual(links, sorted(expected["links"]))
+
+    @unittest.skipUnless(operations.analyzers.available(), "optional parsers are not installed")
+    def test_parsers_read_both_labelled_sets_completely(self) -> None:
+        for name in ("route-links", "route-links-hard"):
+            fixture = ROOT / "tests" / "fixtures" / name
+            expected = json.loads((fixture / "expected.json").read_text(encoding="utf-8"))
+            found = operations.scan_routes(fixture.resolve(), "ast")
+            with self.subTest(name):
+                self.assertEqual(sorted(f"{r['verb']} {r['route']}" for r in found), sorted(expected["routes"]))
+                links = sorted([f"{r['verb']} {r['route']}", c] for r in found for c in r["clients"])
+                self.assertEqual(links, sorted(expected["links"]))
 
 
 class ImpactTests(unittest.TestCase):

@@ -1,0 +1,41 @@
+{
+  "routes": [
+    "GET journal-vouchers/unposted-list",
+    "POST journal-vouchers/{id}/post-voucher",
+    "PUT journal-vouchers/{id}",
+    "GET journal-vouchers/{id}",
+    "GET stock-items/balances",
+    "DELETE stock-items/{id}",
+    "POST print-center/jobs"
+  ],
+  "links": [
+    [
+      "GET journal-vouchers/unposted-list",
+      "client/vouchers.ts:2"
+    ],
+    [
+      "POST journal-vouchers/{id}/post-voucher",
+      "client/vouchers.ts:3"
+    ],
+    [
+      "GET journal-vouchers/{id}",
+      "client/vouchers.ts:4"
+    ],
+    [
+      "PUT journal-vouchers/{id}",
+      "client/vouchers.ts:5"
+    ],
+    [
+      "GET stock-items/balances",
+      "client/Stock.vue:5"
+    ],
+    [
+      "DELETE stock-items/{id}",
+      "client/Stock.vue:6"
+    ],
+    [
+      "POST print-center/jobs",
+      "client/Stock.vue:7"
+    ]
+  ]
+}
