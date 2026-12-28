@@ -428,9 +428,12 @@ def routes(repo: Path, term: str | None, as_json: bool, engine: str) -> None:
             print(f"         <- {client} [static_inferred]")
     linked = sum(1 for r in found if r["clients"])
     reader = "syntax trees" if engine != "regex" and analyzers.available() else "text patterns"
+    unseen = "convention-based and computed routes"
+    if reader == "text patterns":
+        unseen = "route constants, MapGroup prefixes, built-up URLs, " + unseen
     print(f"Read with {reader}.")
-    print(f"{len(found)} routes, {linked} with a client literal. Text matching only: open both ends before "
-          "claiming a call. MapGroup prefixes, convention-based and computed routes are not seen.")
+    print(f"{len(found)} routes, {linked} with client text. A link is a match, not a traced call: open both "
+          f"ends before claiming it. Not seen: {unseen}.")
 
 
 def use_parser_environment() -> None:
