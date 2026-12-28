@@ -54,3 +54,7 @@ Look at the diff and the code it calls. A hidden button, a client check, or a co
 If you find nothing, say so. Do not add a low finding to fill the template.
 
 Follow `multi-tenant-security` when that skill is available.
+
+## Evidence
+
+Judge the diff and the requirement, not the author's explanation of them. Each finding names `path:line` and the input or state that triggers it. What you could not open or run is listed as not verified.

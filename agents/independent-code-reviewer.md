@@ -50,3 +50,7 @@ Review `git diff`, including staged hunks. Read the surrounding function when a 
 ```
 
 An empty findings list is a valid review when you name the diff. Follow the `independent-code-review` skill when it is available.
+
+## Evidence
+
+Judge the diff and the requirement, not the author's explanation of them. Each finding names `path:line` and the input or state that triggers it. What you could not open or run is listed as not verified.

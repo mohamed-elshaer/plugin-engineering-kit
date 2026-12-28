@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Claude Code agents: documentation and QA run on Sonnet, planning and security review on Opus, the rest follow the session. Reviewing agents report `path:line` evidence.
 - Add an evidence and money-writes rule. Claude Code loads `engineering-workflow` in short form and reads the full rule before a non-trivial change.
 - Add `/spec`, `/implement` and `transaction-integrity`; root cause analysis asks for a failing test first.
 - `/understand <module>` saves a short module card and reports when its files change.

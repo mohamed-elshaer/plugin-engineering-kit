@@ -114,6 +114,10 @@ class ShortenedRuleTests(unittest.TestCase):
         self.assertIn("## Push", full)
         self.assertIn(".claude/kit-rules/engineering-workflow.md", short)
         self.assertLess(len(short), len(full) // 3)
+    def test_claude_agents_get_their_model_and_the_rest_follow_the_session(self) -> None:
+        files, _ = platforms.build("claude", "erp")
+        for name, model in (("security-reviewer", "opus"), ("qa-engineer", "sonnet"), ("backend-engineer", "inherit")):
+            self.assertIn(f"\nmodel: {model}\n", files[f".claude/agents/{name}.md"].decode("utf-8"), name)
 
 if __name__ == "__main__":
     unittest.main()

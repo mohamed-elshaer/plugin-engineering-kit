@@ -12,6 +12,11 @@ a test or a check that another rule requires.
 - Run the tests the change touches, and show the failing output rather than the whole log.
 - Keep answers short unless the user asks for detail.
 
+## Agents
+
+An agent costs a context of its own. Use one for a large or independent job, not for a lookup or a
+small edit. Brief a reviewing agent with the requirement and the diff, not with your conclusions.
+
 ## Which understanding skill
 
 A question or change in one module: `understand`. A map of the repository before an edit:

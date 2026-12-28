@@ -23,6 +23,13 @@ ON_DEMAND_ROOT = {"claude": ".claude/kit-rules", "codex": ".agents/kit-rules"}
 
 # Long always-on rules that Claude Code loads in short form. The source text is unchanged.
 CLAUDE_SHORTENED = {"engineering-workflow": "claude-engineering-workflow.md"}
+# Claude Code model per agent; the others follow the session's model.
+CLAUDE_AGENT_MODELS = {
+    "documentation-engineer": "sonnet",
+    "qa-engineer": "sonnet",
+    "principal-tech-lead": "opus",
+    "security-reviewer": "opus",
+}
 CLAUDE_SETTINGS = ".claude/settings.json"
 # Generated output that costs context and is not edited by hand. `bin` is limited to .NET's
 # build folders because other projects keep source scripts in bin/.
@@ -127,7 +134,7 @@ def claude_files(profile: str) -> dict[str, str]:
             "---",
             f"name: {meta['name']}",
             f"description: {json.dumps(meta['description'], ensure_ascii=False)}",
-            "model: inherit",
+            f"model: {CLAUDE_AGENT_MODELS.get(meta['name'], 'inherit')}",
         ]
         if meta.get("readonly") == "true":
             head.append("disallowedTools: Write, Edit, NotebookEdit")

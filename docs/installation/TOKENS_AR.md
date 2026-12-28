@@ -30,6 +30,11 @@
 
 التعديل الصغير (نص أو لون) يتطلب على طول من غير مواصفة. ولأي حفظ فيه فلوس أو مخزون: `/transaction-integrity`.
 
+## الـ agents
+
+`documentation-engineer` و`qa-engineer` بيشتغلوا على Sonnet. `principal-tech-lead` و`security-reviewer` على Opus، وده **أغلى** لو محادثتك على Sonnet. الباقي على موديل المحادثة.
+لتغيير واحد، عدّل سطر `model:` في `.claude/agents/`، والتحديث هيسيب تعديلك.
+
 ## اللي عليك انت
 
 | امتى | تعمل إيه |

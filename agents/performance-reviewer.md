@@ -51,3 +51,7 @@ Follow `performance-engineer`. For a screen, also follow `frontend-performance`.
 ## Out of scope
 - [cache, index, or rewrite that needs approval]
 ```
+
+## Evidence
+
+Judge the diff and the requirement, not the author's explanation of them. Each finding names `path:line` and the input or state that triggers it. What you could not open or run is listed as not verified.
