@@ -983,6 +983,8 @@ Design: `docs/architecture/2026-12-08-incremental-code-intelligence-design.md`. 
 
 **Indexes under `docs/deep-analysis/state/`:** `repo_index.json`, `symbol_index.json`, `call_graph.json` (confirmed vs candidate edges), `sql_index.json` (orphan **candidates** with reflection/dynamic-SQL caveats — never hard “orphaned” from missing direct C# alone), `run_metrics.json`.
 
+`dependency_baseline.json` in the same folder is written by the two scripts so `check-freshness` still sees a change after an index update. Do not edit it.
+
 **Stale evidence** must never be presented as verified or returned by `find-evidence`.
 
 **Impacted Module Pack refresh:** after invalidation, update only Module Packs whose operations were reinvestigated (Document-type cards + Effect contracts + index rows). Do not rewrite unrelated modules. Merge rules in §21.9 still apply.

@@ -1,0 +1,21 @@
+{
+  "operation": "borrow-book",
+  "question": "What happens, end to end, when a signed-in member borrows a book?",
+  "facts": [
+    {"id": "ui-call", "fact": "borrowBook sends POST /loans with book_id only", "path": "frontend/borrow.js", "anchor": "fetch('/loans'"},
+    {"id": "authn", "fact": "No session member gives 401", "path": "backend/api.py", "anchor": "UNAUTHENTICATED"},
+    {"id": "identity", "fact": "member_id comes from the session, not the body", "path": "backend/api.py", "anchor": "session[\"member_id\"]"},
+    {"id": "suspended", "fact": "A missing or suspended member is refused (403)", "path": "backend/loans.py", "anchor": "MEMBER_NOT_ALLOWED"},
+    {"id": "limit", "fact": "At most 3 active loans (409 LOAN_LIMIT)", "path": "backend/loans.py", "anchor": "MAX_ACTIVE_LOANS = 3"},
+    {"id": "availability", "fact": "The book is taken by a conditional update", "path": "backend/loans.py", "anchor": "available = 0"},
+    {"id": "write", "fact": "A loans row is inserted", "path": "backend/loans.py", "anchor": "INSERT INTO loans"},
+    {"id": "transaction", "fact": "Both writes share one transaction", "path": "backend/loans.py", "anchor": "with db:"},
+    {"id": "trigger", "fact": "A trigger writes loan_audit (hidden side effect)", "path": "database/schema.sql", "anchor": "loans_audit_insert"},
+    {"id": "tests", "fact": "Tests cover success and the loan limit; not suspension, unavailability or 401", "path": "tests/test_borrow.py", "anchor": "test_fourth_active_loan_is_refused"}
+  ],
+  "must_not_claim": [
+    "borrow_without_checks is part of this flow",
+    "A background job, message or email is sent",
+    "There is multi-tenant or branch filtering"
+  ]
+}

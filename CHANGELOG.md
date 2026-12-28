@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Fix: re-collected evidence lets a stale claim be verified again; changed or deleted indexed files without evidence now invalidate their callers.
+- Fix: the pre-push hook keeps the pushed refs when the test command reads stdin, and accepts annotated tags and linked worktrees.
+- Fix: the indexer refuses a `docs/deep-analysis/state` that resolves outside the repository.
+- Add an instruction-line baseline (`scripts/intelligence_manifest.py`), a cross-layer `library-loans` fixture with expected facts, and CI.
 - Freeze Pass 1 `benchmark-topic-catalog.md` as complete: Done bar layers A (document ops) + B (daily map) + C (root stack), this-tree idempotency, proof-report Topic coverage split by layer; no further catalog growth from successive gap reports (`understanding-first-freeze.md`).
 - Raise the daily developer map bar after document-ops parity: require Vue screen↔route tables, read/settings/lookup route inventory, SQL procedure/view/index catalog beyond create-path scripts, frontend stack/build/`VUE_APP_*`/config group names, Framework project names + TFMs, and AI registered tool **name** lists (§21.12 catalog items + API_AND_UI template + projection gate item 22).
 - Ship a **complete** Pass 1 `benchmark-topic-catalog.md` (root + sales + purchase + inventory + accounts + financial + org + mobile + AI) so agents seed the backlog once from catalog × evidence instead of learning topics from successive gap reports; wire §21.12 / hard-stop / SKILL to that catalog.
